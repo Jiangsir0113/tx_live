@@ -8,7 +8,7 @@ import config from 'config';
 import isNil from 'lodash-es/isNil';
 import pTimeout from 'p-timeout';
 import PropTypes from 'prop-types';
-import React from 'react';
+import React, { useEffect } from 'react';
 import { connect } from 'react-redux';
 import { parse } from 'shell-quote';
 
@@ -19,7 +19,10 @@ import { clearBeaconList } from '~/features/beacons/slice';
 import { clearClockList } from '~/features/clocks/slice';
 import { clearConnectionList } from '~/features/connections/slice';
 import { clearDockList } from '~/features/docks/slice';
-import { shouldManageLocalServer } from '~/features/local-server/selectors';
+import {
+  getLocalServerSearchPath,
+  shouldManageLocalServer,
+} from '~/features/local-server/selectors';
 import { addLogItem } from '~/features/log/slice';
 import { resetRTKStatistics } from '~/features/rtk/slice';
 import {
@@ -87,115 +90,100 @@ const formatClockSkew = (number) => {
 };
 
 /**
- * Component that launches a local Skybrush server instance when mounted.
+ * Keeps the presentation subscribed to the main process while a managed local
+ * connection is selected. The process itself outlives this subscription.
  */
-class LocalServerExecutor extends React.Component {
-  static propTypes = {
-    args: PropTypes.string,
-    onError: PropTypes.func,
-    onLogMessage: PropTypes.func,
-    onStarted: PropTypes.func,
-    port: PropTypes.number,
-  };
+const LocalServerExecutor = ({
+  args,
+  isSecure,
+  onError,
+  onLogMessage,
+  onStatus,
+  port,
+  protocol,
+  requestKey,
+  searchPaths,
+}) => {
+  useEffect(() => {
+    let attached = true;
+    let unsubscribe;
+    let wasRunning = false;
 
-  constructor() {
-    super();
-
-    this._disposer = undefined;
-    this._processIsRunning = false;
-
-    this._onLogMessageReceived = this._onLogMessageReceived.bind(this);
-    this._onProcessExited = this._onProcessExited.bind(this);
-    this._onProcessStartFailed = this._onProcessStartFailed.bind(this);
-  }
-
-  componentDidMount() {
-    const { localServer } = window.bridge;
-    localServer
-      .ensureRunning({
-        args: parse(this.props.args),
-        port: this.props.port,
-        callbacks: {
-          error: this._onProcessStartFailed,
-          exit: this._onProcessExited,
-          log: this._onLogMessageReceived,
-        },
-      })
-      .then((disposer) => {
-        this._processIsRunning = true;
-        this._setDisposer(disposer);
-
-        if (this.props.onStarted) {
-          this.props.onStarted();
+    const status = (snapshot) => {
+      if (attached) {
+        if (snapshot.state === 'failed' && wasRunning) {
+          onError(snapshot.error, true);
         }
-      }, this._onProcessStartFailed);
-  }
+        wasRunning = snapshot.state === 'running';
+        onStatus(requestKey, snapshot);
+      }
+    };
 
-  componentDidUpdate(previousProps) {
-    if (this.props.port !== previousProps.port) {
-      console.warn(
-        'changing port while the server is running is not supported'
+    Promise.resolve()
+      .then(() => {
+        if (!attached) {
+          return undefined;
+        }
+        return window.bridge.localServer.ensureRunning({
+          args: parse(args ?? ''),
+          isSecure,
+          port,
+          protocol,
+          searchPaths,
+          callbacks: {
+            status,
+            log: onLogMessage,
+          },
+        });
+      })
+      .then(
+        (dispose) => {
+          if (!dispose) {
+            return;
+          }
+          if (attached) {
+            unsubscribe = dispose;
+          } else {
+            dispose();
+          }
+        },
+        (error) => {
+          if (attached) {
+            onError(error.message || String(error), false);
+          }
+        }
       );
-    } else if (this.props.args !== previousProps.args) {
-      console.warn(
-        'changing args while the server is running is not supported'
-      );
-    }
-  }
 
-  componentWillUnmount() {
-    this._setDisposer(null);
-    this._processIsRunning = false;
+    return () => {
+      attached = false;
+      unsubscribe?.();
+    };
+  }, [
+    args,
+    isSecure,
+    onError,
+    onLogMessage,
+    onStatus,
+    port,
+    protocol,
+    requestKey,
+    searchPaths,
+  ]);
 
-    const { localServer } = window.bridge;
-    localServer.terminate();
-  }
+  return null;
+};
 
-  render() {
-    return null;
-  }
-
-  _setDisposer(disposer) {
-    if (this._disposer === disposer) {
-      return;
-    }
-
-    if (this._disposer) {
-      this._disposer();
-    }
-
-    this._disposer = disposer;
-  }
-
-  _onLogMessageReceived(message) {
-    const { onLogMessage } = this.props;
-    if (onLogMessage) {
-      onLogMessage(message);
-    }
-  }
-
-  _onProcessExited(code, signal) {
-    // Process died unexpectedly
-    if (this.props.onError) {
-      this.props.onError(
-        signal ? `exited with ${signal}` : `exited with code ${code}`,
-        this._processIsRunning
-      );
-    }
-
-    this._setDisposer(null);
-    this._processIsRunning = false;
-  }
-
-  _onProcessStartFailed(reason) {
-    if (this.props.onError) {
-      this.props.onError(reason.message, reason);
-    }
-
-    this._setDisposer(null);
-    this._processIsRunning = false;
-  }
-}
+LocalServerExecutor.propTypes = {
+  args: PropTypes.string,
+  isSecure: PropTypes.bool,
+  onError: PropTypes.func.isRequired,
+  onLogMessage: PropTypes.func.isRequired,
+  onStatus: PropTypes.func.isRequired,
+  port: PropTypes.number,
+  protocol: PropTypes.oneOf(Object.values(Protocol)),
+  requestKey: PropTypes.string.isRequired,
+  searchPaths: PropTypes.arrayOf(PropTypes.string).isRequired,
+};
 
 /**
  * WebSocket and TCP based connection components that handle the communication
@@ -386,6 +374,7 @@ class ServerConnectionManagerPresentation extends React.Component {
     active: PropTypes.bool,
     cliArguments: PropTypes.string,
     needsLocalServer: PropTypes.bool,
+    localServerSearchPaths: PropTypes.arrayOf(PropTypes.string).isRequired,
     port: PropTypes.number,
     protocol: PropTypes.oneOf(Object.values(Protocol)),
     onConnected: PropTypes.func,
@@ -394,10 +383,30 @@ class ServerConnectionManagerPresentation extends React.Component {
     onConnectionTimeout: PropTypes.func,
     onDisconnected: PropTypes.func,
     onLocalServerError: PropTypes.func,
-    onLocalServerStarted: PropTypes.func,
     onLogMessageReceivedFromLocalServer: PropTypes.func,
     onMessage: PropTypes.func,
     url: PropTypes.string,
+  };
+
+  state = { localEndpoint: null };
+
+  _onLocalServerStatus = (requestKey, status) => {
+    const previous = this.state.localEndpoint;
+    if (
+      previous?.requestKey === requestKey &&
+      previous.status.state === 'running' &&
+      status.state !== 'running'
+    ) {
+      this.props.onDisconnected?.({
+        url: this.props.url,
+        reason: 'managed server stopped',
+        willReconnect: true,
+      });
+    }
+    if (status.state === 'starting') {
+      this.props.onConnecting?.();
+    }
+    this.setState({ localEndpoint: { requestKey, status } });
   };
 
   _bindSocketToHub = (socket) => {
@@ -412,9 +421,15 @@ class ServerConnectionManagerPresentation extends React.Component {
   };
 
   componentDidUpdate(previousProps) {
-    const { active, onDisconnected } = this.props;
+    const { active, needsLocalServer, onDisconnected } = this.props;
     if (previousProps.active && !active && onDisconnected) {
-      onDisconnected(previousProps.url, { reason: 'io client disconnect' });
+      onDisconnected({
+        url: previousProps.url,
+        reason: 'io client disconnect',
+      });
+    }
+    if ((!active || !needsLocalServer) && this.state.localEndpoint) {
+      this.setState({ localEndpoint: null });
     }
   }
 
@@ -422,6 +437,7 @@ class ServerConnectionManagerPresentation extends React.Component {
     const {
       active,
       cliArguments,
+      localServerSearchPaths,
       needsLocalServer,
       port,
       protocol,
@@ -431,7 +447,6 @@ class ServerConnectionManagerPresentation extends React.Component {
       onConnectionTimeout,
       onDisconnected,
       onLocalServerError,
-      onLocalServerStarted,
       onLogMessageReceivedFromLocalServer,
       onMessage,
       url,
@@ -451,27 +466,68 @@ class ServerConnectionManagerPresentation extends React.Component {
       [Protocol.WS]: WebSocketConnection,
     }[protocol];
 
+    const requestKey = needsLocalServer
+      ? JSON.stringify([url, cliArguments, localServerSearchPaths])
+      : url;
+    const { localEndpoint } = this.state;
+    const managedStatus =
+      localEndpoint?.requestKey === requestKey ? localEndpoint.status : null;
+    let socketUrl = url;
+    if (needsLocalServer) {
+      socketUrl =
+        managedStatus?.state === 'running'
+          ? protocol === Protocol.TCP
+            ? 'tcp://' + managedStatus.host + ':' + managedStatus.tcpPort
+            : managedStatus.httpUrl
+          : null;
+    }
+
+    // Report transport errors against the selected connection even if a
+    // managed server supplied a different actual host or port.
+    const forSelectedConnection = (handler) =>
+      handler &&
+      ((event) => {
+        const endpoint = this.state.localEndpoint;
+        if (
+          !needsLocalServer ||
+          (this.props.active &&
+            this.props.url === url &&
+            endpoint?.requestKey === requestKey &&
+            endpoint.status.state === 'running' &&
+            endpoint.status.pid === managedStatus?.pid)
+        ) {
+          handler({ ...event, url });
+        }
+      });
+
     return url && active ? (
-      <div key={url}>
-        {needsLocalServer ? (
+      <div key={requestKey}>
+        {needsLocalServer && (
           <LocalServerExecutor
             args={cliArguments}
+            isSecure={protocol === Protocol.WS && url.startsWith('https://')}
             port={port}
+            protocol={protocol}
+            requestKey={requestKey}
+            searchPaths={localServerSearchPaths}
             onError={onLocalServerError}
             onLogMessage={onLogMessageReceivedFromLocalServer}
-            onStarted={onLocalServerStarted}
+            onStatus={this._onLocalServerStatus}
           />
-        ) : null}
-        <Connection
-          bindSocketToHub={this._bindSocketToHub}
-          url={url}
-          onConnected={onConnected}
-          onConnecting={onConnecting}
-          onConnectionError={onConnectionError}
-          onConnectionTimeout={onConnectionTimeout}
-          onDisconnected={onDisconnected}
-          onMessage={onMessage}
-        />
+        )}
+        {socketUrl && (
+          <Connection
+            key={JSON.stringify([socketUrl, managedStatus?.pid])}
+            bindSocketToHub={this._bindSocketToHub}
+            url={socketUrl}
+            onConnected={onConnected}
+            onConnecting={onConnecting}
+            onConnectionError={forSelectedConnection(onConnectionError)}
+            onConnectionTimeout={forSelectedConnection(onConnectionTimeout)}
+            onDisconnected={forSelectedConnection(onDisconnected)}
+            onMessage={onMessage}
+          />
+        )}
       </div>
     ) : (
       <div />
@@ -571,7 +627,12 @@ async function executeTasksAfterConnection(dispatch, getState) {
     }
 
     // Check whether the server supports the following optional features
-    const OPTIONAL_FEATURES = ['virtual_uavs', 'map_cache', 'studio'];
+    const OPTIONAL_FEATURES = [
+      'virtual_uavs',
+      'map_cache',
+      'studio',
+      'show_pro',
+    ];
     dispatch(
       addServerFeatures(
         await Promise.all(
@@ -749,6 +810,7 @@ const ServerConnectionManager = connect(
   (state) => ({
     active: state.dialogs.serverSettings.active && !state.session.isExpired,
     cliArguments: state.settings.localServer.cliArguments,
+    localServerSearchPaths: getLocalServerSearchPath(state),
     needsLocalServer: shouldManageLocalServer(state),
     port: getServerPort(state),
     protocol: getServerProtocolWithDefaultWS(state),
@@ -813,10 +875,6 @@ const ServerConnectionManager = connect(
             })
           : baseMessage
       );
-    },
-
-    onLocalServerStarted() {
-      dispatch(setCurrentServerConnectionState(ConnectionState.CONNECTING));
     },
 
     onLogMessageReceivedFromLocalServer({ id, levelname, name, message }) {

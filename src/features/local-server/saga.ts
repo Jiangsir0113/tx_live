@@ -4,12 +4,22 @@
  */
 
 import type { PayloadAction } from '@reduxjs/toolkit';
-import { all, call, delay, put, select, take } from 'redux-saga/effects';
+import {
+  all,
+  call,
+  delay,
+  put,
+  select,
+  take,
+  takeLatest,
+} from 'redux-saga/effects';
 
+import { setCurrentServerConnectionState } from '~/features/servers/slice';
 import {
   replaceAppSettings,
   updateAppSettings,
 } from '~/features/settings/slice';
+import { ConnectionState } from '~/model/enums';
 
 import {
   getLocalServerExecutable,
@@ -21,12 +31,22 @@ import {
   notifyLocalServerExecutableSearchStarted,
   startLocalServerExecutableSearch,
 } from './slice';
+import { refreshManagedVirtualFleet } from './virtual-fleet';
 
 type LocalServerSearchFunction = (
   searchPath: string[]
 ) => Promise<string | undefined>;
 
 type SearchResult = [string | undefined, string | undefined];
+
+function* refreshVirtualFleetOnConnection({
+  payload,
+}: PayloadAction<ConnectionState>) {
+  if (payload === ConnectionState.CONNECTED) {
+    yield delay(300);
+    yield put(refreshManagedVirtualFleet());
+  }
+}
 
 /**
  * Saga that attempts to find where the local server is installed on the
@@ -112,11 +132,11 @@ function* localServerExecutableDiscoverySaga(
 export default function* localServerSaga(
   search?: LocalServerSearchFunction
 ): Generator {
-  const sagas = [];
-
-  if (search) {
-    sagas.push(localServerExecutableDiscoverySaga(search));
-  }
-
-  yield all(sagas);
+  yield all([
+    takeLatest(
+      setCurrentServerConnectionState.type,
+      refreshVirtualFleetOnConnection
+    ),
+    ...(search ? [localServerExecutableDiscoverySaga(search)] : []),
+  ]);
 }

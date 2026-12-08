@@ -93,7 +93,7 @@
   "environmentEditorDialog": {
     "environmentSettings": "Ustawienia środowiska",
     "indoor": "Ten pokaz jest pokazem wewnątrz pomieszczenia. Możesz określić narożniki pomieszczenia, w którym odbywa się pokaz (w celach wizualizacyjnych).",
-    "outdoor": "Ten pokaz jest pokazem plenerowym. Musisz określić przynajmniej początek i orientację układu współrzędnych, aby Skybrush mógł zmapować pokaz w odniesieniu do współrzędnych GPS."
+    "outdoor": "Określ początek i orientację układu współrzędnych, aby powiązać pokaz plenerowy ze współrzędnymi GPS."
   },
   "fieldNotesPanel": {
     "exportNotesAsFile": "Eksportuj notatki w formacie pliku Markdown"
@@ -301,7 +301,7 @@
     "walkAround": "Porusz się dookoła"
   },
   "notifications": {
-    "connectedToSkybrushServer": "Połączono z serwerem Skybrush"
+    "connectedToSkybrushServer": "Połączono z serwerem"
   },
   "outdoorEnvironmentEditor": {
     "AHL": "Wysokość nad poziomem startowiska (AHL)",

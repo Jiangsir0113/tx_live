@@ -1,11 +1,12 @@
 import isNil from 'lodash-es/isNil';
-import { put, select } from 'redux-saga/effects';
+import { call, put, select } from 'redux-saga/effects';
 
 import config from 'config';
 import { updateServerSettings } from '~/features/servers/actions';
 import { getServerHostname } from '~/features/servers/selectors';
 import { isTCPConnectionSupported } from '~/features/servers/server-settings-dialog';
 import { Protocol } from '~/features/servers/types';
+import { updateAppSettings } from '~/features/settings/slice';
 
 function isElectronApp() {
   return Boolean(window?.bridge?.isElectron);
@@ -47,6 +48,28 @@ export default function* onboardingSaga() {
   if (isNil(currentHostName)) {
     let { connectAutomatically, hostName, isSecure, port, protocol } =
       config.server;
+
+    const localServer = window.bridge?.localServer;
+    const localSettings = yield select((state) => state.settings.localServer);
+    if (
+      connectAutomatically &&
+      localServer?.getStatus &&
+      !localSettings.searchPath?.length &&
+      !localSettings.cliArguments
+    ) {
+      try {
+        const status = yield call(localServer.getStatus);
+        if (status.bundled) {
+          hostName = status.host;
+          port = 5001;
+          protocol = Protocol.TCP;
+          isSecure = false;
+          yield put(updateAppSettings('localServer', { enabled: true }));
+        }
+      } catch (error) {
+        console.warn('Bundled server discovery failed', error);
+      }
+    }
 
     // If the server is configured to connect automatically, infer a reasonable
     // default for the hostname and port if they are not given. If the server

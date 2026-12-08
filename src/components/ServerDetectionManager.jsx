@@ -42,10 +42,12 @@ class ServerDetectionManagerPresentation extends React.Component {
 
     this._ssdpClient = undefined;
     this._timer = undefined;
+    this._initialScanTimeout = undefined;
   }
 
   componentDidMount() {
-    const { onScanningStarted, onServerInferred } = this.props;
+    const { onScanningStarted, onScanningStopped, onServerInferred } =
+      this.props;
 
     if (!isServerDetectionSupported) {
       if (onServerInferred) {
@@ -156,6 +158,9 @@ class ServerDetectionManagerPresentation extends React.Component {
     });
 
     this._timer = setInterval(this._onTimerFired, 5000);
+    // SSDP asks peers to respond within 3 seconds. Keep looking for later
+    // arrivals, but finish the initial loading indicator even on an empty LAN.
+    this._initialScanTimeout = setTimeout(onScanningStopped, 4000);
     this._onTimerFired();
   }
 
@@ -173,8 +178,10 @@ class ServerDetectionManagerPresentation extends React.Component {
       clearInterval(this._timer);
       this._timer = undefined;
     }
+    clearTimeout(this._initialScanTimeout);
 
     if (this._ssdpClient !== undefined) {
+      this._ssdpClient.dispose?.();
       this._ssdpClient = undefined;
     }
   }

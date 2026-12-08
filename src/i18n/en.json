@@ -37,6 +37,7 @@
   },
   "LicenseInfoPanel": {
     "errorWhileLoading": "Error while loading license information",
+    "extendedServerCapabilities": "Extended server capabilities",
     "expiryDate": "Expiry date",
     "licenseId": "License ID",
     "licensee": "Name of license holder",
@@ -267,7 +268,7 @@
   "environmentEditorDialog": {
     "environmentSettings": "Environment settings",
     "indoor": "This show is an indoor show. You may specify the corners of the room in which the show is taking place (for visualisation purposes).",
-    "outdoor": "This show is an outdoor show. You need to specify at least the origin and orientation of the coordinate system so Skybrush can map the show into GPS coordinates."
+    "outdoor": "Set the coordinate system origin and orientation to map this outdoor show to GPS coordinates."
   },
   "fieldNotesPanel": {
     "exportNotesAsFile": "Export notes as Markdown file"
@@ -342,6 +343,20 @@
   "fullScreen": {
     "exit": "Exit full screen mode",
     "on": "Full screen mode"
+  },
+  "flightObservation": {
+    "title": "Flight observation report",
+    "scope": "Records explicit takeoff, landing and landed markers, and changes in reported warnings and errors. All times are when Live received the telemetry, in UTC.",
+    "storage": "The report stays in memory. Export it before closing Live or starting a new recording.",
+    "recording_one": "Recording · {{count}} event",
+    "recording_other": "Recording · {{count}} events",
+    "stopped_one": "Recording stopped · {{count}} event",
+    "stopped_other": "Recording stopped · {{count}} events",
+    "disconnected": "Connect to a server to receive telemetry.",
+    "start": "Start recording",
+    "stop": "Stop recording",
+    "csv": "Export CSV",
+    "json": "Export JSON"
   },
   "general": {
     "action": {
@@ -482,11 +497,26 @@
   "mapCachingDialog": {
     "offlineMaps": "Offline maps"
   },
+  "offlineTiles": {
+    "title": "Local offline tiles",
+    "instructions": "Import an XYZ tile ZIP with z/x/y.png, .jpg or .webp files. Tiles stay on this device.",
+    "summary": "{{name}} · {{count}} tiles",
+    "import": "Import ZIP",
+    "working": "Processing…",
+    "show": "Show on map",
+    "clear": "Clear tiles",
+    "errors": {
+      "archiveSize": "The tile archive exceeds the supported size.",
+      "coordinates": "The archive contains invalid or duplicate tile coordinates.",
+      "noTiles": "No supported XYZ tiles were found.",
+      "generic": "Could not update the local tile package."
+    }
+  },
   "mapCachingPanel": {
     "clearChache": "Clear cache",
     "connectToServer": "Connect to a server with offline map support",
-    "serverNotSupport": "Server does not support offline map caching",
-    "serverSupport": "Server supports offline map caching",
+    "serverNotSupport": "This server has no shared tile cache",
+    "serverSupport": "Shared tile cache is available",
     "useCachedMapTiles": "Use cached map tiles from server"
   },
   "mapContextMenu": {
@@ -562,7 +592,7 @@
     "walkAround": "Walk around"
   },
   "notifications": {
-    "connectedToSkybrushServer": "Connected to Skybrush server"
+    "connectedToSkybrushServer": "Connected to the server"
   },
   "outdoorEnvironmentEditor": {
     "AHL": "Altitude above home level (AHL)",
@@ -638,7 +668,7 @@
     "prerequisites": {
       "collectiveRTHNotTriggered": "Collective RTH has not been triggered yet",
       "hasCollectiveRTHPlan": "The show contains a collective RTH plan",
-      "proFeaturesEnabled": "Pro features are enabled on the server",
+      "proFeaturesEnabled": "The server license includes the required features",
       "supportsSuspendResumeCRTH": "The server supports the suspend, resume, and collective RTH operations"
     },
     "resume": "Resume",
@@ -898,6 +928,126 @@
       "limit_reached": "Object limit of the server license reached, new objects cannot be registered"
     }
   },
+  "serverManagement": {
+    "title": "Server management",
+    "openFailed": "Could not open server management. {{reason}}",
+    "desktopOnly": "Open server management from the TX Live desktop app.",
+    "localState": "Local server is {{state}}",
+    "configPath": "Configuration file {{path}}",
+    "readOnly": "Server changes are unavailable while the show is authorized or the current target is read-only.",
+    "requestFailed": "Server operation failed. {{reason}}",
+    "profile": "Launch profile",
+    "realProfile": "Real equipment",
+    "virtualProfile": "Simulation",
+    "customProfile": "Manual configuration",
+    "start": "Start local server",
+    "restart": "Restart local server",
+    "stop": "Stop local server",
+    "switchProfile": "Switch profile and restart",
+    "logs": "Recent server logs",
+    "openOriginal": "Open full WebUI",
+    "noTarget": "Management is available when a local Server WebUI address has been confirmed.",
+    "refresh": "Refresh",
+    "save": "Save startup configuration",
+    "saved": "Server startup configuration saved.",
+    "export": "Export configuration",
+    "exported": "Configuration export requested.",
+    "filter": "Filter extensions",
+    "empty": "No matching extensions.",
+    "enabled": "Enabled",
+    "disabled": "Disabled",
+    "enable": "Enable",
+    "disable": "Disable",
+    "form": "Form",
+    "json": "JSON configuration",
+    "invalidJson": "Enter a valid JSON object.",
+    "apply": "Apply and reload",
+    "applyAndEnable": "Apply and enable",
+    "applied": "Extension configuration applied.",
+    "cannotSave": "This Server cannot save to its current startup file. You can export the configuration.",
+    "restartRequired": "Server restart is required for some changes.",
+    "states": {
+      "stopped": "stopped",
+      "starting": "starting",
+      "running": "running",
+      "stopping": "stopping",
+      "failed": "failed to start"
+    },
+    "extensions": {
+      "virtual_uavs": "Virtual drones",
+      "rtk": "RTK",
+      "mavlink": "MAVLink",
+      "http_server": "HTTP service",
+      "socketio": "Socket.IO service",
+      "tcp": "TCP service",
+      "udp": "UDP service",
+      "ssdp": "Network discovery",
+      "webui": "Server WebUI",
+      "logging": "Server logging",
+      "show": "Show service",
+      "show_pro": "Extended show services"
+    },
+    "formStrings": {
+      "Add": "Add",
+      "Add Item": "Add item",
+      "Copy": "Copy",
+      "Move down": "Move down",
+      "Move up": "Move up",
+      "Remove": "Remove",
+      "Yes": "Yes",
+      "No": "No",
+      "Errors": "Errors",
+      "Close": "Close",
+      "Type": "Type",
+      "Value": "Value",
+      "Item": "Item"
+    },
+    "fields": {
+      "count_description": "The number of virtual drones to create.",
+      "id_format_description": "Format for the virtual drone IDs.",
+      "takeoff_area_description": "Layout used to place virtual drones.",
+      "spacing_description": "Distance between virtual drones.",
+      "delay_description": "Time between two simulated telemetry updates.",
+      "add_noise_description": "Add variation to simulated positions and headings.",
+      "arm_after_boot_description": "Automatically arm virtual drones after simulated boot.",
+      "battery_auto_recharging_description": "Recharge simulated batteries when their voltage is low.",
+      "use_battery_percentages_description": "Include a charge percentage in virtual battery telemetry.",
+      "wind_description": "Simulate a wind estimate around the configured speed and direction.",
+      "type_description": "How this item is configured.",
+      "enabled_description": "Whether to enable this option.",
+      "speed_description": "Horizontal speed in metres per second.",
+      "direction_description": "Direction clockwise from north, in degrees.",
+      "count": "Number of drones",
+      "id_format": "Drone ID format",
+      "origin": "Origin",
+      "origin_description": "Longitude, latitude and altitude above mean sea level in metres.",
+      "orientation": "Heading",
+      "orientation_description": "Heading clockwise from north, in degrees.",
+      "takeoff_area": "Drone placement",
+      "spacing": "Spacing (m)",
+      "type": "Layout or connection type",
+      "delay": "Update interval (s)",
+      "add_noise": "Simulate position and heading noise",
+      "arm_after_boot": "Arm virtual drones at startup",
+      "battery_auto_recharging": "Recharge virtual batteries automatically",
+      "use_battery_percentages": "Report battery percentage",
+      "wind": "Simulated wind",
+      "enabled": "Enabled",
+      "speed": "Speed",
+      "direction": "Direction",
+      "networks": "Networks",
+      "connections": "Device connections",
+      "routing": "Routing",
+      "presets": "Presets",
+      "add_serial_ports": "Discover serial ports",
+      "message_set": "RTK message set",
+      "use_high_precision": "Use high-precision RTK data",
+      "host": "Listen address",
+      "port": "Port",
+      "route": "Route prefix",
+      "public": "Public access"
+    }
+  },
   "serverSettingsDialog": {
     "autodetected": "Autodetected",
     "autodiscoveryIsNotAvailable": "Auto-discovery is not available in this version.",
@@ -908,7 +1058,9 @@
     "enterManually": "Enter manually",
     "hostname": "Hostname",
     "localConnection": "Local connection",
+    "localBundledServer": "Local bundled server",
     "manual": "Manual",
+    "noServersDetected": "No servers detected",
     "pleaseWait": "Please wait…",
     "port": "Port",
     "preconfiguredServer": "Preconfigured server",
@@ -920,6 +1072,18 @@
     "useSecureConnection": "Use secure connection",
     "useWebSocketHelperText": "For backwards compatibility only.",
     "useWebSocketLabel": "Use WebSocket protocol instead of TCP"
+  },
+  "serverManagementDesktop": {
+    "title": "Server management",
+    "invalidLanguage": "Invalid server management language.",
+    "invalidTarget": "Server management requires a confirmed local WebUI address.",
+    "readonly": "Server management is currently read-only.",
+    "unavailable": "The server management interface is currently unavailable.",
+    "external": "This connection is separate from the local server managed by Live.",
+    "requestFailed": "The server management request failed (HTTP {{status}}).",
+    "invalidLivePage": "The Live window is unavailable.",
+    "invalidSender": "This server management operation is unavailable in this window.",
+    "invalidLaunchOptions": "The local server launch settings are invalid."
   },
   "settings": {
     "display": {
@@ -1158,7 +1322,7 @@
     },
     "adaptReview": {
       "button": {
-        "reviewInViewer": "Review in Skybrush Viewer"
+        "reviewInViewer": "Review in the external viewer"
       },
       "error": {
         "invalidState": "Invalid state, please try again."
@@ -1441,6 +1605,55 @@
       "unknown": "show segment {{type}}"
     }
   },
+  "firmwareUsb": {
+    "title": "APJ firmware update over USB",
+    "instructions": "Connect each flight controller by USB and put it into its manufacturer’s bootloader mode. Select the COM ports to check and update.",
+    "bundled": "Select bundled firmware",
+    "choose": "Choose APJ file",
+    "fileSummary": "{{name}} {{version}} · board {{board}} · {{size}}",
+    "fileHash": "SHA-256 {{sha256}}",
+    "ports": "USB serial ports",
+    "refresh": "Refresh ports",
+    "noPorts": "No USB serial ports detected.",
+    "portLabel": "{{port}} · {{description}}",
+    "device": "Board {{board}} rev {{revision}} · bootloader v{{bootloader}} · flash {{size}}",
+    "check": "Check compatibility",
+    "start": "Start update",
+    "confirm": "Update firmware on {{ports}}?",
+    "confirmDetail": "Live erases and writes the application area on the selected devices. Each device starts the updated application after its flash CRC has been verified. Keep each device powered and connected until its update finishes.",
+    "finished": "Batch finished. Failed ports {{failed}}.",
+    "status": {
+      "ready": "Compatibility check passed",
+      "erasing": "Erasing application flash",
+      "writing": "Writing firmware",
+      "verifying": "Verifying CRC",
+      "finalizing": "Committing verified firmware",
+      "complete": "Firmware updated"
+    },
+    "error": {
+      "sender": "Firmware access is available in the main Live window.",
+      "busy": "Another firmware operation is in progress.",
+      "runtime": "The bundled firmware maintenance service did not respond.",
+      "bundled": "The bundled firmware file is unavailable. Choose a local APJ file.",
+      "ports": "Select an APJ file and the USB serial ports to check.",
+      "preflight": "Check compatibility for this file and the selected ports again.",
+      "unsupported": "This firmware operation is unsupported.",
+      "fileSize": "The APJ file is empty or exceeds 48 MiB.",
+      "format": "The file is not a valid APJFWv1 firmware image.",
+      "imageSize": "The decoded image size does not match the APJ metadata.",
+      "externalFlash": "This APJ image uses unsupported external flash.",
+      "bootloader": "The bootloader did not acknowledge the command. Check the connection and bootloader mode.",
+      "bootloaderRevision": "The updater supports ArduPilot bootloader protocol revisions 3 to 5.",
+      "boardMismatch": "The board ID or revision reported by the bootloader does not match the firmware.",
+      "flashSize": "The bootloader reported an unsupported flash capacity or the image is too large.",
+      "crc": "The flash CRC differs from the image CRC.",
+      "serial": "The USB serial port could not be accessed or its connection was interrupted.",
+      "portUnavailable": "The selected port is no longer present.",
+      "platform": "USB firmware updating is available on Windows.",
+      "fileChanged": "The APJ file changed. Select it again and recheck the devices.",
+      "fileRead": "The selected APJ file could not be read."
+    }
+  },
   "toolbox": {
     "averagingInProgress": "{{number}} in progress",
     "coordinateAveraging": "Coordinate averaging",
@@ -1652,8 +1865,8 @@
     "confirmDisconnectUser": "You are currently authenticated as <code>{{user}}</code>. Are you sure you would like to disconnect?",
     "confirmDisconnect": "You are not authenticated at the moment. Are you sure you would like to disconnect?",
     "sessionExpired": "Session expired",
-    "demoSessionExpired": "Your demo session has expired. Thank you for evaluating Skybrush Live!",
-    "returnToSkybrushAccount": "Click here to return to your Skybrush account",
+    "demoSessionExpired": "Your TX Live demo session has expired.",
+    "returnToSkybrushAccount": "Return to the account portal",
     "droneSelection": "Selection:",
     "targetCoordinate": "Target coordinate",
     "altitude": "Altitude",
@@ -1671,9 +1884,9 @@
     "localClock": "          Time on this device",
     "serverClock": "          Server time",
     "unknown": "unknown",
-    "clocksInSync": "The internal clock of your device and the clock of the Skybrush server\n        are now in sync:",
+    "clocksInSync": "Your device clock and the server clock are now in sync:",
     "whyClockWarning": "Why am I seeing this warning?",
-    "clocksOutOfSync": "The internal clock of your device and the clock of the Skybrush server\n        you have connected to are not in sync:",
+    "clocksOutOfSync": "Your device clock and the connected server clock are out of sync:",
     "clockWarningDetails": "Scheduled actions (such as the coordinated start of a drone swarm at a given time) are performed according to the server clock. If the server clock is behind or ahead of wall clock time, these actions may happen too early or too late. <strong>It is your responsibility to ensure that the clock of the server is synchronized to UTC.</strong>",
     "fixClockWarning": "What should I do now?",
     "checkTimestamps": "Please check the timestamps reported above and decide which one is\n        correct.",
@@ -1691,7 +1904,7 @@
     "commandLineArguments": "Command line arguments",
     "commandLineArgumentsInfo": "These arguments will be supplied to the local server upon startup.",
     "serverSearchPath": "Search path",
-    "serverSearchPathInfo": "Enter directories to search for the Skybrush server executable, one per line.",
+    "serverSearchPathInfo": "Enter one directory per line to search for the server executable.",
     "selectServerDirectory": "Select folder containing server executable",
     "layerUnavailable": "This layer is unavailable under the license of the currently connected server.",
     "labelColor": "Label color",
@@ -1748,16 +1961,16 @@
     "formSaved": "{{label}} saved.",
     "serverClockAhead": "Server clock is ahead by {{duration}}",
     "serverClockBehind": "Server clock is behind by {{duration}}",
-    "serverConnectionError": "Error while connecting to Skybrush server",
-    "serverConnectionTimeout": "Timeout while connecting to Skybrush server",
-    "serverDisconnected": "Disconnected from Skybrush server",
-    "serverClosedConnection": "Skybrush server closed connection unexpectedly",
-    "serverConnectionLost": "Connection to Skybrush server lost",
-    "localServerUnexpectedExit": "Skybrush server died unexpectedly",
-    "localServerLaunchFailed": "Failed to launch local Skybrush server",
+    "serverConnectionError": "Error while connecting to the server",
+    "serverConnectionTimeout": "Server connection timed out",
+    "serverDisconnected": "Disconnected from the server",
+    "serverClosedConnection": "The server closed the connection unexpectedly",
+    "serverConnectionLost": "Server connection lost",
+    "localServerUnexpectedExit": "The local server exited unexpectedly",
+    "localServerLaunchFailed": "Failed to start the local server",
     "serverErrorDetails": "{{summary}}: {{message}}",
     "nativeMenu": {
-      "website": "Website",
+      "website": "Upstream project website",
       "preferences": "Preferences…",
       "help": "Help",
       "file": "File",
@@ -1793,7 +2006,17 @@
     "failedToOpenFile": "Failed to open {{filename}}: {{error}}",
     "fileTooLarge": "File too large; maximum allowed size is {{maxSize}} bytes",
     "cannotRemoveTemporaryFile": "Cannot remove temporary file {{filename}}; it was not created by the main process",
-    "localServerNotFound": "Local Skybrush server not found",
+    "localServerNotFound": "Local server executable not found",
+    "localServerInvalidArguments": "Invalid server launch arguments",
+    "localServerInvalidConfig": "Invalid Server configuration at {{path}}",
+    "localServerInvalidPort": "Invalid Server port {{port}}",
+    "localServerInvalidBasePort": "Server base port {{port}} must be between 1 and {{max}}",
+    "localServerPortInUse": "Local port {{port}} is already in use",
+    "localServerReadinessTimedOut": "The server did not respond on local port {{port}}",
+    "localServerExitDetails": "Server process exited with {{detail}}",
+    "localServerStopTimedOut": "The managed Server process did not stop in time",
+    "localServerStartCancelled": "Local Server startup was cancelled",
+    "localServerAppClosing": "Live is closing",
     "serverOutputError": "Error while parsing server process output: {{message}}"
   },
   "localizedWorkflow": {
@@ -2012,7 +2235,7 @@
     "noUAVSelected": "No UAV selected",
     "noValidCoordinateDataAvailableToSave": "No valid coordinate data available to save.",
     "ok": "OK",
-    "openAdaptedShowError": "Error while opening adapted show in Skybrush Viewer",
+    "openAdaptedShowError": "Failed to open the adapted show in the external viewer",
     "openDoor": "Open door",
     "operationSuspended": "Operation suspended",
     "outdoorCoordinateSystemNotSetUpYet": "Outdoor coordinate system not set up yet",
@@ -2072,7 +2295,7 @@
     "signOffOnManualPreflightChecks": "Sign off on manual preflight checks",
     "size": "Size",
     "sizeOfTheGrid": "Size of the grid",
-    "skybrushAccount": "Skybrush Account",
+    "skybrushAccount": "Account portal",
     "snapToGrid": "Snap to grid",
     "sourceBingMapsAerialWithLabels": "Bing Maps (aerial with labels)",
     "sourceBingMapsRoad": "Bing Maps (road)",

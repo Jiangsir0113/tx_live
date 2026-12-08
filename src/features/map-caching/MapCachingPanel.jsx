@@ -16,6 +16,7 @@ import { isConnected, supportsMapCaching } from '~/features/servers/selectors';
 
 import { isMapCachingEnabled } from './selectors';
 import { setMapCachingEnabled } from './slice';
+import OfflineTilesPanel from './OfflineTilesPanel';
 
 const MapCachingPanel = ({
   onClearCache,
@@ -29,6 +30,7 @@ const MapCachingPanel = ({
 
   return (
     <>
+      <OfflineTilesPanel />
       <DialogHeaderListItem>
         {isMapCachingSupported ? ICON_PRESETS.success : ICON_PRESETS.warning}
         <ListItemText

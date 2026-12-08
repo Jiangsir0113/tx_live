@@ -37,6 +37,7 @@
   },
   "LicenseInfoPanel": {
     "errorWhileLoading": "加载许可证信息时出错",
+    "extendedServerCapabilities": "服务器扩展功能",
     "expiryDate": "到期日期",
     "licenseId": "许可ID",
     "licensee": "许可持有人姓名",
@@ -268,7 +269,7 @@
   "environmentEditorDialog": {
     "environmentSettings": "环境设置",
     "indoor": "这场展示是室内展示。你可以指定展示所在房间的角落（用于可视化目的）。",
-    "outdoor": "这场展示是户外展示。你需要至少指定坐标系统的原点和方向，以便 Skybrush 可以将展示映射到 GPS 坐标中。"
+    "outdoor": "请指定坐标系的原点和方向，以便将这场户外演出映射到 GPS 坐标。"
   },
   "fieldNotesPanel": {
     "exportNotesAsFile": "将笔记导出为 Markdown 文件"
@@ -343,6 +344,18 @@
   "fullScreen": {
     "exit": "退出全屏模式",
     "on": "全屏模式"
+  },
+  "flightObservation": {
+    "title": "飞行观察报告",
+    "scope": "记录遥测明确报告的起飞、降落和已着陆标记，以及告警和故障变化。时间为 Live 收到遥测时的 UTC 时间。",
+    "storage": "记录保存在内存中。请在关闭 Live 或开始新记录前导出。",
+    "recording_other": "正在记录，已捕获 {{count}} 条事件",
+    "stopped_other": "记录已停止，共 {{count}} 条事件",
+    "disconnected": "请连接服务器以接收遥测。",
+    "start": "开始记录",
+    "stop": "停止记录",
+    "csv": "导出 CSV",
+    "json": "导出 JSON"
   },
   "general": {
     "action": {
@@ -483,11 +496,26 @@
   "mapCachingDialog": {
     "offlineMaps": "离线地图"
   },
+  "offlineTiles": {
+    "title": "本地离线瓦片",
+    "instructions": "导入包含 z/x/y.png、.jpg 或 .webp 的 XYZ 瓦片 ZIP。瓦片存储在此设备上。",
+    "summary": "{{name}}，共 {{count}} 张瓦片",
+    "import": "导入 ZIP",
+    "working": "处理中…",
+    "show": "在地图显示",
+    "clear": "清除瓦片",
+    "errors": {
+      "archiveSize": "瓦片包超出可处理的文件大小。",
+      "coordinates": "瓦片包中有无效或重复的瓦片坐标。",
+      "noTiles": "瓦片包中没有可识别的 XYZ 瓦片。",
+      "generic": "无法更新本地瓦片包。"
+    }
+  },
   "mapCachingPanel": {
     "clearChache": "清除缓存",
     "connectToServer": "连接到支持离线地图的服务器",
-    "serverNotSupport": "服务器不支持离线地图缓存",
-    "serverSupport": "服务器支持离线地图缓存",
+    "serverNotSupport": "服务器未提供共享瓦片缓存",
+    "serverSupport": "服务器共享瓦片缓存可用",
     "useCachedMapTiles": "使用服务器的缓存地图切片"
   },
   "mapContextMenu": {
@@ -565,7 +593,7 @@
     "walkAround": "四处走动"
   },
   "notifications": {
-    "connectedToSkybrushServer": "已连接到Skybrush服务器"
+    "connectedToSkybrushServer": "已连接到服务器"
   },
   "outdoorEnvironmentEditor": {
     "AHL": "相对于初始位置的高度（AHL）",
@@ -641,7 +669,7 @@
     "prerequisites": {
       "collectiveRTHNotTriggered": "集体返航尚未触发",
       "hasCollectiveRTHPlan": "该演出包含集体返航方案",
-      "proFeaturesEnabled": "服务器已启用专业功能",
+      "proFeaturesEnabled": "服务器许可包含所需功能",
       "supportsSuspendResumeCRTH": "服务器支持暂停表演 恢复表演 和集体返航操作"
     },
     "resume": "恢复",
@@ -901,6 +929,126 @@
       "limit_reached": "已达到服务器许可证的对象数量上限，无法新增对象"
     }
   },
+  "serverManagement": {
+    "title": "服务器管理",
+    "openFailed": "无法打开服务器管理。{{reason}}",
+    "desktopOnly": "请从 TX Live 桌面版打开服务器管理。",
+    "localState": "本机服务器{{state}}",
+    "configPath": "配置文件 {{path}}",
+    "readOnly": "表演已授权或当前服务器为只读。此时可以查看配置。",
+    "requestFailed": "服务器操作失败。{{reason}}",
+    "profile": "启动配置",
+    "realProfile": "实机",
+    "virtualProfile": "仿真",
+    "customProfile": "手动配置",
+    "start": "启动本机服务器",
+    "restart": "重启本机服务器",
+    "stop": "停止本机服务器",
+    "switchProfile": "切换配置并重启",
+    "logs": "最近服务器日志",
+    "openOriginal": "打开完整 WebUI",
+    "noTarget": "等待确认本机 Server 的 WebUI 地址。",
+    "refresh": "刷新",
+    "save": "保存启动配置",
+    "saved": "已保存服务器启动配置。",
+    "export": "导出配置",
+    "exported": "已发起配置导出。",
+    "filter": "筛选扩展",
+    "empty": "没有匹配的扩展。",
+    "enabled": "已启用",
+    "disabled": "已停用",
+    "enable": "启用",
+    "disable": "停用",
+    "form": "表单",
+    "json": "JSON 配置",
+    "invalidJson": "请输入有效的 JSON 对象。",
+    "apply": "应用并重载",
+    "applyAndEnable": "应用并启用",
+    "applied": "已应用扩展配置。",
+    "cannotSave": "此服务器无法写回当前启动文件。可导出配置。",
+    "restartRequired": "部分更改需要重启服务器。",
+    "states": {
+      "stopped": "已停止",
+      "starting": "正在启动",
+      "running": "运行中",
+      "stopping": "正在停止",
+      "failed": "启动失败"
+    },
+    "extensions": {
+      "virtual_uavs": "虚拟无人机",
+      "rtk": "RTK",
+      "mavlink": "MAVLink",
+      "http_server": "HTTP 服务",
+      "socketio": "Socket.IO 服务",
+      "tcp": "TCP 服务",
+      "udp": "UDP 服务",
+      "ssdp": "网络发现",
+      "webui": "服务器 WebUI",
+      "logging": "服务器日志",
+      "show": "表演服务",
+      "show_pro": "表演扩展服务"
+    },
+    "formStrings": {
+      "Add": "添加",
+      "Add Item": "添加项目",
+      "Copy": "复制",
+      "Move down": "下移",
+      "Move up": "上移",
+      "Remove": "移除",
+      "Yes": "是",
+      "No": "否",
+      "Errors": "表单错误",
+      "Close": "关闭",
+      "Type": "类型",
+      "Value": "值",
+      "Item": "项目"
+    },
+    "fields": {
+      "count_description": "要生成的虚拟无人机数量。",
+      "id_format_description": "虚拟无人机的编号格式。",
+      "takeoff_area_description": "虚拟无人机的布阵方式。",
+      "spacing_description": "相邻虚拟无人机之间的距离。",
+      "delay_description": "两次模拟遥测更新之间的时间。",
+      "add_noise_description": "为模拟的位置和航向加入随机误差。",
+      "arm_after_boot_description": "虚拟无人机完成模拟启动后自动解锁。",
+      "battery_auto_recharging_description": "在模拟电压过低时自动充电。",
+      "use_battery_percentages_description": "在虚拟电池遥测中包含剩余电量百分比。",
+      "wind_description": "在设定的风速和风向附近生成模拟估计值。",
+      "type_description": "选择此项的类型。",
+      "enabled_description": "选择是否启用此选项。",
+      "speed_description": "水平速度，单位为米每秒。",
+      "direction_description": "从正北顺时针量取的方向，单位为度。",
+      "count": "无人机数量",
+      "id_format": "编号格式",
+      "origin": "起始坐标",
+      "origin_description": "依次填写经度、纬度和海拔高度（米）。",
+      "orientation": "起始朝向",
+      "orientation_description": "从正北顺时针量取的角度。",
+      "takeoff_area": "起飞区布局",
+      "spacing": "间距（米）",
+      "type": "布局或连接类型",
+      "delay": "更新间隔（秒）",
+      "add_noise": "模拟定位与朝向噪声",
+      "arm_after_boot": "虚拟无人机启动后解锁",
+      "battery_auto_recharging": "虚拟电池自动充电",
+      "use_battery_percentages": "报告电池百分比",
+      "wind": "模拟风况",
+      "enabled": "启用",
+      "speed": "速度",
+      "direction": "方向",
+      "networks": "网络",
+      "connections": "设备连接",
+      "routing": "路由",
+      "presets": "预设",
+      "add_serial_ports": "发现串口",
+      "message_set": "RTK 消息集",
+      "use_high_precision": "使用高精度 RTK 数据",
+      "host": "监听地址",
+      "port": "端口",
+      "route": "路由前缀",
+      "public": "公开访问"
+    }
+  },
   "serverSettingsDialog": {
     "autodetected": "自动检测",
     "autodiscoveryIsNotAvailable": "此版本不支持自动发现。",
@@ -911,7 +1059,9 @@
     "enterManually": "手动输入",
     "hostname": "主机名",
     "localConnection": "本地连接",
+    "localBundledServer": "本机内置服务器",
     "manual": "手动",
+    "noServersDetected": "未找到服务器",
     "pleaseWait": "请稍候…",
     "port": "端口",
     "preconfiguredServer": "预配置的服务器",
@@ -923,6 +1073,18 @@
     "useSecureConnection": "使用安全连接",
     "useWebSocketHelperText": "仅用于向后兼容。",
     "useWebSocketLabel": "使用 WebSocket 协议而不是 TCP"
+  },
+  "serverManagementDesktop": {
+    "title": "服务器管理",
+    "invalidLanguage": "服务器管理界面的语言无效。",
+    "invalidTarget": "需要已确认的本机 WebUI 地址才能管理服务器。",
+    "readonly": "当前服务器管理为只读状态。",
+    "unavailable": "当前无法访问服务器管理界面。",
+    "external": "当前连接独立于 Live 托管的本机服务器。",
+    "requestFailed": "服务器管理请求失败（HTTP {{status}}）。",
+    "invalidLivePage": "Live 窗口当前不可用。",
+    "invalidSender": "当前窗口无法执行此服务器管理操作。",
+    "invalidLaunchOptions": "本机服务器的启动设置无效。"
   },
   "settings": {
     "display": {
@@ -1167,7 +1329,7 @@
     },
     "adaptReview": {
       "button": {
-        "reviewInViewer": "在 Skybrush Viewer 中预览"
+        "reviewInViewer": "在外部查看器中预览"
       },
       "error": {
         "invalidState": "状态无效，请再试一次。"
@@ -1458,6 +1620,55 @@
       "unknown": "表演片段 {{type}}"
     }
   },
+  "firmwareUsb": {
+    "title": "USB 批量更新 APJ 固件",
+    "instructions": "请用 USB 连接飞控，按厂商说明进入引导加载模式，然后选择要检查和更新的 COM 端口。",
+    "bundled": "选择内置固件",
+    "choose": "选择 APJ 文件",
+    "fileSummary": "{{name}} {{version}} · 板号 {{board}} · {{size}}",
+    "fileHash": "SHA-256 {{sha256}}",
+    "ports": "USB 串口",
+    "refresh": "刷新端口",
+    "noPorts": "未检测到 USB 串口。",
+    "portLabel": "{{port}} · {{description}}",
+    "device": "板号 {{board}} 修订 {{revision}} · 引导协议 v{{bootloader}} · 闪存 {{size}}",
+    "check": "检查兼容性",
+    "start": "开始更新",
+    "confirm": "更新 {{ports}} 的固件？",
+    "confirmDetail": "Live 将擦除并写入所选设备的应用区。各设备通过闪存 CRC 校验后会启动更新后的固件。更新完成前请保持设备供电和 USB 连接。",
+    "finished": "批量操作结束，失败端口数为 {{failed}}。",
+    "status": {
+      "ready": "兼容性检查通过",
+      "erasing": "正在擦除应用区",
+      "writing": "正在写入固件",
+      "verifying": "正在校验 CRC",
+      "finalizing": "正在提交已校验固件",
+      "complete": "固件更新完成"
+    },
+    "error": {
+      "sender": "请从 Live 主窗口打开固件工具。",
+      "busy": "正在执行另一项固件操作。",
+      "runtime": "内置固件维护服务没有响应。",
+      "bundled": "找不到内置固件，请选择本地 APJ 文件。",
+      "ports": "请选择 APJ 文件及要检查的 USB 串口。",
+      "preflight": "请重新检查该固件和所选端口的兼容性。",
+      "unsupported": "不支持此固件操作。",
+      "fileSize": "APJ 文件为空或超过 48 MiB。",
+      "format": "文件不是有效的 APJFWv1 固件镜像。",
+      "imageSize": "解压后的镜像大小与 APJ 元数据不符。",
+      "externalFlash": "此 APJ 镜像需要当前不支持的外部闪存。",
+      "bootloader": "引导加载器未确认命令，请检查连接及引导加载模式。",
+      "bootloaderRevision": "更新工具支持 ArduPilot 引导协议第 3 至第 5 版。",
+      "boardMismatch": "引导加载器报告的板号或修订号与固件不符。",
+      "flashSize": "引导加载器报告的闪存容量不受支持，或镜像超出容量。",
+      "crc": "写入后的闪存 CRC 与镜像 CRC 不一致。",
+      "serial": "无法打开 USB 串口，或连接已中断。",
+      "portUnavailable": "所选串口已断开。",
+      "platform": "USB 固件更新仅可在 Windows 上使用。",
+      "fileChanged": "APJ 文件已更改，请重新选择文件并检查设备。",
+      "fileRead": "无法读取所选 APJ 文件。"
+    }
+  },
   "toolbox": {
     "averagingInProgress": "{{number}} 进行中",
     "coordinateAveraging": "坐标平均",
@@ -1673,8 +1884,8 @@
     "confirmDisconnectUser": "当前以 <code>{{user}}</code> 身份登录。确定要断开连接吗？",
     "confirmDisconnect": "当前尚未登录。确定要断开连接吗？",
     "sessionExpired": "会话已过期",
-    "demoSessionExpired": "您的演示会话已过期。感谢您试用 Skybrush Live！",
-    "returnToSkybrushAccount": "返回 Skybrush 账号",
+    "demoSessionExpired": "天璇航宇地面站的演示会话已结束。",
+    "returnToSkybrushAccount": "返回账户平台",
     "droneSelection": "已选无人机",
     "targetCoordinate": "目标坐标",
     "altitude": "高度",
@@ -1692,9 +1903,9 @@
     "localClock": "本机时间",
     "serverClock": "服务器时间",
     "unknown": "未知",
-    "clocksInSync": "本机和 Skybrush 服务器的时钟现已同步：",
+    "clocksInSync": "本机与服务器时钟现已同步：",
     "whyClockWarning": "为什么会出现此警告？",
-    "clocksOutOfSync": "本机和当前连接的 Skybrush 服务器时钟存在偏差：",
+    "clocksOutOfSync": "本机与当前连接的服务器时钟存在偏差：",
     "clockWarningDetails": "预约操作（例如无人机群定时同步启动）以服务器时间为准。服务器时钟偏快或偏慢可能导致操作提前或延迟。<strong>请确保服务器时钟与 UTC 同步。</strong>",
     "fixClockWarning": "如何处理？",
     "checkTimestamps": "请核对上方显示的时间，确认哪个时间正确。",
@@ -1712,7 +1923,7 @@
     "commandLineArguments": "命令行参数",
     "commandLineArgumentsInfo": "启动本地服务器时会传入这些参数。",
     "serverSearchPath": "搜索路径",
-    "serverSearchPathInfo": "请输入搜索 Skybrush Server 可执行文件的目录，每行一个。",
+    "serverSearchPathInfo": "请输入用于查找服务器可执行文件的目录，每行一个。",
     "selectServerDirectory": "选择服务器可执行文件所在的文件夹",
     "layerUnavailable": "当前服务器许可证不支持此图层。",
     "labelColor": "标签颜色",
@@ -1769,16 +1980,16 @@
     "formSaved": "{{label}}已保存。",
     "serverClockAhead": "服务器时钟快了 {{duration}}",
     "serverClockBehind": "服务器时钟慢了 {{duration}}",
-    "serverConnectionError": "连接 Skybrush 服务器时出错",
-    "serverConnectionTimeout": "连接 Skybrush 服务器超时",
-    "serverDisconnected": "已与 Skybrush 服务器断开连接",
-    "serverClosedConnection": "Skybrush 服务器意外关闭了连接",
-    "serverConnectionLost": "与 Skybrush 服务器的连接已中断",
-    "localServerUnexpectedExit": "Skybrush 服务器意外退出",
-    "localServerLaunchFailed": "无法启动本地 Skybrush 服务器",
+    "serverConnectionError": "连接服务器时出错",
+    "serverConnectionTimeout": "连接服务器超时",
+    "serverDisconnected": "已与服务器断开连接",
+    "serverClosedConnection": "服务器意外关闭了连接",
+    "serverConnectionLost": "与服务器的连接已中断",
+    "localServerUnexpectedExit": "本机服务器意外退出",
+    "localServerLaunchFailed": "无法启动本机服务器",
     "serverErrorDetails": "{{summary}}：{{message}}",
     "nativeMenu": {
-      "website": "官方网站",
+      "website": "上游项目网站",
       "preferences": "偏好设置…",
       "help": "帮助",
       "file": "文件",
@@ -1814,7 +2025,17 @@
     "failedToOpenFile": "无法打开 {{filename}}：{{error}}",
     "fileTooLarge": "文件过大，最大允许大小为 {{maxSize}} 字节",
     "cannotRemoveTemporaryFile": "无法移除临时文件 {{filename}}：该文件由其他进程创建",
-    "localServerNotFound": "未找到本地 Skybrush 服务器",
+    "localServerNotFound": "未找到本机服务器可执行文件",
+    "localServerInvalidArguments": "服务器启动参数无效",
+    "localServerInvalidConfig": "服务器配置无效（{{path}}）",
+    "localServerInvalidPort": "服务器端口 {{port}} 无效",
+    "localServerInvalidBasePort": "服务器基准端口 {{port}} 必须在 1 到 {{max}} 之间",
+    "localServerPortInUse": "本机端口 {{port}} 已被占用",
+    "localServerReadinessTimedOut": "服务器未在本机端口 {{port}} 响应",
+    "localServerExitDetails": "服务器进程已退出（{{detail}}）",
+    "localServerStopTimedOut": "托管服务器进程未在规定时间内停止",
+    "localServerStartCancelled": "本机服务器启动已取消",
+    "localServerAppClosing": "地面站正在退出",
     "serverOutputError": "解析服务器进程输出时出错：{{message}}"
   },
   "localizedWorkflow": {
@@ -2033,7 +2254,7 @@
     "noUAVSelected": "未选择无人机",
     "noValidCoordinateDataAvailableToSave": "没有可保存的有效坐标数据。",
     "ok": "正常",
-    "openAdaptedShowError": "无法在 Skybrush Viewer 中打开适配后的演出。",
+    "openAdaptedShowError": "无法在外部查看器中打开适配后的演出。",
     "openDoor": "打开舱门",
     "operationSuspended": "操作已暂停",
     "outdoorCoordinateSystemNotSetUpYet": "尚未设置室外坐标系。",
@@ -2093,7 +2314,7 @@
     "signOffOnManualPreflightChecks": "确认已完成手动飞行前检查",
     "size": "大小",
     "sizeOfTheGrid": "网格大小",
-    "skybrushAccount": "Skybrush 账号",
+    "skybrushAccount": "账户平台",
     "snapToGrid": "吸附到网格",
     "sourceBingMapsAerialWithLabels": "Bing Maps（带标注的航拍图）",
     "sourceBingMapsRoad": "Bing Maps（道路）",

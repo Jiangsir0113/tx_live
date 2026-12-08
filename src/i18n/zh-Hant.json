@@ -35,6 +35,7 @@
   },
   "LicenseInfoPanel": {
     "errorWhileLoading": "載入授權資訊時發生錯誤",
+    "extendedServerCapabilities": "伺服器擴充功能",
     "expiryDate": "到期日",
     "licenseId": "授權 ID",
     "licensee": "授權持有人姓名",
@@ -339,6 +340,18 @@
     "exit": "離開全螢幕模式",
     "on": "全螢幕模式"
   },
+  "flightObservation": {
+    "title": "飛行觀察報告",
+    "scope": "記錄遙測明確回報的起飛、降落和已著陸標記，以及警告和故障變化。時間為 Live 收到遙測時的 UTC 時間。",
+    "storage": "記錄保存在記憶體中。請在關閉 Live 或開始新記錄前匯出。",
+    "recording_other": "正在記錄，已擷取 {{count}} 則事件",
+    "stopped_other": "記錄已停止，共 {{count}} 則事件",
+    "disconnected": "請連線至伺服器以接收遙測。",
+    "start": "開始記錄",
+    "stop": "停止記錄",
+    "csv": "匯出 CSV",
+    "json": "匯出 JSON"
+  },
   "general": {
     "action": {
       "apply": "套用",
@@ -475,11 +488,26 @@
   "mapCachingDialog": {
     "offlineMaps": "離線地圖"
   },
+  "offlineTiles": {
+    "title": "本機離線圖磚",
+    "instructions": "匯入包含 z/x/y.png、.jpg 或 .webp 的 XYZ 圖磚 ZIP。圖磚儲存在這部裝置。",
+    "summary": "{{name}}，共 {{count}} 張圖磚",
+    "import": "匯入 ZIP",
+    "working": "處理中…",
+    "show": "在地圖顯示",
+    "clear": "清除圖磚",
+    "errors": {
+      "archiveSize": "圖磚包超出可處理的檔案大小。",
+      "coordinates": "圖磚包含有無效或重複的圖磚座標。",
+      "noTiles": "圖磚包中沒有可辨識的 XYZ 圖磚。",
+      "generic": "無法更新本機圖磚包。"
+    }
+  },
   "mapCachingPanel": {
     "clearChache": "清除快取",
     "connectToServer": "連接支援離線地圖的伺服器",
-    "serverNotSupport": "伺服器不支援離線地圖快取",
-    "serverSupport": "伺服器支援離線地圖快取",
+    "serverNotSupport": "伺服器未提供共用圖磚快取",
+    "serverSupport": "伺服器共用圖磚快取可用",
     "useCachedMapTiles": "使用伺服器快取的地圖磚"
   },
   "mapContextMenu": {
@@ -554,7 +582,7 @@
     "walkAround": "環繞步行"
   },
   "notifications": {
-    "connectedToSkybrushServer": "已連接至 Skybrush 伺服器"
+    "connectedToSkybrushServer": "已連線至伺服器"
   },
   "outdoorEnvironmentEditor": {
     "AHL": "起點以上高度 (AHL)",
@@ -630,7 +658,7 @@
     "prerequisites": {
       "collectiveRTHNotTriggered": "尚未觸發集體 RTH",
       "hasCollectiveRTHPlan": "演出包含集體 RTH 計畫",
-      "proFeaturesEnabled": "伺服器已啟用進階功能",
+      "proFeaturesEnabled": "伺服器授權包含所需功能",
       "supportsSuspendResumeCRTH": "伺服器支援暫停、繼續與集體 RTH 操作"
     },
     "resume": "繼續",
@@ -890,6 +918,126 @@
       "limit_reached": "已達到伺服器授權的物件限制，無法新增物件"
     }
   },
+  "serverManagement": {
+    "title": "伺服器管理",
+    "openFailed": "無法開啟伺服器管理。{{reason}}",
+    "desktopOnly": "請從 TX Live 桌面版開啟伺服器管理。",
+    "localState": "本機伺服器{{state}}",
+    "configPath": "設定檔 {{path}}",
+    "readOnly": "表演已授權或目前伺服器為唯讀。此時可以檢視設定。",
+    "requestFailed": "伺服器操作失敗。{{reason}}",
+    "profile": "啟動設定",
+    "realProfile": "實機",
+    "virtualProfile": "模擬",
+    "customProfile": "手動設定",
+    "start": "啟動本機伺服器",
+    "restart": "重新啟動本機伺服器",
+    "stop": "停止本機伺服器",
+    "switchProfile": "切換設定並重新啟動",
+    "logs": "最近伺服器日誌",
+    "openOriginal": "開啟完整 WebUI",
+    "noTarget": "等待確認本機 Server 的 WebUI 位址。",
+    "refresh": "重新整理",
+    "save": "儲存啟動設定",
+    "saved": "已儲存伺服器啟動設定。",
+    "export": "匯出設定",
+    "exported": "已開始匯出設定。",
+    "filter": "篩選擴充功能",
+    "empty": "沒有相符的擴充功能。",
+    "enabled": "已啟用",
+    "disabled": "已停用",
+    "enable": "啟用",
+    "disable": "停用",
+    "form": "表單",
+    "json": "JSON 設定",
+    "invalidJson": "請輸入有效的 JSON 物件。",
+    "apply": "套用並重新載入",
+    "applyAndEnable": "套用並啟用",
+    "applied": "已套用擴充功能設定。",
+    "cannotSave": "此伺服器無法寫回目前的啟動檔案。可匯出設定。",
+    "restartRequired": "部分變更需要重新啟動伺服器。",
+    "states": {
+      "stopped": "已停止",
+      "starting": "正在啟動",
+      "running": "執行中",
+      "stopping": "正在停止",
+      "failed": "啟動失敗"
+    },
+    "extensions": {
+      "virtual_uavs": "虛擬無人機",
+      "rtk": "RTK",
+      "mavlink": "MAVLink",
+      "http_server": "HTTP 服務",
+      "socketio": "Socket.IO 服務",
+      "tcp": "TCP 服務",
+      "udp": "UDP 服務",
+      "ssdp": "網路探索",
+      "webui": "伺服器 WebUI",
+      "logging": "伺服器日誌",
+      "show": "表演服務",
+      "show_pro": "表演擴充服務"
+    },
+    "formStrings": {
+      "Add": "新增",
+      "Add Item": "新增項目",
+      "Copy": "複製",
+      "Move down": "下移",
+      "Move up": "上移",
+      "Remove": "移除",
+      "Yes": "是",
+      "No": "否",
+      "Errors": "表單錯誤",
+      "Close": "關閉",
+      "Type": "類型",
+      "Value": "值",
+      "Item": "項目"
+    },
+    "fields": {
+      "count_description": "要產生的虛擬無人機數量。",
+      "id_format_description": "虛擬無人機的編號格式。",
+      "takeoff_area_description": "虛擬無人機的配置方式。",
+      "spacing_description": "相鄰虛擬無人機之間的距離。",
+      "delay_description": "兩次模擬遙測更新之間的時間。",
+      "add_noise_description": "為模擬的位置和航向加入隨機誤差。",
+      "arm_after_boot_description": "虛擬無人機完成模擬啟動後自動解鎖。",
+      "battery_auto_recharging_description": "在模擬電壓過低時自動充電。",
+      "use_battery_percentages_description": "在虛擬電池遙測中包含剩餘電量百分比。",
+      "wind_description": "在設定的風速和風向附近產生模擬估計值。",
+      "type_description": "選擇此項的類型。",
+      "enabled_description": "選擇是否啟用此選項。",
+      "speed_description": "水平速度，單位為公尺每秒。",
+      "direction_description": "從正北順時針量取的方向，單位為度。",
+      "count": "無人機數量",
+      "id_format": "編號格式",
+      "origin": "起始座標",
+      "origin_description": "依序填寫經度、緯度與海拔高度（公尺）。",
+      "orientation": "起始朝向",
+      "orientation_description": "從正北順時針量取的角度。",
+      "takeoff_area": "起飛區配置",
+      "spacing": "間距（公尺）",
+      "type": "配置或連線類型",
+      "delay": "更新間隔（秒）",
+      "add_noise": "模擬定位與朝向雜訊",
+      "arm_after_boot": "虛擬無人機啟動後解鎖",
+      "battery_auto_recharging": "虛擬電池自動充電",
+      "use_battery_percentages": "回報電池百分比",
+      "wind": "模擬風況",
+      "enabled": "啟用",
+      "speed": "速度",
+      "direction": "方向",
+      "networks": "網路",
+      "connections": "裝置連線",
+      "routing": "路由",
+      "presets": "預設",
+      "add_serial_ports": "探索序列埠",
+      "message_set": "RTK 訊息集",
+      "use_high_precision": "使用高精度 RTK 資料",
+      "host": "監聽位址",
+      "port": "連接埠",
+      "route": "路由前綴",
+      "public": "公開存取"
+    }
+  },
   "serverSettingsDialog": {
     "autodetected": "自動偵測",
     "autodiscoveryIsNotAvailable": "此版本無法使用自動探索功能。",
@@ -900,7 +1048,9 @@
     "enterManually": "手動輸入",
     "hostname": "主機名稱",
     "localConnection": "本機連線",
+    "localBundledServer": "本機內建伺服器",
     "manual": "手動",
+    "noServersDetected": "找不到伺服器",
     "pleaseWait": "請稍候…",
     "port": "埠號",
     "preconfiguredServer": "預先設定的伺服器",
@@ -912,6 +1062,18 @@
     "useSecureConnection": "使用安全連線",
     "useWebSocketHelperText": "僅為向後相容性而保留。",
     "useWebSocketLabel": "使用 WebSocket 通訊協定而非 TCP"
+  },
+  "serverManagementDesktop": {
+    "title": "伺服器管理",
+    "invalidLanguage": "伺服器管理介面的語言無效。",
+    "invalidTarget": "需要已確認的本機 WebUI 位址才能管理伺服器。",
+    "readonly": "目前伺服器管理為唯讀狀態。",
+    "unavailable": "目前無法存取伺服器管理介面。",
+    "external": "目前連線獨立於 Live 管理的本機伺服器。",
+    "requestFailed": "伺服器管理請求失敗（HTTP {{status}}）。",
+    "invalidLivePage": "Live 視窗目前無法使用。",
+    "invalidSender": "目前視窗無法執行此伺服器管理操作。",
+    "invalidLaunchOptions": "本機伺服器的啟動設定無效。"
   },
   "settings": {
     "display": {
@@ -1150,7 +1312,7 @@
     },
     "adaptReview": {
       "button": {
-        "reviewInViewer": "在 Skybrush Viewer 中預覽"
+        "reviewInViewer": "在外部檢視器中預覽"
       },
       "error": {
         "invalidState": "狀態無效，請重試。"
@@ -1430,6 +1592,55 @@
       "startOf": "{{description}} 開始",
       "takeoff": "起飛",
       "unknown": "表演區段 {{type}}"
+    }
+  },
+  "firmwareUsb": {
+    "title": "USB 批次更新 APJ 韌體",
+    "instructions": "請以 USB 連接飛控，依廠商說明進入開機載入模式，再選擇要檢查及更新的 COM 連接埠。",
+    "bundled": "選擇內建韌體",
+    "choose": "選擇 APJ 檔案",
+    "fileSummary": "{{name}} {{version}} · 板號 {{board}} · {{size}}",
+    "fileHash": "SHA-256 {{sha256}}",
+    "ports": "USB 序列連接埠",
+    "refresh": "重新整理連接埠",
+    "noPorts": "找不到 USB 序列連接埠。",
+    "portLabel": "{{port}} · {{description}}",
+    "device": "板號 {{board}} 修訂 {{revision}} · 載入協定 v{{bootloader}} · 快閃記憶體 {{size}}",
+    "check": "檢查相容性",
+    "start": "開始更新",
+    "confirm": "更新 {{ports}} 的韌體？",
+    "confirmDetail": "Live 將清除並寫入選取裝置的應用程式區。各裝置通過快閃記憶體 CRC 驗證後會啟動更新後的韌體。更新期間請保持裝置供電及 USB 連線。",
+    "finished": "批次作業完成，失敗連接埠數為 {{failed}}。",
+    "status": {
+      "ready": "相容性檢查通過",
+      "erasing": "正在清除應用程式區",
+      "writing": "正在寫入韌體",
+      "verifying": "正在驗證 CRC",
+      "finalizing": "正在提交已驗證的韌體",
+      "complete": "韌體更新完成"
+    },
+    "error": {
+      "sender": "請從 Live 主視窗開啟韌體工具。",
+      "busy": "正在執行另一項韌體作業。",
+      "runtime": "內建韌體維護服務沒有回應。",
+      "bundled": "找不到內建韌體，請選擇本機 APJ 檔案。",
+      "ports": "請選擇 APJ 檔案及要檢查的 USB 序列連接埠。",
+      "preflight": "請重新檢查韌體與選取連接埠的相容性。",
+      "unsupported": "不支援此韌體作業。",
+      "fileSize": "APJ 檔案是空的或超過 48 MiB。",
+      "format": "檔案是無效的 APJFWv1 韌體映像。",
+      "imageSize": "解壓縮後的映像大小與 APJ 中繼資料不符。",
+      "externalFlash": "此 APJ 映像需要目前不支援的外部快閃記憶體。",
+      "bootloader": "開機載入器未確認指令，請檢查連線與開機載入模式。",
+      "bootloaderRevision": "更新工具支援 ArduPilot 開機載入協定第 3 至第 5 版。",
+      "boardMismatch": "開機載入器回報的板號或修訂編號與韌體不符。",
+      "flashSize": "開機載入器回報的容量不受支援，或映像超出容量。",
+      "crc": "寫入後的快閃記憶體 CRC 與映像 CRC 不符。",
+      "serial": "無法開啟 USB 序列連接埠，或連線已中斷。",
+      "portUnavailable": "選取的連接埠已中斷。",
+      "platform": "USB 韌體更新支援 Windows。",
+      "fileChanged": "APJ 檔案已變更，請重新選擇檔案並檢查裝置。",
+      "fileRead": "無法讀取選取的 APJ 檔案。"
     }
   },
   "toolbox": {

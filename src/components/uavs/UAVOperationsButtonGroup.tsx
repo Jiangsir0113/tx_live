@@ -36,7 +36,6 @@ import {
   requestRemovalOfUAVsByIds,
   requestRemovalOfUAVsMarkedAsGone,
 } from '~/features/uavs/actions';
-import { UAV_TOOLBAR_MULTI_SELECTION_LIMIT } from '~/features/uavs/constants';
 import { openUAVDetailsDialog } from '~/features/uavs/details';
 import { getSelectedUAVIds, getUAVIdList } from '~/features/uavs/selectors';
 import Bolt from '~/icons/Bolt';
@@ -142,10 +141,6 @@ const UAVOperationsButtonGroup = ({
 
   const fontSize = size === 'small' ? 'small' : 'medium';
   const iconSize = size;
-  const allowOperationForMultipleSelection =
-    selectedUAVIds.length >= 1 &&
-    selectedUAVIds.length <= UAV_TOOLBAR_MULTI_SELECTION_LIMIT;
-
   const flashLightsButton =
     size === 'small' ? (
       <Button
@@ -230,7 +225,7 @@ const UAVOperationsButtonGroup = ({
           <Tooltip content={t('general.commands.calibrateCompass')}>
             <IconButton
               size={iconSize}
-              disabled={!allowOperationForMultipleSelection}
+              disabled={isSelectionEmpty}
               onClick={() => calibrateCompass()}
               loading={compassCalibrationStatus.loading}
               color={

@@ -1,5 +1,3 @@
-export { MAX_DRONE_COUNT } from '@skybrush/show-format';
-
 /**
  * Altitude reference types for drone shows.
  */

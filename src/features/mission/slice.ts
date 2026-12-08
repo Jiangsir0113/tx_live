@@ -7,7 +7,6 @@
  */
 
 import { createSlice, type PayloadAction } from '@reduxjs/toolkit';
-import { MAX_DRONE_COUNT } from '@skybrush/show-format';
 
 import { removeFeaturesByIds } from '~/features/map-features/slice';
 import { type FeatureProperties } from '~/features/map-features/types';
@@ -390,9 +389,9 @@ const { actions, reducer } = createSlice({
           : action.payload;
 
       if (
-        Number.isNaN(desiredLength) ||
+        !Number.isInteger(desiredLength) ||
         desiredLength < 0 ||
-        desiredLength > MAX_DRONE_COUNT
+        desiredLength > 0xffff_ffff
       ) {
         return;
       }
@@ -406,16 +405,23 @@ const { actions, reducer } = createSlice({
         state.takeoffHeadings.splice(desiredLength);
         state.progressData.splice(desiredLength);
       } else if (desiredLength > currentLength) {
-        const padding = Array.from(
-          { length: desiredLength - currentLength },
-          () => null
+        state.mapping = copyAndEnsureLengthEquals(desiredLength, state.mapping);
+        state.homePositions = copyAndEnsureLengthEquals(
+          desiredLength,
+          state.homePositions
         );
-
-        state.mapping.push(...padding);
-        state.homePositions.push(...padding);
-        state.landingPositions.push(...padding);
-        state.takeoffHeadings.push(...padding);
-        state.progressData.push(...padding);
+        state.landingPositions = copyAndEnsureLengthEquals(
+          desiredLength,
+          state.landingPositions
+        );
+        state.takeoffHeadings = copyAndEnsureLengthEquals(
+          desiredLength,
+          state.takeoffHeadings
+        );
+        state.progressData = copyAndEnsureLengthEquals(
+          desiredLength,
+          state.progressData
+        );
       }
     },
 

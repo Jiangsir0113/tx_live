@@ -10,7 +10,7 @@ import baseline from './baseline';
 const overrides: ConfigOverrides = {
   electronBuilder: {
     appId: 'com.collmot.skybrush.live-mission',
-    productName: 'Skybrush Live Mission',
+    productName: '天璇航宇任务规划地面站',
   },
 
   features: {

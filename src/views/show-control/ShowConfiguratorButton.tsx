@@ -35,7 +35,6 @@ import {
   type Prerequisite,
 } from '~/hooks/useConstPrerequisites';
 import { tt } from '~/i18n';
-import Pro from '~/icons/Pro';
 import type { RootState } from '~/store/reducers';
 import { type Nullable } from '~/utils/types';
 
@@ -154,7 +153,6 @@ const ShowConfiguratorButton = ({
                 {crthEnabled
                   ? t('show.showConfigurator.button')
                   : t('show.showConfiguratorLegacy.button')}
-                <Pro style={{ verticalAlign: 'middle', marginLeft: 8 }} />
               </span>
             </Tooltip>
           }

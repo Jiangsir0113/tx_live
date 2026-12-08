@@ -29,7 +29,7 @@ import {
 } from '~/features/map/layers';
 import { LayerType } from '~/model/layers';
 import i18n from '~/i18n';
-import { getLayers, getLicensedLayerById } from '~/selectors/layers';
+import { getLayerById, getLayers } from '~/selectors/layers';
 import { createValidator, required } from '~/utils/validation';
 import { LayerSettings, stateObjectToLayerSettings } from '~/views/map/layers';
 
@@ -211,7 +211,7 @@ class LayerSettingsContainerPresentation extends React.Component {
 const LayerSettingsContainer = connect(
   // mapStateToProps
   (state, ownProps) => ({
-    layer: getLicensedLayerById(ownProps.layerId)(state),
+    layer: getLayerById(ownProps.layerId)(state),
   }),
   // mapDispatchToProps
   {}
@@ -336,7 +336,7 @@ const LayerSettingsDialog = connect(
       const { layerSettings } = state.dialogs;
       const { selectedLayer: selectedLayerId } = layerSettings || {};
       const selectedLayer = selectedLayerId
-        ? getLicensedLayerById(selectedLayerId)(state)
+        ? getLayerById(selectedLayerId)(state)
         : undefined;
 
       if (selectedLayer && selectedLayer.type === LayerType.UNTYPED) {

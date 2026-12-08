@@ -1,4 +1,3 @@
-import { createRequire } from 'node:module';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -6,14 +5,18 @@ import { app, protocol } from 'electron';
 import ElectronStore from 'electron-store';
 
 import {
+  createMainWindowFactory,
+  defaultUnsafeUrlHandler,
   setupApp,
   setupCli,
   usingWebpackDevServer,
 } from '@skybrush/electron-app-framework';
+import { getUrlsFromRootDir } from '@skybrush/electron-app-framework/dist/urls.js';
 
 import setupIpc from './ipc.mjs';
 import createAppMenu from './app-menu.mjs';
 import * as localServer from './local-server.mjs';
+import { setMainWindow } from './main-window.mjs';
 import { propagateUIScaleToChildWindows } from './ui-scale.mjs';
 
 const rootDir =
@@ -34,20 +37,25 @@ function run(argv) {
     app.setAppUserModelId('com.tianxuanhangyu.live');
   }
 
+  const rendererLocation = getUrlsFromRootDir(rootDir);
+  const createMainWindow = createMainWindowFactory({
+    debug: argv.debug,
+    icon: app.isPackaged
+      ? path.join(process.resourcesPath, 'app-icon.png')
+      : path.resolve(rootDir, '../../../assets/icons/linux/skybrush.png'),
+    rootDir: () => rendererLocation,
+    showMenuBar: false,
+    webPreferences: {
+      backgroundThrottling: false,
+      sandbox: false, // because we need Node.js modules from the preloader
+    },
+  });
   setupApp({
     appMenu: createAppMenu,
-    mainWindow: {
-      debug: argv.debug,
-      icon: app.isPackaged
-        ? path.join(process.resourcesPath, 'app-icon.png')
-        : path.resolve(rootDir, '../../../assets/icons/linux/skybrush.png'),
-      rootDir,
-      showMenuBar: false,
-      webPreferences: {
-        backgroundThrottling: false,
-        sandbox: false, // because we need Node.js modules from the preloader
-      },
-    },
+    isUnsafeUrlTrusted: (url) =>
+      defaultUnsafeUrlHandler(url) &&
+      new URL(url).origin === new URL(rendererLocation.url).origin,
+    mainWindow: (electronApp) => setMainWindow(createMainWindow(electronApp)),
     subWindowMenuBar: false,
   });
 
@@ -84,16 +92,10 @@ function run(argv) {
     }
   });
 
-  // Stop any locally spawned server processes when the app quits
-  app.on('will-quit', async () => {
-    // Note that this is _not_ called on Windows when the user shuts down,
-    // reboots or logs out, but it's okay because in that case the server process
-    // will be stopped by Windows itself
-    await localServer.terminate();
-  });
+  app.on('will-quit', localServer.stopBeforeQuit);
 
   // Set up IPC handlers
-  setupIpc();
+  setupIpc(rendererLocation);
 }
 
 const main = () => {

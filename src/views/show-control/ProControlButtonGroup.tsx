@@ -10,10 +10,7 @@ import { Tooltip } from '@skybrush/mui-components';
 import ColoredButton from '~/components/ColoredButton';
 import Colors from '~/components/colors';
 import PrerequisiteList from '~/components/PrerequisiteList';
-import {
-  hasLicenseWithProFeatures,
-  supportsSuspendResumeCRTH,
-} from '~/features/servers/selectors';
+import { supportsSuspendResumeCRTH } from '~/features/servers/selectors';
 import {
   resumeShow,
   startCollectiveRTH,
@@ -32,11 +29,6 @@ import HomeCircleOutlined from '~/icons/HomeCircleOutlined';
 import { type RootState } from '~/store/reducers';
 
 const GENERAL_PREREQUISITES: readonly Prerequisite[] = Object.freeze([
-  {
-    id: 'proFeaturesEnabled',
-    selector: (state: RootState) => hasLicenseWithProFeatures(state) ?? false,
-    message: tt('proControlButtonGroup.prerequisites.proFeaturesEnabled'),
-  },
   {
     id: 'supportsSuspendResumeCRTH',
     selector: supportsSuspendResumeCRTH,

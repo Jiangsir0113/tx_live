@@ -36,6 +36,7 @@ import RTKSetupDialog from './features/rtk/RTKSetupDialog';
 import RTKStatusUpdater from './features/rtk/RTKStatusUpdater';
 import SafetyDialog from './features/safety/SafetyDialog';
 import SavedLocationEditorDialog from './features/saved-locations/SavedLocationEditorDialog';
+import ServerManagementConnection from './features/server-management/ServerManagementConnection';
 import ShowConfiguratorDialog from './features/show-configurator/ShowConfiguratorDialog';
 import Sidebar from './features/sidebar/Sidebar';
 import Notifications from './features/snackbar/Notifications';
@@ -159,6 +160,7 @@ const App = ({ onFirstRender }) => (
       <DetachedPanelManager />
 
       <ServerConnectionManager />
+      <ServerManagementConnection />
       <RTKStatusUpdater />
 
       <LanguageWatcher />

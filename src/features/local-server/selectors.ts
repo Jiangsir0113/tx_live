@@ -46,12 +46,10 @@ export const foundLocalServerExecutable: AppSelector<boolean> = createSelector(
 export const shouldManageLocalServer: AppSelector<boolean> = createSelector(
   (state: RootState) => state.dialogs.serverSettings,
   (state: RootState) => state.settings.localServer,
-  foundLocalServerExecutable,
-  (serverSettings, localServer, found) =>
+  (serverSettings, localServer) =>
     Boolean(window.bridge?.localServer) &&
     localServer.enabled &&
     serverSettings.hostName !== undefined &&
     isLocalHost(serverSettings.hostName) &&
-    serverSettings.active &&
-    found
+    serverSettings.active
 );

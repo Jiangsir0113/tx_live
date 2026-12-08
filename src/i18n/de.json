@@ -89,7 +89,7 @@
     "resetRotation": "Rotation zurücksetzen"
   },
   "notifications": {
-    "connectedToSkybrushServer": "Verbunden mit Skybrush Server"
+    "connectedToSkybrushServer": "Mit dem Server verbunden"
   },
   "preferences": "Voreinstellungen",
   "safetyDialog": {

@@ -8,7 +8,7 @@ import { type ConfigOverrides } from 'config-overrides';
 const overrides: ConfigOverrides = {
   electronBuilder: {
     appId: 'com.collmot.skybrush.live-light',
-    productName: 'Skybrush Live Light',
+    productName: '天璇航宇地面站轻量版',
   },
 
   // State is ephemeral; we do not load it back from the disk when the app starts

@@ -1,5 +1,4 @@
 import { createSelector } from '@reduxjs/toolkit';
-import { type License } from '@skybrush/flockwave-spec';
 import isNil from 'lodash-es/isNil';
 import * as semver from 'semver';
 
@@ -182,17 +181,6 @@ const getCurrentServerFeatures: AppSelector<Record<string, boolean>> = (
 ) => state.servers.current.features;
 
 /**
- * Returns the license that is currently active on the connected Skybrush
- * server.
- *
- * @param state - The state of the application
- * @return An object describing the license active on the currently
- *         connected Skybrush server
- */
-const getCurrentServerLicense: AppSelector<License | undefined> = (state) =>
-  state.servers.current.license;
-
-/**
  * Selector that returns the mapping of services to ports on the server. May
  * be an empty object if the server is too old and cannot provide the mapping
  * on its own.
@@ -306,24 +294,6 @@ export const supportsMapCaching = makeSupportsFeatureSelector('map_cache');
 export const supportsStudioInterop = makeSupportsFeatureSelector('studio');
 
 /**
- * Creates a selector that returns true if and only if a license containing
- * the given feature type is active on the currently connected server.
- */
-const makeHasLicenseForFeatureTypeSelector = (
-  name: string
-): AppSelector<boolean | undefined> =>
-  createSelector(getCurrentServerLicense, (license) =>
-    license?.features?.some((feature) => feature.type === name)
-  );
-
-/**
- * Returns whether the server we are connected to has an activated license,
- * which enables pro features.
- */
-export const hasLicenseWithProFeatures =
-  makeHasLicenseForFeatureTypeSelector('pro');
-
-/**
  * Returns whether the server requires the user to authenticate before
  * doing anything.
  */
@@ -370,5 +340,8 @@ export const isTimeSyncWarningDialogVisible: AppSelector<boolean> = (state) =>
  * Selector that returns whether the server supports the show suspend, resume,
  * and collective RTH options.
  */
-export const supportsSuspendResumeCRTH: AppSelector<boolean> =
-  getServerVersionValidator('>=2.53.1');
+export const supportsSuspendResumeCRTH: AppSelector<boolean> = createSelector(
+  getServerVersionValidator('>=2.53.1'),
+  makeSupportsFeatureSelector('show_pro'),
+  (supportsProtocol, hasHandler) => supportsProtocol && hasHandler
+);

@@ -6,15 +6,13 @@ import { StatusLight } from '@skybrush/mui-components';
 import { useSelector } from 'react-redux';
 
 import { getRunningUploadJobType } from '~/features/upload/selectors';
-import Pro from '~/icons/Pro';
 
 type Props = {
   title: string;
   jobType?: string;
-  pro?: boolean;
 } & MenuItemProps;
 
-const JobRelatedMenuItem = ({ jobType, pro, title, ...rest }: Props) => {
+const JobRelatedMenuItem = ({ jobType, title, ...rest }: Props) => {
   const runningUploadJobType = useSelector(getRunningUploadJobType);
   const isRunning = runningUploadJobType === jobType;
   const isOtherJobRunning = runningUploadJobType !== undefined && !isRunning;
@@ -24,18 +22,7 @@ const JobRelatedMenuItem = ({ jobType, pro, title, ...rest }: Props) => {
       <ListItemIcon sx={{ pl: 0.5 }}>
         {isRunning && <StatusLight inline status={Status.NEXT} />}
       </ListItemIcon>
-      <ListItemText
-        primary={
-          pro ? (
-            <>
-              {title}
-              <Pro style={{ verticalAlign: 'middle', marginLeft: 8 }} />
-            </>
-          ) : (
-            title
-          )
-        }
-      />
+      <ListItemText primary={title} />
     </MenuItem>
   );
 };

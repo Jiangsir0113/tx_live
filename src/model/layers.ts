@@ -77,8 +77,6 @@ export const LayerTypes: readonly LayerType[] = [
   LayerType.HEATMAP,
 ] as const;
 
-export const ProLayerTypes: readonly LayerType[] = [LayerType.IMAGE] as const;
-
 /**
  * Enum containing constants for the various tile server types that we support.
  */

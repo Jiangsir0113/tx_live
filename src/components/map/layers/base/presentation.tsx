@@ -10,6 +10,7 @@ import { layer as olLayer, source } from '@collmot/ol-react';
 
 import type { APIKeysRecord } from '~/APIKeys';
 import { streetsV6Style } from '~/components/map/mapbox-style';
+import OfflineTileSource from '~/features/map-caching/OfflineTileSource';
 import type { Layer } from '~/model/layers';
 import {
   Source,
@@ -112,6 +113,9 @@ export const LayerSource = ({
   const attributions = attributionsForSource(type);
 
   switch (type) {
+    case Source.OFFLINE:
+      return <OfflineTileSource />;
+
     case Source.MAPBOX.STATIC:
       return (
         <source.XYZ

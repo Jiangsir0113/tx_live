@@ -96,7 +96,7 @@
   "environmentEditorDialog": {
     "environmentSettings": "Impostazioni d'ambiente",
     "indoor": "Questo show è un show indoor.Potresti aver bisogno di specificare gli angoli della stanza all'interno della quale lo show viene effettuato (per motivi di visualizzazione).",
-    "outdoor": "Questo show è un show outdoor.Devi specificare almeno un'origine e l'orientamento del sistema di coordinate in modo tale che Skybrush possa traslare lo show in coordinate GPS."
+    "outdoor": "Specifica l’origine e l’orientamento del sistema di coordinate per posizionare lo spettacolo all’aperto sulla mappa GPS."
   },
   "fieldNotesPanel": {
     "exportNotesAsFile": "Esporta note come Markdown file"
@@ -304,7 +304,7 @@
     "walkAround": "Cammina intorno"
   },
   "notifications": {
-    "connectedToSkybrushServer": "Connesso a Skybrush server"
+    "connectedToSkybrushServer": "Connesso al server"
   },
   "outdoorEnvironmentEditor": {
     "AHL": "Altitudine sopra il livello di casa (AHL)",

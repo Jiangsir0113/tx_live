@@ -271,7 +271,7 @@
   "environmentEditorDialog": {
     "environmentSettings": "Paramètres de l'application",
     "indoor": "Ce spectacle est un spectacle d'intérieur. Vous pouvez spécifier les coins de la pièce dans laquelle se déroule le spectacle (à des fins de visualisation).",
-    "outdoor": "Ce spectacle est un spectacle en plein air. Vous devez spécifier au moins l'origine et l'orientation du système de coordonnées afin que Skybrush puisse cartographier le spectacle en coordonnées GPS."
+    "outdoor": "Indiquez l’origine et l’orientation du système de coordonnées pour positionner ce spectacle en plein air sur la carte GPS."
   },
   "fieldNotesPanel": {
     "exportNotesAsFile": "Exporter le notes en format Markdown"
@@ -561,7 +561,7 @@
     "walkAround": "Se déplacer"
   },
   "notifications": {
-    "connectedToSkybrushServer": "Connexion au serveur Skybrush"
+    "connectedToSkybrushServer": "Connecté au serveur"
   },
   "outdoorEnvironmentEditor": {
     "AHL": "Altitude par rapport au point de décollage (AHL)",
@@ -637,7 +637,7 @@
     "prerequisites": {
       "collectiveRTHNotTriggered": "Le RTH collectif n'a pas encore été déclenché",
       "hasCollectiveRTHPlan": "Le spectacle contient un plan RTH collectif",
-      "proFeaturesEnabled": "Les fonctionnalités Pro sont activées sur le serveur",
+      "proFeaturesEnabled": "La licence du serveur inclut les fonctionnalités requises",
       "supportsSuspendResumeCRTH": "Le serveur prend en charge les opérations de suspension, de reprise et de RTH collectif"
     },
     "resume": "Reprendre",
@@ -1157,7 +1157,7 @@
     },
     "adaptReview": {
       "button": {
-        "reviewInViewer": "Vérifier dans Skybrush Viewer"
+        "reviewInViewer": "Vérifier dans la visionneuse externe"
       },
       "error": {
         "invalidState": "État invalide, veuillez réessayer."

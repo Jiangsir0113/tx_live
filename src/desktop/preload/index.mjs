@@ -18,6 +18,10 @@ import createStorageEngine from 'redux-persist-electron-storage';
 import streamToBlob from 'stream-to-blob';
 
 import {
+  serverManagementContextChanged,
+  serverManagementWindowArgument,
+} from '../server-management-channels.mjs';
+import {
   receiveActionsFromRenderer,
   receiveSubscriptionsFromRenderer,
   setupIpc,
@@ -26,7 +30,41 @@ import * as localServerModule from './local-server.mjs';
 import TCPSocket from './tcp-socket.mjs';
 
 const dns = { promises }.promises;
-const { contextBridge } = electron;
+const { contextBridge, ipcRenderer } = electron;
+const isServerManagementWindow = process.argv.includes(
+  serverManagementWindowArgument
+);
+
+const serverManagement = {
+  open: (target, options) =>
+    ipcRenderer.invoke('serverManagement.open', target, options),
+  updateTarget: (target, options) =>
+    ipcRenderer.invoke('serverManagement.updateTarget', target, options),
+};
+
+const serverManagementWindowBridge = {
+  isElectron: true,
+  serverManagement: {
+    getContext: () => ipcRenderer.invoke('serverManagement.getContext'),
+    onContextChanged(handler) {
+      const listener = () => handler();
+      ipcRenderer.on(serverManagementContextChanged, listener);
+      return () =>
+        ipcRenderer.removeListener(serverManagementContextChanged, listener);
+    },
+    request: (request) =>
+      ipcRenderer.invoke('serverManagement.request', request),
+    openOriginal: () => ipcRenderer.invoke('serverManagement.openOriginal'),
+    getLocalServerStatus: () =>
+      ipcRenderer.invoke('serverManagement.getLocalServerStatus'),
+    startLocalServer: (options) =>
+      ipcRenderer.invoke('serverManagement.startLocalServer', options),
+    stopLocalServer: () =>
+      ipcRenderer.invoke('serverManagement.stopLocalServer'),
+  },
+};
+
+let ssdpClient;
 
 /**
  * Creates a new SSDP client object and registers the given function to be
@@ -35,17 +73,21 @@ const { contextBridge } = electron;
  * @param  {Function} callback  the callback function to call. It will be
  *         called with two arguments: the SSDP response headers and the
  *         request info object
- * @return {Object} a plain object with a `search()` method that can be called to
- *         initiate a search
+ * @return {Object} supports starting a search and disposing of the listener
  */
 function createSSDPClient(callback) {
-  const client = new SSDPClient();
+  const client = (ssdpClient ??= new SSDPClient());
   if (callback) {
     client.on('response', callback);
   }
 
   return {
     search: client.search.bind(client),
+    dispose: () => {
+      if (callback) {
+        client.off('response', callback);
+      }
+    },
   };
 }
 
@@ -95,7 +137,7 @@ const reverseDNSLookup = async (ip) => {
 // These are the only functions that the renderer processes may call to access
 // any functionality that requires Node.js -- they are not allowed to use
 // Node.js modules themselves
-contextBridge.exposeInMainWorld('bridge', {
+const liveBridge = {
   createSSDPClient,
   createStateStore,
   createTCPSocket,
@@ -105,6 +147,19 @@ contextBridge.exposeInMainWorld('bridge', {
   },
 
   isElectron: true,
+  serverManagement,
+  ...(process.platform === 'win32' && {
+    firmwareUsb: {
+      request: (operation, ports) =>
+        ipcRenderer.invoke('firmwareUsb', operation, ports),
+      onProgress(callback) {
+        const listener = (_event, data) => callback(data);
+        ipcRenderer.on('firmwareUsb.progress', listener);
+        return () =>
+          ipcRenderer.removeListener('firmwareUsb.progress', listener);
+      },
+    },
+  }),
 
   getApplicationFolder: () => ipc.callMain('getApplicationFolder'),
 
@@ -157,6 +212,8 @@ contextBridge.exposeInMainWorld('bridge', {
   // We cannot expose Module objects directly so we do it function by function
   localServer: {
     ensureRunning: localServerModule.ensureRunning,
+    getStatus: () => ipcRenderer.invoke('localServer.getStatus'),
+    onStatusChanged: localServerModule.onStatusChanged,
     search: localServerModule.search,
     selectPath: localServerModule.selectPath,
     terminate: localServerModule.terminate,
@@ -234,7 +291,13 @@ contextBridge.exposeInMainWorld('bridge', {
    */
   writeBufferToTemporaryFile: async (buffer, options) =>
     ipc.callMain('writeBufferToTemporaryFile', { buffer, options }),
-});
+};
 
-// Set up IPC channels that we are going to listen to
-setupIpc();
+contextBridge.exposeInMainWorld(
+  'bridge',
+  isServerManagementWindow ? serverManagementWindowBridge : liveBridge
+);
+
+if (!isServerManagementWindow) {
+  setupIpc();
+}

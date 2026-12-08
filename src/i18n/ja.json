@@ -264,7 +264,7 @@
   "environmentEditorDialog": {
     "environmentSettings": "環境設定",
     "indoor": "このショーは屋内で行われます。ショーを実施する部屋の四隅を指定することができます(視覚化のため)。",
-    "outdoor": "このショーは屋外で実施されます。SkybrushにショーをGPS座標系に反映させるために座標原点を指定する必要があります。"
+    "outdoor": "屋外ショーをGPS座標に対応付けるには、座標系の原点と向きを指定してください。"
   },
   "fieldNotesPanel": {
     "exportNotesAsFile": "メモをマークダウン形式でエクスポート"
@@ -555,7 +555,7 @@
     "walkAround": "水平移動"
   },
   "notifications": {
-    "connectedToSkybrushServer": "Skybrushサーバーに接続しました"
+    "connectedToSkybrushServer": "サーバーに接続しました"
   },
   "outdoorEnvironmentEditor": {
     "AHL": "ホームレベル上の高度(AHL)",
@@ -631,7 +631,7 @@
     "prerequisites": {
       "collectiveRTHNotTriggered": "一斉RTHはまだ開始されていません",
       "hasCollectiveRTHPlan": "ショーには一斉RTH計画が含まれています",
-      "proFeaturesEnabled": "サーバーでPro機能が有効になっています",
+      "proFeaturesEnabled": "サーバーのライセンスに必要な機能が含まれています",
       "supportsSuspendResumeCRTH": "サーバーは一時停止、再開、および一斉RTH操作をサポートしています"
     },
     "resume": "再開",
@@ -1151,7 +1151,7 @@
     },
     "adaptReview": {
       "button": {
-        "reviewInViewer": "Skybrushビューアでレビュー"
+        "reviewInViewer": "外部ビューアで確認"
       },
       "error": {
         "invalidState": "無効な状態です。もう一度お試しください。"

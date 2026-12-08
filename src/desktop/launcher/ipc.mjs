@@ -3,6 +3,7 @@ import { ipcMain as ipc } from 'electron-better-ipc';
 
 import getApplicationFolder from './app-folder.mjs';
 import createAppMenu from './app-menu.mjs';
+import { setupFirmwareUsbIpc } from './firmware-usb.mjs';
 import {
   openPath,
   readBufferFromFile,
@@ -13,10 +14,13 @@ import {
 import * as localServer from './local-server.mjs';
 import desktopI18n from './localization.mjs';
 import * as powerSaving from './power-saving.mjs';
+import { setupServerManagementIpc } from './server-management.mjs';
 import { setUIScale } from './ui-scale.mjs';
 import { isMac } from '../platform.mjs';
 
-const setupIpc = () => {
+const setupIpc = (rendererLocation) => {
+  setupFirmwareUsbIpc(rendererLocation.url);
+  setupServerManagementIpc(rendererLocation);
   ipc.answerRenderer('getApplicationFolder', getApplicationFolder);
   ipc.answerRenderer('localServer.ensureRunning', localServer.ensureRunning);
   ipc.answerRenderer('localServer.search', localServer.search);

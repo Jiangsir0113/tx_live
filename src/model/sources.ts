@@ -41,6 +41,7 @@ export namespace Source {
   }
 
   export const NEXTZEN = 'nextzen';
+  export const OFFLINE = 'offline';
   export const OSM = 'osm';
 
   export enum STAMEN {
@@ -50,13 +51,24 @@ export namespace Source {
   }
 
   export type Source =
-    BING | GOOGLE | MAPBOX | MAPTILER | typeof NEXTZEN | typeof OSM | STAMEN;
+    | BING
+    | GOOGLE
+    | MAPBOX
+    | MAPTILER
+    | typeof NEXTZEN
+    | typeof OFFLINE
+    | typeof OSM
+    | STAMEN;
 }
 
 /**
  * Constant containing all the sources in the order preferred on the UI.
  */
-export const Sources: Source.Source[] = [Source.OSM, Source.STAMEN.TERRAIN];
+export const Sources: Source.Source[] = [
+  Source.OSM,
+  Source.STAMEN.TERRAIN,
+  Source.OFFLINE,
+];
 
 // We add Mapbox, Maptiler, Bing Maps and Google Maps map sources only if we
 // have at least a default API key for them. This might change in the future.
@@ -161,6 +173,7 @@ const visualRepresentationsForSources: Record<
     attributions: attributions.maptiler,
   },
   [Source.NEXTZEN]: { label: 'Nextzen', attributions: attributions.nextzen },
+  [Source.OFFLINE]: { label: 'offlineTiles.title' },
   [Source.OSM]: { label: 'OpenStreetMap' },
   [Source.STAMEN.TERRAIN]: {
     label: 'localizedWorkflow.sourceStamenTerrain',

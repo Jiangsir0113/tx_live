@@ -10,6 +10,13 @@ import makeEventProxy from '../event-proxy.mjs';
  */
 const events = makeEventProxy('localServer');
 
+export const onStatusChanged = (handler) => {
+  events.on('status', handler);
+  return () => {
+    events.off('status', handler);
+  };
+};
+
 /**
  * Asks the main process to ensure that a local Skybrush server executable is
  * running with the given arguments.
@@ -35,7 +42,12 @@ export const ensureRunning = async (options) => {
     }
   };
 
-  await ipc.callMain('localServer.ensureRunning', rest);
+  try {
+    await ipc.callMain('localServer.ensureRunning', rest);
+  } catch (error) {
+    disposer();
+    throw error;
+  }
   return disposer;
 };
 

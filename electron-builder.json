@@ -33,13 +33,24 @@
   },
   "win": {
     "icon": "assets/icons/win/skybrush.ico",
+    "extraResources": [
+      {
+        "from": "dist-server/skybrushd",
+        "to": "server"
+      },
+      {
+        "from": "server/firmware",
+        "to": "firmware",
+        "filter": ["arducopter.apj"]
+      }
+    ],
     "target": {
       "target": "nsis",
       "arch": "x64"
     }
   },
   "nsis": {
-    "artifactName": "TX-Live-${version}-win-x64-setup.${ext}",
+    "artifactName": "TX-Live-${version}-server-win-x64-setup.${ext}",
     "installerLanguages": ["zh_CN"],
     "language": "2052",
     "oneClick": false,

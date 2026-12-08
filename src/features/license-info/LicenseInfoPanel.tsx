@@ -41,7 +41,11 @@ const LicenseInfoPanelPresentation = ({
             <Gift />
           </ListItemIcon>
           <ListItemText
-            primary={feature.label}
+            primary={
+              feature.type === 'pro'
+                ? t('extendedServerCapabilities')
+                : feature.label
+            }
             secondary={feature.secondaryLabel}
           />
         </ListItem>

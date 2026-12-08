@@ -1,65 +1,63 @@
+import { execFile, spawn } from 'node:child_process';
+import { EventEmitter } from 'node:events';
+import { existsSync } from 'node:fs';
 import path from 'node:path';
 import process from 'node:process';
+import { promisify } from 'node:util';
 
-import { spawn } from 'child_process';
-import { dialog } from 'electron';
+import { app, dialog } from 'electron';
+import ElectronStore from 'electron-store';
 import ndjson from 'ndjson';
-import pDefer from 'p-defer';
 import pTimeout from 'p-timeout';
 import which from 'which';
 
 import getApplicationFolder from './app-folder.mjs';
+import {
+  LOCAL_SERVER_HOST,
+  isLocalServerProfile,
+  resolveLocalServerLaunch,
+} from './local-server-config.mjs';
+import {
+  checkLocalServerPorts,
+  waitForLocalServer,
+} from './local-server-readiness.mjs';
 import desktopI18n from './localization.mjs';
 
 import makeEventProxy from '../event-proxy.mjs';
 import { isMac, isWindows } from '../platform.mjs';
 
-/**
- * Event proxy for the local server object.
- *
- * We will use this object to emit events when something happens with the
- * server in the main process. The events will be broadcast to all renderer
- * processes having the same event proxy.
- */
 const events = makeEventProxy('localServer');
+const stateEvents = new EventEmitter();
+const run = promisify(execFile);
 
-/**
- * The local executable of the Skybrush server on this machine.
- *
- * @type {string | undefined}
- */
-let localServerPath;
-
-/**
- * Deferred that will resolve to the local executable of the Skybrush server
- * on this machine.
- *
- * @type {import("p-defer").DeferredPromise<string>}
- */
-let localServerPathDeferred = pDefer();
-
-/**
- * The process representing the launched Skybrush server instance on this
- * machine. We only support one Skybrush server instance per Skybrush Live
- * process.
- *
- * @type {import("child_process").ChildProcess | undefined}
- */
-let localServerProcess;
-
-/**
- * Executable path and arguments for the server process that is currently
- * running, or null if no process is running now.
- *
- * @type {string[] | undefined}
- */
-let localServerProcessArgs;
-
-/**
- * Status code that Windows batch files return when they were terminated
- * with Ctrl-C.
- */
 const STATUS_CONTROL_C_EXIT = 0xc000013a;
+const DEFAULT_START_TIMEOUT = 15000;
+const STOP_TIMEOUT = 3500;
+
+let localServerPath;
+let instance;
+let queue = Promise.resolve();
+let profileStore;
+let quitting = false;
+let quitAfterStop = false;
+let recentLogs = [];
+
+let status = {
+  state: 'stopped',
+  executablePath: null,
+  bundled: false,
+  pid: null,
+  configPath: null,
+  profile: null,
+  host: LOCAL_SERVER_HOST,
+  basePort: null,
+  httpPort: null,
+  tcpPort: null,
+  httpUrl: null,
+  webuiReady: false,
+  webuiUrl: null,
+  error: null,
+};
 
 const endsWith = (string, target) =>
   string.slice(string.length - target.length) === target;
@@ -130,209 +128,412 @@ const pathsRelatedToAppLocation = Object.freeze(
   )
 );
 
-/**
- * Derives the list of arguments to pass to the server, given the options that
- * the user passed to `ensureStarted()`.
- *
- * @param {Object}   options         options to tweak how the server is launched
- * @param {string[]} options.args    additional arguments to pass to the server
- *        when launching
- * @param {number}   options.port    the port to launch the server on
- * @return {Promise<[string, string[]]>} a tuple consisting of the path and the arguments of the server to launch
- */
-const deriveServerPathAndArgumentsFromOptions = async (options) => {
-  const { args, timeout } = {
-    args: '',
-    timeout: 5000,
-    ...options,
+function getBundledExecutable() {
+  if (isWindows && process.resourcesPath) {
+    const executable = path.join(
+      process.resourcesPath,
+      'server',
+      'skybrushd.exe'
+    );
+    return existsSync(executable) ? executable : null;
+  }
+  return null;
+}
+
+function settings() {
+  profileStore ??= new ElectronStore({ name: 'local-server' });
+  return profileStore;
+}
+
+function preferredProfile(executablePath, bundled) {
+  if (bundled) {
+    const value = settings().get('profile');
+    return isLocalServerProfile(value) ? value : 'real';
+  }
+
+  const external = executablePath ? settings().get('externalProfile') : null;
+  return external?.executablePath === executablePath &&
+    isLocalServerProfile(external?.profile)
+    ? external.profile
+    : null;
+}
+
+export function getStatus() {
+  const bundledPath = getBundledExecutable();
+  const executablePath =
+    status.executablePath ?? localServerPath ?? bundledPath;
+  const bundled = Boolean(bundledPath && executablePath === bundledPath);
+
+  return {
+    ...status,
+    executablePath,
+    bundled,
+    profile: status.executablePath
+      ? status.profile
+      : preferredProfile(executablePath, bundled),
+    recentLogs: [...recentLogs],
+  };
+}
+
+function updateStatus(patch) {
+  status = { ...status, ...patch };
+  const snapshot = getStatus();
+  events.emit('emit', 'status', snapshot);
+  stateEvents.emit('status', snapshot);
+}
+
+export function onStatusChanged(handler) {
+  stateEvents.on('status', handler);
+  return () => stateEvents.off('status', handler);
+}
+
+function enqueue(operation) {
+  const result = queue.then(operation);
+  queue = result.catch(() => {});
+  return result;
+}
+
+function clearEndpoint() {
+  return {
+    pid: null,
+    httpPort: null,
+    tcpPort: null,
+    httpUrl: null,
+    webuiReady: false,
+    webuiUrl: null,
+  };
+}
+
+function showLog(item) {
+  if (typeof item?.message !== 'string') {
+    return;
+  }
+
+  recentLogs.push({
+    message: item.message,
+    levelname: typeof item.levelname === 'string' ? item.levelname : undefined,
+    name: typeof item.name === 'string' ? item.name : undefined,
+    id: typeof item.id === 'string' ? item.id : undefined,
+  });
+  if (recentLogs.length > 50) {
+    recentLogs.shift();
+  }
+  events.emit('emit', 'log', item);
+}
+
+function createProcess(plan) {
+  const { args, cwd, executablePath } = plan;
+  const script = isWindows && /\.(?:bat|cmd)$/iu.test(executablePath);
+  const spawnOptions = {
+    cwd,
+    stdio: ['ignore', 'inherit', 'pipe'],
+    windowsHide: true,
+  };
+  let child;
+
+  if (script) {
+    const quote = (item) => {
+      if (/["%\r\n]/u.test(item)) {
+        throw new Error(
+          desktopI18n.t('localizedShell.localServerInvalidArguments')
+        );
+      }
+      return '"' + item + '"';
+    };
+    const command = [executablePath, ...args].map(quote).join(' ');
+    child = spawn(
+      process.env.ComSpec ?? 'cmd.exe',
+      ['/D', '/S', '/V:OFF', '/C', '"' + command + '"'],
+      { ...spawnOptions, windowsVerbatimArguments: true }
+    );
+  } else {
+    child = spawn(executablePath, args, spawnOptions);
+  }
+
+  const controller = new AbortController();
+  const active = {
+    child,
+    controller,
+    plan,
+    ready: false,
+    stopping: false,
+    script,
   };
 
-  if (localServerPathDeferred) {
-    localServerPathDeferred = pDefer();
-    await pTimeout(localServerPathDeferred.promise, { milliseconds: timeout });
-  }
+  active.exited = new Promise((resolve) => {
+    const done = (code, signal, spawnError) => {
+      if (isWindows && code === STATUS_CONTROL_C_EXIT) {
+        code = 0;
+      }
+      const reason =
+        spawnError ??
+        new Error(
+          desktopI18n.t('localizedShell.localServerExitDetails', {
+            detail: signal ?? code,
+          })
+        );
+      controller.abort(reason);
+      if (instance === active && !active.stopping && active.ready) {
+        instance = undefined;
+        updateStatus({
+          state: 'failed',
+          error: reason.message,
+          ...clearEndpoint(),
+        });
+        events.emit('emit', 'exit', code, signal);
+      }
+      resolve();
+    };
 
-  if (!localServerPath) {
-    throw new Error(desktopI18n.t('localizedShell.localServerNotFound'));
-  }
-
-  // TODO(ntamas): respect the port setting provided by the user
-  return [localServerPath, ['--log-style', 'json', ...args]];
-};
-
-/**
- * @typedef {Object} LaunchOptions
- * @param {string[]} args - additional arguments to pass to the server when launching
- * @param {number} port - the port to launch the server on
- * @param {number} timeout - number of milliseconds to wait for the server detection to
- *        complete and the server to launch
- */
-
-/**
- * Ensures that a Skybrush server executable with the given arguments is up and
- * running. Re-uses an already running instance if needed.
- *
- * @param {LaunchOptions} options - options to tweak how the server is launched
- * @returns {Promise<void>} a promise that resolves when the server is running
- */
-export const ensureRunning = async (options) => {
-  const [serverPath, realArgs] =
-    await deriveServerPathAndArgumentsFromOptions(options);
-  const value = [serverPath, ...realArgs];
-
-  if (
-    localServerProcess &&
-    JSON.stringify(value) === JSON.stringify(localServerProcessArgs)
-  ) {
-    // Existing server process can be re-used
-    console.log('Re-using already running server instance');
-  } else {
-    // New server process needs to ba launched. This will also terminate any
-    // previously running server process.
-    const { port } = options;
-    console.log('Launching local server instance on port', port);
-    await launch(options);
-  }
-};
-
-/**
- * Launches the local Skybrush server executable with the given arguments.
- *
- * @param {LaunchOptions} options - options to tweak how the server is launched
- * @param {string[]} options.args    additional arguments to pass to the server
- *        when launching
- * @param {number}   options.port    the port to launch the server on
- * @param {number}   options.timeout number of milliseconds to wait for the
- *        server detection to complete and the server to launch
- */
-const launch = async (options) => {
-  if (localServerProcess) {
-    // Terminate the previous instance
-    await terminate();
-  }
-
-  const [serverPath, realArgs] =
-    await deriveServerPathAndArgumentsFromOptions(options);
-
-  /* on Windows we might use batch files for launching, and those need a shell */
-  const needsShell =
-    isWindows &&
-    ['.com', '.bat'].includes(path.extname(serverPath).toLowerCase());
-
-  localServerProcess = spawn(
-    // Windows quirk: if we need a shell, we need to quote the full path in case
-    // it includes a space
-    isWindows && needsShell ? `"${serverPath}"` : serverPath,
-    realArgs,
-    {
-      cwd: path.dirname(serverPath),
-      shell: needsShell,
-
-      // stdin of child is closed; stderr is piped to us so we can parse the
-      // log messages. stdout is piped to our own stdout in case the server prints
-      // something there, although it shouldn't.
-      stdio: ['ignore', 'inherit', 'pipe'],
-
-      // hide the subprocess window
-      windowsHide: true,
-    }
-  );
-  localServerProcessArgs = [serverPath, ...realArgs];
-
-  localServerProcess.on('error', (reason) => {
-    console.log('Local server process error, reason =', reason);
-    events.emit('emit', 'error', reason);
-    localServerProcess = undefined;
-    localServerProcessArgs = undefined;
-  });
-  localServerProcess.on('exit', (code, signal) => {
-    localServerProcess.hasTerminatedSuccessfully = true;
-
-    // Remap Ctrl-C exit code to zero on Windows
-    if (isWindows && code === STATUS_CONTROL_C_EXIT) {
-      code = 0;
-    }
-
-    console.log(
-      'Local server process exited',
-      code === null
-        ? `with signal ${signal}`
-        : code === 0
-          ? ''
-          : `with code ${code}`
-    );
-    events.emit('emit', 'exit', code, signal);
-    localServerProcess = undefined;
-    localServerProcessArgs = undefined;
+    child.once('error', (error) => {
+      if (!child.pid) {
+        done(null, null, error);
+      } else {
+        showLog({ levelname: 'ERROR', message: error.message });
+      }
+    });
+    child.once('exit', (code, signal) => done(code, signal));
   });
 
-  // Parse newline-delimited JSON log messages from stderr. We use
-  // { strict: false }, which does _not_ return error events for malformed
-  // lines. Unfortunately the only other option is the default (strict: true),
-  // which emits an error event, but then the stream is required to close
-  // because no other events may be emitted after an 'error'. So, in order not
-  // to terminate the server process when some module accidentally prints to
-  // stderr, the safer option is strict: false.
-  localServerProcess.stderr
+  child.stderr
     .pipe(ndjson.parse({ strict: false }))
     .on('data', (item) => {
-      events.emit('emit', 'log', item);
+      if (instance === active) {
+        showLog(item);
+      }
     })
     .on('error', (error) => {
-      // Invalid line received, emit a log item formatted as an error. This
-      // should not happen if we set { strict: false } but let's be on the
-      // safe side.
-      events.emit('emit', 'log', {
-        levelname: 'ERROR',
-        message: desktopI18n.t('localizedShell.serverOutputError', {
-          message: error.message || String(error),
-        }),
-      });
+      if (instance === active) {
+        showLog({
+          levelname: 'ERROR',
+          message: desktopI18n.t('localizedShell.serverOutputError', {
+            message: error.message || String(error),
+          }),
+        });
+      }
     });
-};
 
-/**
- * Searches for the local Skybrush server executable in the following places,
- * in this order of precedence:
- *
- * - the application folder and typical platform-dependent related folders
- * - custom folders specified by the user
- * - the system path
- *
- * As a side effect, stores the path found with the last invocation so we
- * can launch the executable later if needed.
- *
- * @param {string[]} paths    custom search folders to scan
- * @return {Promise<string | null>}  a promise that resolves to the full path of the
- *         server executable if found and `null` if it is not found
- */
-// eslint-disable-next-line @typescript-eslint/require-await
-export const search = async (paths) => {
-  // Do _not_ use the async version of which here. It does not have a nothrow
-  // option, and when it throws an exception, it will be caught by
-  // Electron's unhandled exception handler, which might throw a dialog box in
-  // the user's face in production mode even though we nicely handle the
-  // exception later.
-  //
-  // Note that which.sync() searches for EXE, CMD, BAT and COM on Windows, in
-  // this order, so we don't need to specify the extension explicitly.
-  const result = which.sync('skybrushd', {
-    nothrow: true,
-    path: [
-      ...paths,
-      ...pathsRelatedToAppLocation,
-      ...(process.env.PATH ?? '').split(path.delimiter),
-    ].join(path.delimiter),
-  });
+  return active;
+}
 
-  localServerPath = result;
-  if (localServerPathDeferred) {
-    localServerPathDeferred.resolve(result);
-    localServerPathDeferred = undefined;
+async function signalProcess(active, force) {
+  const { child, script } = active;
+  if (child.exitCode !== null || child.signalCode !== null || !child.pid) {
+    return;
   }
 
-  return result;
+  if (isWindows && script) {
+    // A batch launcher owns a wrapper and may have started child processes.
+    const taskkill = path.join(
+      process.env.SystemRoot ?? 'C:\\Windows',
+      'System32',
+      'taskkill.exe'
+    );
+    try {
+      await run(
+        taskkill,
+        ['/PID', String(child.pid), '/T', ...(force ? ['/F'] : [])],
+        { windowsHide: true, timeout: 2000 }
+      );
+    } catch {
+      if (force) {
+        child.kill('SIGKILL');
+      }
+    }
+  } else {
+    child.kill(force ? 'SIGKILL' : 'SIGTERM');
+  }
+}
+
+async function stopInstance(active) {
+  active.stopping = true;
+  active.controller.abort();
+  const waitForExit = (milliseconds) =>
+    pTimeout(
+      active.exited.then(() => true),
+      {
+        milliseconds,
+        fallback: () => false,
+      }
+    );
+
+  await signalProcess(active, false);
+  if (!(await waitForExit(STOP_TIMEOUT))) {
+    await signalProcess(active, true);
+    if (!(await waitForExit(1500))) {
+      throw new Error(desktopI18n.t('localizedShell.localServerStopTimedOut'));
+    }
+  }
+
+  if (instance === active) {
+    instance = undefined;
+  }
+}
+
+/**
+ * Search explicit user locations first, then the bundled executable, standard
+ * installation locations, and PATH.
+ */
+export const search = async (paths = []) => {
+  const searchDirectories = (directories) => {
+    const validPaths = directories.filter(
+      (folder) => typeof folder === 'string' && folder.length > 0
+    );
+    return validPaths.length > 0
+      ? which.sync('skybrushd', {
+          nothrow: true,
+          path: validPaths.join(path.delimiter),
+        })
+      : null;
+  };
+
+  const candidate =
+    searchDirectories(paths) ??
+    getBundledExecutable() ??
+    searchDirectories([
+      ...pathsRelatedToAppLocation,
+      ...(process.env.PATH ?? '').split(path.delimiter),
+    ]);
+
+  localServerPath = candidate ? path.resolve(candidate) : null;
+  return localServerPath;
 };
+
+export const ensureRunning = (options = {}) =>
+  enqueue(async () => {
+    if (quitting) {
+      throw new Error(desktopI18n.t('localizedShell.localServerAppClosing'));
+    }
+
+    let active;
+    try {
+      const executablePath = Array.isArray(options.searchPaths)
+        ? await search(options.searchPaths)
+        : localServerPath === undefined
+          ? await search()
+          : localServerPath;
+      if (!executablePath) {
+        throw new Error(desktopI18n.t('localizedShell.localServerNotFound'));
+      }
+
+      const previous = instance?.plan;
+      const bundled = executablePath === getBundledExecutable();
+      const preferred = preferredProfile(executablePath, bundled);
+      const protocol = options.protocol ?? previous?.protocol;
+      const args =
+        options.args ??
+        (options.forceRestart === true &&
+        previous &&
+        (options.profile === undefined || options.profile === previous.profile)
+          ? instance.launchArgs
+          : undefined);
+      let inheritedPort;
+      if (previous?.opaqueConfig) {
+        if (args === instance.launchArgs) {
+          inheritedPort =
+            protocol === 'ws'
+              ? (status.httpPort ?? previous.httpPort)
+              : (status.tcpPort ?? previous.tcpPort);
+        }
+      } else if (previous) {
+        inheritedPort = previous.basePort + (protocol === 'tcp' ? 1 : 0);
+      }
+      const plan = await resolveLocalServerLaunch(
+        app.getPath('userData'),
+        executablePath,
+        bundled,
+        {
+          ...options,
+          args,
+          protocol,
+          port: options.port ?? inheritedPort,
+          profile: options.profile ?? preferred ?? undefined,
+        }
+      );
+      const key = JSON.stringify([
+        plan.executablePath,
+        plan.args,
+        plan.httpUrl,
+        plan.tcpPort,
+      ]);
+
+      if (
+        options.forceRestart !== true &&
+        instance?.ready &&
+        instance.key === key
+      ) {
+        const snapshot = getStatus();
+        events.emit('emit', 'status', snapshot);
+        return snapshot;
+      }
+
+      if (instance) {
+        updateStatus({ state: 'stopping', ...clearEndpoint() });
+        await stopInstance(instance);
+      }
+
+      recentLogs = [];
+      updateStatus({
+        state: 'starting',
+        executablePath: plan.executablePath,
+        bundled: plan.bundled,
+        configPath: plan.configPath,
+        profile: plan.profile,
+        basePort: plan.basePort,
+        error: null,
+        ...clearEndpoint(),
+      });
+      await checkLocalServerPorts(plan);
+      active = createProcess(plan);
+      active.key = key;
+      active.launchArgs = args;
+      instance = active;
+
+      const timeout =
+        Number.isFinite(options.timeout) && options.timeout > 0
+          ? Math.min(options.timeout, 60000)
+          : DEFAULT_START_TIMEOUT;
+      const endpoint = await waitForLocalServer(
+        plan,
+        active.child.pid,
+        timeout,
+        active.controller.signal
+      );
+
+      active.controller.signal.throwIfAborted();
+      if (plan.profile && plan.bundled) {
+        settings().set('profile', plan.profile);
+      } else if (plan.profile) {
+        settings().set('externalProfile', {
+          executablePath: plan.executablePath,
+          profile: plan.profile,
+        });
+      }
+
+      active.ready = true;
+      updateStatus({ state: 'running', pid: active.child.pid, ...endpoint });
+      return getStatus();
+    } catch (error) {
+      if (active) {
+        try {
+          await stopInstance(active);
+        } catch (stopError) {
+          showLog({ levelname: 'ERROR', message: stopError.message });
+        }
+      }
+      if (active?.cancelled) {
+        return getStatus();
+      }
+      if (!instance?.ready || instance?.stopping) {
+        updateStatus({
+          state: 'failed',
+          error: error.message,
+          ...clearEndpoint(),
+        });
+      }
+      throw error;
+    }
+  });
 
 /**
  * Shows a dialog that allows the user to select a single directory that will be
@@ -363,37 +564,44 @@ export const selectPath = async (defaultPath, browserWindow) => {
   return canceled ? null : filePaths[0];
 };
 
-/**
- * Terminate the local server instance that the main process is currently
- * managing.
- */
-export const terminate = async (options = {}) => {
-  const { timeout = 5000 } = { ...options };
-
-  if (localServerProcess) {
-    const proc = localServerProcess;
-    console.log('Terminating local server process');
-
-    const exitDeferred = pDefer();
-    proc.on('exit', () => {
-      exitDeferred.resolve();
-    });
-
-    // Wait for kill() to actually terminate the process
-    proc.kill();
-    await pTimeout(exitDeferred.promise, { milliseconds: timeout });
-
-    proc.removeAllListeners();
-
-    if (proc.exitCode === null && !proc.hasTerminatedSuccessfully) {
-      // Process still running, terminate forcefully
-      console.warn(
-        'Local server process failed to exit in time, terminating forcefully...'
-      );
-      proc.kill('SIGKILL');
-    }
-
-    localServerProcess = undefined;
-    localServerProcessArgs = undefined;
+/** Stops only the child process spawned by this Live process. */
+export const terminate = () => {
+  if (instance && !instance.ready) {
+    instance.cancelled = true;
+    updateStatus({ state: 'stopping', ...clearEndpoint() });
+    instance.controller.abort(
+      new Error(desktopI18n.t('localizedShell.localServerStartCancelled'))
+    );
   }
+
+  return enqueue(async () => {
+    if (instance) {
+      updateStatus({ state: 'stopping', ...clearEndpoint() });
+      try {
+        await stopInstance(instance);
+      } catch (error) {
+        updateStatus({ state: 'failed', error: error.message });
+        throw error;
+      }
+    }
+    updateStatus({ state: 'stopped', error: null, ...clearEndpoint() });
+  });
 };
+
+export function stopBeforeQuit(event) {
+  if (quitAfterStop) {
+    return;
+  }
+
+  event.preventDefault();
+  if (quitting) {
+    return;
+  }
+  quitting = true;
+  void terminate()
+    .catch((error) => console.error(error))
+    .finally(() => {
+      quitAfterStop = true;
+      app.quit();
+    });
+}

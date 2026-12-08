@@ -25,7 +25,7 @@ import Typography from '@mui/material/Typography';
 import partial from 'lodash-es/partial';
 import { Switches, TextField } from 'mui-rff';
 import PropTypes from 'prop-types';
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import { Form } from 'react-final-form';
 import { Translation, useTranslation } from 'react-i18next';
 import { connect } from 'react-redux';
@@ -37,6 +37,7 @@ import {
   isServerDetectionSupported,
 } from '~/components/ServerDetectionManager';
 import { forceFormSubmission } from '~/components/forms';
+import ServerManagementButton from '~/features/server-management/ServerManagementButton';
 import {
   closeServerSettingsDialog,
   disconnectFromServer,
@@ -50,8 +51,10 @@ import {
 } from '~/features/servers/selectors';
 import { isTCPConnectionSupported } from '~/features/servers/server-settings-dialog';
 import { Protocol } from '~/features/servers/types';
+import { updateAppSettings } from '~/features/settings/slice';
 import useSelectorOnce from '~/hooks/useSelectorOnce';
 import { tt } from '~/i18n';
+import { isLocalHost } from '~/utils/networking';
 import {
   between,
   createValidator,
@@ -92,14 +95,14 @@ const styles = {
 const iconForServerItem = ({ hostName, type }) =>
   type === 'inferred' ? (
     <SignalWifi0Bar />
-  ) : hostName === 'localhost' ? (
+  ) : isLocalHost(hostName) ? (
     <Computer />
   ) : (
     <WifiIcon />
   );
 
 const isItemSecure = ({ protocol }) => protocol === 'sio+tls:';
-const isItemLocal = ({ hostName }) => hostName === 'localhost';
+const isItemLocal = ({ hostName }) => isLocalHost(hostName);
 const addressForServerItem = ({ hostName, port }) => `${hostName}:${port}`;
 
 const protocolForServerItem = (item) =>
@@ -136,14 +139,78 @@ ConnectionInProgressIndicator.propTypes = {
 
 const DetectedServersListPresentation = ({
   isScanning,
-  items,
+  items = [],
   onItemSelected,
 }) => {
   const { t } = useTranslation();
+  const [managedServer, setManagedServer] = useState(null);
+
+  useEffect(() => {
+    const localServer = window.bridge?.localServer;
+    if (config.server.preventAutodetection || !localServer?.getStatus) {
+      return;
+    }
+
+    let subscribed = true;
+    let receivedStatusEvent = false;
+    const unsubscribe = localServer.onStatusChanged?.((status) => {
+      if (subscribed) {
+        receivedStatusEvent = true;
+        setManagedServer(status);
+      }
+    });
+    localServer.getStatus().then(
+      (status) => {
+        if (subscribed && !receivedStatusEvent) {
+          setManagedServer(status);
+        }
+      },
+      (error) => console.warn(error)
+    );
+
+    return () => {
+      subscribed = false;
+      unsubscribe?.();
+    };
+  }, []);
+
+  let candidates = items;
+  if (managedServer?.bundled) {
+    const useTcp = managedServer.tcpPort !== null || !managedServer.httpPort;
+    const protocol = useTcp
+      ? 'tcp:'
+      : managedServer.httpUrl?.startsWith('https://')
+        ? 'sio+tls:'
+        : 'sio:';
+    const port = useTcp
+      ? (managedServer.tcpPort ?? 5001)
+      : managedServer.httpPort;
+    candidates = [
+      {
+        id: '__managedServer',
+        type: 'managed',
+        hostName: managedServer.host,
+        label: t('serverSettingsDialog.localBundledServer'),
+        protocol,
+        port,
+        disabled:
+          managedServer.state === 'starting' ||
+          managedServer.state === 'stopping',
+      },
+      ...items.filter(
+        (item) =>
+          !(
+            isItemLocal(item) &&
+            item.port === port &&
+            item.protocol === protocol
+          )
+      ),
+    ];
+  }
 
   return (
     <List disablePadding sx={styles.serverList}>
-      {isScanning && (!items || items.length === 0) ? (
+      {isScanning && candidates.length === 0 ? (
         <ListItem key='__scanning'>
           <ListItemIcon>
             <CircularProgress color='secondary' size={24} />
@@ -154,8 +221,17 @@ const DetectedServersListPresentation = ({
           />
         </ListItem>
       ) : null}
-      {items.map((item) => (
-        <ListItemButton key={item.id} onClick={partial(onItemSelected, item)}>
+      {!isScanning && isServerDetectionSupported && candidates.length === 0 && (
+        <ListItem key='__empty'>
+          <ListItemText primary={t('serverSettingsDialog.noServersDetected')} />
+        </ListItem>
+      )}
+      {candidates.map((item) => (
+        <ListItemButton
+          key={item.id}
+          disabled={item.disabled}
+          onClick={partial(onItemSelected, item)}
+        >
           <ListItemIcon>{iconForServerItem(item)}</ListItemIcon>
           <ListItemText
             {...(item.label
@@ -310,6 +386,7 @@ class ServerSettingsDialogPresentation extends React.Component {
       this.props.onSubmit({
         ...item,
         isSecure: item.protocol.endsWith('+tls:'),
+        isWebSocket: ['sio:', 'sio+tls:'].includes(item.protocol),
       });
     }
   };
@@ -451,6 +528,7 @@ class ServerSettingsDialogPresentation extends React.Component {
             <DialogContent key='contents' sx={styles.dialogContent}>
               {content}
             </DialogContent>
+            <ServerManagementButton />
             <DialogActions>{actions}</DialogActions>
           </Dialog>
         )}
@@ -485,6 +563,9 @@ const ServerSettingsDialog = connect(
       dispatch(disconnectFromServer());
     },
     onSubmit(data) {
+      if (data.type === 'managed') {
+        dispatch(updateAppSettings('localServer', { enabled: true }));
+      }
       dispatch(
         closeServerSettingsDialog({
           active: true,
