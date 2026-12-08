@@ -4,6 +4,7 @@ import DialogActions from '@mui/material/DialogActions';
 import DialogContent from '@mui/material/DialogContent';
 import Tab from '@mui/material/Tab';
 import PropTypes from 'prop-types';
+import { useTranslation } from 'react-i18next';
 import { connect } from 'react-redux';
 
 import { DialogTabs } from '@skybrush/mui-components';
@@ -23,7 +24,6 @@ import { removeFeaturesByIds } from '~/features/map-features/slice';
 import {
   FeatureEditorDialogTab,
   featureEditorDialogTabs,
-  labelForFeatureEditorDialogTab,
 } from '~/features/map-features/types';
 
 import FeatureAttributesForm from './FeatureAttributesForm';
@@ -31,6 +31,7 @@ import FeaturePointsForm from './FeaturePointsForm';
 import GeneralPropertiesForm from './GeneralPropertiesForm';
 
 const FeatureEditorDialogPresentation = (props) => {
+  const { t } = useTranslation();
   const {
     feature,
     featureId,
@@ -47,10 +48,16 @@ const FeatureEditorDialogPresentation = (props) => {
     [FeatureEditorDialogTab.POINTS]: FeaturePointsForm,
   }[selectedTab];
 
+  const translateTab = {
+    [FeatureEditorDialogTab.GENERAL]: 'localizedShell.featureEditorGeneral',
+    [FeatureEditorDialogTab.ATTRIBUTES]:
+      'localizedShell.featureEditorAttributes',
+    [FeatureEditorDialogTab.POINTS]: 'localizedShell.featureEditorPoints',
+  };
   const content = feature ? (
     SelectedTab && <SelectedTab feature={feature} featureId={featureId} />
   ) : (
-    <p>Feature does not exist</p>
+    <p>{t('localizedShell.featureDoesNotExist')}</p>
   );
 
   const actions = [
@@ -60,10 +67,10 @@ const FeatureEditorDialogPresentation = (props) => {
       disabled={!feature}
       onClick={onRemoveFeature}
     >
-      Remove
+      {t('general.action.remove')}
     </Button>,
     <Button key='close' onClick={onClose}>
-      Close
+      {t('general.action.close')}
     </Button>,
   ];
 
@@ -71,11 +78,7 @@ const FeatureEditorDialogPresentation = (props) => {
     <Dialog fullWidth open={open} maxWidth='sm' onClose={onClose}>
       <DialogTabs value={selectedTab} onChange={onTabSelected}>
         {featureEditorDialogTabs.map((tab) => (
-          <Tab
-            key={tab}
-            value={tab}
-            label={labelForFeatureEditorDialogTab[tab]}
-          />
+          <Tab key={tab} value={tab} label={t(translateTab[tab])} />
         ))}
       </DialogTabs>
       <DialogContent

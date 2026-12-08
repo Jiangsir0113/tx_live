@@ -8,6 +8,7 @@ import Typography from '@mui/material/Typography';
 import clsx from 'clsx';
 import isNil from 'lodash-es/isNil';
 import PropTypes from 'prop-types';
+import { Trans, useTranslation } from 'react-i18next';
 import { connect } from 'react-redux';
 
 import { makeStyles } from '@skybrush/app-theme-mui';
@@ -62,17 +63,18 @@ const useStyles = makeStyles((theme) => ({
 
 const ServerAndClientClockComparison = ({ clockSkew }) => {
   const classes = useStyles();
+  const { t } = useTranslation();
   return (
     <Box sx={{ display: 'flex', flexDirection: 'row', mx: -2, mb: 2 }}>
       <Box className={clsx(classes.card, classes.cardLeft)}>
         <Typography gutterBottom color='textPrimary'>
-          Time on this device
+          {t('localizedShell.localClock')}
         </Typography>
         <AutoUpdatingTimestamp className={classes.localTime} component='div' />
       </Box>
       <Box variant='outlined' className={classes.card}>
         <Typography gutterBottom color='textPrimary'>
-          Server time
+          {t('localizedShell.serverClock')}
         </Typography>
         {!isNil(clockSkew) ? (
           <AutoUpdatingTimestamp
@@ -81,7 +83,9 @@ const ServerAndClientClockComparison = ({ clockSkew }) => {
             component='div'
           />
         ) : (
-          <div className={classes.serverTime}>unknown</div>
+          <div className={classes.serverTime}>
+            {t('localizedShell.unknown')}
+          </div>
         )}
       </Box>
     </Box>
@@ -94,12 +98,10 @@ ServerAndClientClockComparison.propTypes = {
 
 const TimeSyncDialogBodyWhenClocksAreInSync = ({ clockSkew }) => {
   const classes = useStyles();
+  const { t } = useTranslation();
   return (
     <DialogContent className={classes.content}>
-      <DialogContentText>
-        The internal clock of your device and the clock of the Skybrush server
-        are now in sync:
-      </DialogContentText>
+      <DialogContentText>{t('localizedShell.clocksInSync')}</DialogContentText>
       <ServerAndClientClockComparison clockSkew={clockSkew} />
     </DialogContent>
   );
@@ -111,45 +113,40 @@ TimeSyncDialogBodyWhenClocksAreInSync.propTypes = {
 
 const TimeSyncDialogBodyWhenClocksAreNotInSync = ({ clockSkew }) => {
   const classes = useStyles();
+  const { t } = useTranslation();
   return (
     <DialogContent className={classes.content}>
       <Box sx={{ my: 2 }}>
-        <Typography variant='h6'>Why am I seeing this warning?</Typography>
+        <Typography variant='h6'>
+          {t('localizedShell.whyClockWarning')}
+        </Typography>
       </Box>
       <DialogContentText>
-        The internal clock of your device and the clock of the Skybrush server
-        you have connected to are not in sync:
+        {t('localizedShell.clocksOutOfSync')}
       </DialogContentText>
       <ServerAndClientClockComparison clockSkew={clockSkew} />
       <DialogContentText>
-        Scheduled actions (such as the coordinated start of a drone swarm at a
-        given time) are performed according to the server clock. If the server
-        clock is behind or ahead of wall clock time, these actions may happen
-        too early or too late.{' '}
-        <strong>
-          It is your responsibility to ensure that the clock of the server is
-          synchronized to UTC.
-        </strong>
+        <Trans i18nKey='localizedShell.clockWarningDetails' />
       </DialogContentText>
       <Box sx={{ my: 2 }}>
-        <Typography variant='h6'>What should I do now?</Typography>
+        <Typography variant='h6'>
+          {t('localizedShell.fixClockWarning')}
+        </Typography>
       </Box>
       <DialogContentText>
-        Please check the timestamps reported above and decide which one is
-        correct.
+        {t('localizedShell.checkTimestamps')}
       </DialogContentText>
       <DialogContentText>
-        <span className={classes.localTime}>If the local time is correct</span>,
-        please click on the <strong>Adjust server time</strong> button below to
-        adjust the server clock to match the time on this device.
+        <Trans
+          i18nKey='localizedShell.localClockCorrect'
+          components={{ highlight: <span className={classes.localTime} /> }}
+        />
       </DialogContentText>
       <DialogContentText>
-        <span className={classes.serverTime}>
-          If the server time is correct
-        </span>
-        , please update the time on this device and then click on the{' '}
-        <strong>Check clock skew</strong> button to perform another measurement
-        after the update.
+        <Trans
+          i18nKey='localizedShell.serverClockCorrect'
+          components={{ highlight: <span className={classes.serverTime} /> }}
+        />
       </DialogContentText>
     </DialogContent>
   );
@@ -168,57 +165,62 @@ const TimeSyncDialog = ({
   onCalculateAndStoreClockSkew,
   onClose,
   open,
-}) => (
-  <DraggableDialog
-    open={open}
-    title={
-      isClockSkewSignificant
-        ? 'Clock skew detected between server and client'
-        : 'Server and client clocks are in sync'
-    }
-  >
-    {isCalculatingClockSkew && isNil(clockSkew) ? (
-      <DialogContent>
-        <Box align='center' sx={{ my: 4 }}>
-          <Box>
-            <CircularProgress />
+}) => {
+  const { t } = useTranslation();
+  return (
+    <DraggableDialog
+      open={open}
+      title={
+        isClockSkewSignificant
+          ? t('localizedShell.clockSkewDetected')
+          : t('localizedShell.clockSyncTitle')
+      }
+    >
+      {isCalculatingClockSkew && isNil(clockSkew) ? (
+        <DialogContent>
+          <Box align='center' sx={{ my: 4 }}>
+            <Box>
+              <CircularProgress />
+            </Box>
+            {t('localizedShell.estimatingClockSkew')}
           </Box>
-          Please wait, estimating clock skew...
-        </Box>
-      </DialogContent>
-    ) : isClockSkewSignificant ? (
-      <TimeSyncDialogBodyWhenClocksAreNotInSync clockSkew={clockSkew} />
-    ) : (
-      <TimeSyncDialogBodyWhenClocksAreInSync clockSkew={clockSkew} />
-    )}
-    <DialogActions className='bottom-bar'>
-      <SmallProgressIndicator
-        label={
-          isAdjustingServerTime
-            ? 'Adjusting server time...'
-            : 'Calculating clock skew...'
-        }
-        visible={isAdjustingServerTime || isCalculatingClockSkew}
-        flex={1}
-      />
-      <Button
-        disabled={
-          isNil(clockSkew) || isCalculatingClockSkew || !isClockSkewSignificant
-        }
-        onClick={onAdjustServerTime}
-      >
-        Adjust server time
-      </Button>
-      <Button
-        disabled={isCalculatingClockSkew}
-        onClick={onCalculateAndStoreClockSkew}
-      >
-        Check clock skew
-      </Button>
-      <Button onClick={onClose}>Close</Button>
-    </DialogActions>
-  </DraggableDialog>
-);
+        </DialogContent>
+      ) : isClockSkewSignificant ? (
+        <TimeSyncDialogBodyWhenClocksAreNotInSync clockSkew={clockSkew} />
+      ) : (
+        <TimeSyncDialogBodyWhenClocksAreInSync clockSkew={clockSkew} />
+      )}
+      <DialogActions className='bottom-bar'>
+        <SmallProgressIndicator
+          label={
+            isAdjustingServerTime
+              ? t('localizedShell.adjustingServerTime')
+              : t('localizedShell.calculatingClockSkew')
+          }
+          visible={isAdjustingServerTime || isCalculatingClockSkew}
+          flex={1}
+        />
+        <Button
+          disabled={
+            isNil(clockSkew) ||
+            isCalculatingClockSkew ||
+            !isClockSkewSignificant
+          }
+          onClick={onAdjustServerTime}
+        >
+          {t('localizedShell.adjustServerTime')}
+        </Button>
+        <Button
+          disabled={isCalculatingClockSkew}
+          onClick={onCalculateAndStoreClockSkew}
+        >
+          {t('localizedShell.checkClockSkew')}
+        </Button>
+        <Button onClick={onClose}>{t('general.action.close')}</Button>
+      </DialogActions>
+    </DraggableDialog>
+  );
+};
 
 TimeSyncDialog.propTypes = {
   clockSkew: PropTypes.number,

@@ -1,4 +1,5 @@
 import type React from 'react';
+import { useTranslation } from 'react-i18next';
 import { connect } from 'react-redux';
 import TimeAgo from 'react-timeago';
 
@@ -37,11 +38,12 @@ const StatusSummaryMiniTable = ({
   position,
   rssi,
 }: StatusSummaryMiniTableProps) => {
+  const { t } = useTranslation();
   const { lat, lon, amsl, ahl, agl } = position || {};
   const hasLocalPosition = localPosition && Array.isArray(localPosition);
   const flightModeLabel = mode ? (
     <StatusText status={getSemanticsForFlightMode(mode) ?? Status.WARNING}>
-      {getFlightModeLabel(mode)}
+      {getFlightModeLabel(mode, t)}
     </StatusText>
   ) : (
     naText
@@ -49,7 +51,10 @@ const StatusSummaryMiniTable = ({
   const gpsFixType = gpsFix?.type;
   const shouldShowGlobalPositionInfo = !hasLocalPosition || gpsFixType;
 
-  const rows: MiniTableItem[] = [['Mode', flightModeLabel], 'sep0'];
+  const rows: MiniTableItem[] = [
+    [t('localizedWorkflow.mode'), flightModeLabel],
+    'sep0',
+  ];
 
   if (shouldShowGlobalPositionInfo) {
     const gpsFixLabel = gpsFixType ? (
@@ -57,7 +62,10 @@ const StatusSummaryMiniTable = ({
         <StatusText status={getSemanticsForGPSFixType(gpsFixType)}>
           {abbreviateGPSFixType(gpsFixType)}
         </StatusText>
-        {gpsFix?.numSatellites && ` (${gpsFix?.numSatellites} sats)`}
+        {gpsFix?.numSatellites &&
+          t('localizedWorkflow.satelliteCount', {
+            count: gpsFix.numSatellites,
+          })}
       </>
     ) : (
       naText
@@ -94,11 +102,17 @@ const StatusSummaryMiniTable = ({
     );
 
     rows.push(
-      ['GPS fix', gpsFixLabel],
-      ['GPS acc', gpsAcc],
+      [t('localizedWorkflow.gpsFix'), gpsFixLabel],
+      [t('localizedWorkflow.gpsAccuracy'), gpsAcc],
       'sep1',
-      ['Lat', formatNumberSafely(lat, 7, '°', naText)],
-      ['Lon', formatNumberSafely(lon, 7, '°', naText)],
+      [
+        t('localizedWorkflow.latitude'),
+        formatNumberSafely(lat, 7, '°', naText),
+      ],
+      [
+        t('localizedWorkflow.longitude'),
+        formatNumberSafely(lon, 7, '°', naText),
+      ],
       ['AMSL', formatNumberSafely(amsl, 2, ' m', naText)],
       ['AHL', formatNumberSafely(ahl, 2, ' m', naText)],
       ['AGL', formatNumberSafely(agl, 2, ' m', naText)],
@@ -132,12 +146,15 @@ const StatusSummaryMiniTable = ({
   }
 
   rows.push(
-    ['Heading', formatNumberSafely(heading, 1, '°', naText)],
+    [
+      t('localizedWorkflow.heading'),
+      formatNumberSafely(heading, 1, '°', naText),
+    ],
     'sep3',
     ['RSSI', rssiLabels],
     'sep4',
     [
-      'Last seen',
+      t('localizedWorkflow.lastSeen'),
       lastUpdated ? (
         <TimeAgo
           key='lastSeen'

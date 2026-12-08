@@ -1,5 +1,6 @@
 import clsx from 'clsx';
 import PropTypes from 'prop-types';
+import { useTranslation } from 'react-i18next';
 import { connect } from 'react-redux';
 
 import { makeStyles } from '@skybrush/app-theme-mui';
@@ -8,6 +9,7 @@ import { StatusPill } from '@skybrush/mui-components';
 import { BatteryFormatter } from '~/components/battery';
 import BatteryIndicator from '~/components/BatteryIndicator';
 import { getBatteryFormatter } from '~/features/settings/selectors';
+import { translateUAVStatus } from '~/flockwave/UAVErrorCode';
 import { UAVAge } from '~/model/uav';
 import { formatCoordinateArray, formatNumberSafely } from '~/utils/formatting';
 import FlightModeStatusPill from '~/views/uavs/FlightModeStatusPill';
@@ -94,6 +96,7 @@ const DroneInfoTooltipContent = ({
   textSemantics,
 }) => {
   const classes = useStyles();
+  const { t } = useTranslation();
   const { type: gpsFixType, numSatellites } = gpsFix || {};
   const hasLocalPosition = localPosition && Array.isArray(localPosition);
   return (
@@ -112,7 +115,9 @@ const DroneInfoTooltipContent = ({
           className={clsx(classes.pill, classes.statusPill)}
           status={textSemantics}
         >
-          {details || text}
+          {details && details !== text
+            ? details
+            : translateUAVStatus(text ?? '', t)}
         </StatusPill>
       </div>
       <div className={classes.row}>
@@ -136,7 +141,10 @@ const DroneInfoTooltipContent = ({
             </div>
             <div className={classes.numSatellitesLabel}>
               {formatNumberSafely(numSatellites, 0, '', naText)}
-              <span className='muted'>{'\u00A0'}sats</span>
+              <span className='muted'>
+                {'\u00A0'}
+                {t('localizedWorkflow.sats')}
+              </span>
             </div>
           </>
         )}

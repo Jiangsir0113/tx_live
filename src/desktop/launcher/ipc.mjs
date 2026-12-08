@@ -1,6 +1,8 @@
+import { Menu } from 'electron';
 import { ipcMain as ipc } from 'electron-better-ipc';
 
 import getApplicationFolder from './app-folder.mjs';
+import createAppMenu from './app-menu.mjs';
 import {
   openPath,
   readBufferFromFile,
@@ -9,8 +11,10 @@ import {
   writeBufferToTemporaryFile,
 } from './filesystem.mjs';
 import * as localServer from './local-server.mjs';
+import desktopI18n from './localization.mjs';
 import * as powerSaving from './power-saving.mjs';
 import { setUIScale } from './ui-scale.mjs';
+import { isMac } from '../platform.mjs';
 
 const setupIpc = () => {
   ipc.answerRenderer('getApplicationFolder', getApplicationFolder);
@@ -21,6 +25,14 @@ const setupIpc = () => {
   ipc.answerRenderer('openPath', openPath);
   ipc.answerRenderer('readBufferFromFile', readBufferFromFile);
   ipc.answerRenderer('removeTemporaryFile', removeTemporaryFile);
+  ipc.answerRenderer('setLanguage', async (language) => {
+    if (typeof language === 'string' && desktopI18n.language !== language) {
+      await desktopI18n.changeLanguage(language);
+      if (isMac) {
+        Menu.setApplicationMenu(createAppMenu());
+      }
+    }
+  });
   ipc.answerRenderer('setUIScale', setUIScale);
   ipc.answerRenderer('writeBufferToFile', writeBufferToFile);
   ipc.answerRenderer('writeBufferToTemporaryFile', writeBufferToTemporaryFile);

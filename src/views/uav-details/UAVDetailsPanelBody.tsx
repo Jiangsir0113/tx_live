@@ -2,6 +2,7 @@ import { connect } from 'react-redux';
 
 import { BackgroundHint } from '@skybrush/mui-components';
 
+import i18n from '~/i18n';
 import MessagesPanel from '~/components/chat/MessagesPanel';
 import PreflightStatusPanel from '~/features/uavs/PreflightStatusPanel';
 import {
@@ -33,9 +34,9 @@ const UAVDetailsPanelBody = ({
   uavId,
 }: UABDetailsPanelBodyProps) =>
   !uavId ? (
-    <BackgroundHint text='No UAV is selected' />
+    <BackgroundHint text={i18n.t('localizedWorkflow.noUAVIsSelected')} />
   ) : !selectedTab || !(selectedTab in views) ? (
-    <BackgroundHint text='No tab is selected' />
+    <BackgroundHint text={i18n.t('localizedWorkflow.noTabIsSelected')} />
   ) : (
     ((SelectedView) => <SelectedView uavId={uavId} />)(views[selectedTab])
   );

@@ -13,6 +13,7 @@ import { connect } from 'react-redux';
 
 import { makeStyles } from '@skybrush/app-theme-mui';
 
+import i18n from '~/i18n';
 import Colors from '~/components/colors';
 import ToggleButton from '~/components/ToggleButton';
 import { UAVSelectorWrapper } from '~/components/uavs/UAVSelector';
@@ -88,14 +89,18 @@ const MissionOverviewPanelStatusBar = ({
   if (!homePosition) {
     warnings.push({
       key: 'home',
-      text: 'Estimates are imprecise due to missing home position',
+      text: i18n.t(
+        'localizedWorkflow.estimatesAreImpreciseDueToMissingHomePosition'
+      ),
     });
   }
 
   if (!Number.isFinite(estimatedDuration)) {
     warnings.push({
       key: 'speed',
-      text: 'Cannot estimate time due to missing speed information',
+      text: i18n.t(
+        'localizedWorkflow.cannotEstimateTimeDueToMissingSpeedInformation'
+      ),
     });
   }
 
@@ -111,7 +116,9 @@ const MissionOverviewPanelStatusBar = ({
             icon={<Info style={{ color: Colors.info }} />}
             label={
               <span style={{ whiteSpace: 'normal' }}>
-                Estimates are only available when filtering is active
+                {i18n.t(
+                  'localizedWorkflow.estimatesAreOnlyAvailableWhenFilteringIsActive'
+                )}
               </span>
             }
             size='small'
@@ -129,7 +136,7 @@ const MissionOverviewPanelStatusBar = ({
               </Tooltip>
             )}
             <Box sx={{ py: 0.25 }}>
-              <Tooltip content='Estimated route'>
+              <Tooltip content={i18n.t('localizedWorkflow.estimatedRoute')}>
                 <Chip
                   icon={<Timeline style={{ marginLeft: 6 }} />}
                   label={formatDistance(estimatedDistance)}
@@ -138,7 +145,7 @@ const MissionOverviewPanelStatusBar = ({
                   variant='outlined'
                 />
               </Tooltip>
-              <Tooltip content='Estimated time'>
+              <Tooltip content={i18n.t('localizedWorkflow.estimatedTime')}>
                 <Chip
                   icon={<Timer style={{ marginLeft: 6 }} />}
                   label={formatDuration(estimatedDuration)}
@@ -162,8 +169,9 @@ const MissionOverviewPanelStatusBar = ({
             icon={<Info style={{ color: Colors.info }} />}
             label={
               <span style={{ whiteSpace: 'normal' }}>
-                Add waypoints to the mission to get distance and duration
-                estimates
+                {i18n.t(
+                  'localizedWorkflow.addWaypointsToTheMissionToGetDistanceAndDuration'
+                )}
               </span>
             }
             size='small'

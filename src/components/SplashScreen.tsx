@@ -1,11 +1,8 @@
 import config from 'config';
-import overrides from 'config-overrides';
 
 import { CoverPagePresentation as CoverPage } from 'react-cover-page';
 
 import 'react-cover-page/themes/default.css';
-
-import skybrushLogo from '~/../assets/img/skybrush-logo.svg';
 
 type Props = {
   loading?: boolean;
@@ -30,25 +27,12 @@ const SplashScreen = ({ loading, visible }: Props) => {
 
   return (
     <CoverPage
-      footer={
-        // Only show the footer if the title has been overridden
-        overrides?.branding?.splashTitle && (
-          <>
-            <b style={{ verticalAlign: 'middle' }}>Powered by</b>
-            <img
-              style={{ verticalAlign: 'middle' }}
-              src={skybrushLogo}
-              width={188}
-              height={24}
-            />
-          </>
-        )
-      }
       loading={loading}
       icon={
         <img
           src={config.branding.splashIcon.srcSet.default}
           srcSet={srcSet}
+          alt=''
           width={iconWidth}
           height={iconHeight}
         />

@@ -1,3 +1,4 @@
+import i18n from '~/i18n';
 import { getProposedIdForNewFeature } from '~/features/map-features/selectors';
 import {
   addFeatureById,
@@ -24,9 +25,12 @@ export const addGeofencePolygon =
     const state = getState();
 
     if (points.length < 3) {
-      showError('Geofence to be added contains less than 3 points', {
-        permanent: true,
-      });
+      showError(
+        i18n.t('localizedWorkflow.geofenceToBeAddedContainsLessThan3Points'),
+        {
+          permanent: true,
+        }
+      );
       return;
     }
 
@@ -74,7 +78,12 @@ export const updateGeofencePolygon = (): AppThunk => (dispatch, getState) => {
       dispatch(addGeofencePolygon(value, missionType));
     },
     (error) => {
-      showError(`Could not update geofence: ${error}`, { permanent: true });
+      showError(
+        i18n.t('localizedWorkflow.geofenceUpdateFailed', {
+          error: String(error),
+        }),
+        { permanent: true }
+      );
     }
   );
 };

@@ -45,7 +45,9 @@ const APIKeysTabPresentation = ({ apiKeys, onSubmit }: Props) => {
               <TextField
                 fullWidth
                 name={provider.key}
-                label={`${provider.label} API key`}
+                label={t('localizedShell.providerAPIKey', {
+                  provider: provider.label,
+                })}
                 variant='filled'
               />
             </Box>
@@ -57,7 +59,7 @@ const APIKeysTabPresentation = ({ apiKeys, onSubmit }: Props) => {
           <FormSubmissionButtonRow
             dirty={dirty}
             form={form}
-            label='API keys'
+            label={t('settings.tabs.apiKeys')}
             onSubmit={handleSubmit}
           />
         </Box>

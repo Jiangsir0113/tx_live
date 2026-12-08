@@ -16,6 +16,7 @@ import type {
 
 import { errorToString } from '~/error-handling';
 import type { OutdoorCoordinateSystemWithOrigin } from '~/features/show/types';
+import i18n from '~/i18n';
 import type { MissionItemBundle } from '~/model/missions';
 import { toScaledJSONFromLonLat } from '~/utils/geography';
 import type { Coordinate3D } from '~/utils/math';
@@ -95,7 +96,9 @@ export async function adaptShow(
   if (response?.body?.type === 'X-SHOW-ADAPT') {
     return response.body;
   } else {
-    throw new Error(response?.body?.reason ?? 'Unknown error.');
+    throw new Error(
+      response?.body?.reason ?? i18n.t('localizedCore.protocol.unknownError')
+    );
   }
 }
 
@@ -126,9 +129,10 @@ export async function addCollectiveRTH(
     return plan;
   } catch (error) {
     const errorString = errorToString(error);
-    throw new Error(`Failed to calculate collective RTH plan: ${errorString}`, {
-      cause: error,
-    });
+    throw new Error(
+      i18n.t('localizedCore.show.calculateRTHFailed', { detail: errorString }),
+      { cause: error }
+    );
   }
 }
 
@@ -151,7 +155,7 @@ export async function configureExtension(
   });
 
   const status = extractResponseForId(response, name, {
-    error: `Failed to retrieve configuration for extension: ${name}`,
+    error: i18n.t('localizedCore.extension.getConfigFailed', { name }),
   });
 
   return Boolean(status);
@@ -174,7 +178,7 @@ export async function reloadExtension(
   });
 
   const status = extractResponseForId(response, name, {
-    error: `Failed to reload extension: ${name}`,
+    error: i18n.t('localizedCore.extension.reloadFailed', { name }),
   });
 
   return Boolean(status);
@@ -190,9 +194,10 @@ export async function resetUAV(hub: MessageHub, uavId: string): Promise<void> {
     });
   } catch (error) {
     const errorString = errorToString(error);
-    throw new Error(`Failed to reset UAV ${uavId}: ${errorString}`, {
-      cause: error,
-    });
+    throw new Error(
+      i18n.t('localizedCore.uav.resetFailed', { uavId, detail: errorString }),
+      { cause: error }
+    );
   }
 }
 
@@ -205,11 +210,16 @@ export async function resumeShow(hub: MessageHub): Promise<Schedule> {
     response = await hub.sendMessage({ type: 'X-SHOW-RESUME' });
   } catch (error) {
     const errorString = errorToString(error);
-    throw new Error(`Failed to resume show. ${errorString}`, { cause: error });
+    throw new Error(
+      i18n.t('localizedCore.show.resumeFailedWithDetail', {
+        detail: errorString,
+      }),
+      { cause: error }
+    );
   }
 
   if (response.body.type !== 'X-SHOW-RESUME') {
-    throw new Error('Failed to resume show.');
+    throw new Error(i18n.t('show.resume.notification.error'));
   }
 
   if (isSchedule(response.body)) {
@@ -217,7 +227,9 @@ export async function resumeShow(hub: MessageHub): Promise<Schedule> {
   }
 
   throw new Error(
-    `Invalid schedule in response to X-SHOW-RESUME: ${JSON.stringify(response.body)}`
+    i18n.t('localizedCore.show.invalidSchedule', {
+      detail: JSON.stringify(response.body),
+    })
   );
 }
 
@@ -247,7 +259,11 @@ export async function setParameter(
   } catch (error) {
     const errorString = errorToString(error);
     throw new Error(
-      `Failed to set parameter ${name} on UAV ${uavId}: ${errorString}`,
+      i18n.t('localizedCore.uav.setParameterFailed', {
+        name,
+        uavId,
+        detail: errorString,
+      }),
       { cause: error }
     );
   }
@@ -275,7 +291,10 @@ export async function setParameters(
   } catch (error) {
     const errorString = errorToString(error);
     throw new Error(
-      `Failed to set parameters on UAV ${uavId}: ${errorString}`,
+      i18n.t('localizedCore.uav.setParametersFailedWithDetail', {
+        uavId,
+        detail: errorString,
+      }),
       {
         cause: error,
       }
@@ -286,10 +305,15 @@ export async function setParameters(
   if (!success) {
     if (Array.isArray(failed) && failed.length > 0) {
       throw new Error(
-        `Failed to set parameters on UAV ${uavId}: ${failed.slice(0, 5).join(', ')}`
+        i18n.t('localizedCore.uav.setParametersFailedWithDetail', {
+          uavId,
+          detail: failed.slice(0, 5).join(', '),
+        })
       );
     } else {
-      throw new Error(`Failed to set parameters on UAV ${uavId}`);
+      throw new Error(
+        i18n.t('localizedCore.uav.setParametersFailed', { uavId })
+      );
     }
   }
 }
@@ -310,7 +334,7 @@ export async function setRTKCorrectionsSource(
   if (response.body.type !== 'ACK-ACK') {
     const errorMessage = getErrorMessageFromBody(
       response.body,
-      'Failed to set new RTK correction source'
+      i18n.t('localizedCore.rtk.setSourceFailed')
     );
     throw new Error(errorMessage);
   }
@@ -333,12 +357,12 @@ export async function createRTKPreset(
       return response.body.id;
     }
 
-    throw new Error('Failed to create RTK preset: missing preset ID');
+    throw new Error(i18n.t('localizedCore.rtk.missingPresetId'));
   }
 
   const errorMessage = getErrorMessageFromBody(
     response.body,
-    'Failed to create RTK preset'
+    i18n.t('rtkPresetEditor.createFailed')
   );
   throw new Error(errorMessage);
 }
@@ -362,7 +386,7 @@ export async function updateRTKPreset(
   if (response.body.type !== 'X-RTK-UPDATE') {
     const errorMessage = getErrorMessageFromBody(
       response.body,
-      'Failed to update RTK preset'
+      i18n.t('rtkPresetEditor.updateFailed')
     );
     throw new Error(errorMessage);
   }
@@ -373,9 +397,7 @@ export async function updateRTKPreset(
       typeGuard: isBoolean,
     })
   ) {
-    throw new Error(
-      'Failed to update RTK preset: operation rejected by server'
-    );
+    throw new Error(i18n.t('localizedCore.rtk.updatePresetRejected'));
   }
 }
 
@@ -391,7 +413,7 @@ export async function deleteRTKPreset(hub: MessageHub, presetId: string) {
   if (response.body.type !== 'X-RTK-DEL') {
     const errorMessage = getErrorMessageFromBody(
       response.body,
-      'Failed to delete RTK preset'
+      i18n.t('rtkPresetEditor.deleteFailed')
     );
     throw new Error(errorMessage);
   }
@@ -402,7 +424,7 @@ export async function deleteRTKPreset(hub: MessageHub, presetId: string) {
       typeGuard: isBoolean,
     })
   ) {
-    throw new Error('Failed to delete RTK preset: server rejected deletion');
+    throw new Error(i18n.t('localizedCore.rtk.deletePresetRejected'));
   }
 }
 
@@ -417,7 +439,7 @@ export async function saveRTKPresets(hub: MessageHub) {
   if (response.body.type !== 'ACK-ACK') {
     const errorMessage = getErrorMessageFromBody(
       response.body,
-      'Failed to save RTK presets'
+      i18n.t('localizedCore.rtk.savePresetsFailed')
     );
     throw new Error(errorMessage);
   }
@@ -436,7 +458,7 @@ export async function setShowConfiguration(
   });
 
   if (response.body.type !== 'ACK-ACK') {
-    throw new Error('Failed to set new show configuration on the server');
+    throw new Error(i18n.t('localizedCore.show.setConfigFailed'));
   }
 }
 
@@ -454,7 +476,7 @@ export async function setShowLightConfiguration(
   });
 
   if (response.body.type !== 'ACK-ACK') {
-    throw new Error('Failed to set new light configuration on the server');
+    throw new Error(i18n.t('localizedCore.show.setLightsFailed'));
   }
 }
 
@@ -464,13 +486,16 @@ export async function startCollectiveRTH(hub: MessageHub): Promise<Schedule> {
     response = await hub.sendMessage({ type: 'X-SHOW-CRTH-START' });
   } catch (error) {
     const errorString = errorToString(error);
-    throw new Error(`Failed to start collective RTH. ${errorString}`, {
-      cause: error,
-    });
+    throw new Error(
+      i18n.t('localizedCore.show.startRTHFailedWithDetail', {
+        detail: errorString,
+      }),
+      { cause: error }
+    );
   }
 
   if (response.body.type !== 'X-SHOW-CRTH-START') {
-    throw new Error('Failed to start collective RTH.');
+    throw new Error(i18n.t('show.collectiveRTH.notification.error'));
   }
 
   if (isSchedule(response.body)) {
@@ -478,7 +503,9 @@ export async function startCollectiveRTH(hub: MessageHub): Promise<Schedule> {
   }
 
   throw new Error(
-    `Invalid schedule in response to collective RTH trigger: ${JSON.stringify(response.body)}`
+    i18n.t('localizedCore.show.invalidSchedule', {
+      detail: JSON.stringify(response.body),
+    })
   );
 }
 
@@ -498,7 +525,7 @@ export async function startRTKSurvey(
   if (response.body.type !== 'ACK-ACK') {
     const errorMessage = getErrorMessageFromBody(
       response.body,
-      'Failed to start RTK survey on the server'
+      i18n.t('localizedCore.rtk.startSurveyFailed')
     );
     throw new Error(errorMessage);
   }
@@ -523,7 +550,7 @@ export async function setRTKAntennaPosition(
   if (response.body.type !== 'ACK-ACK') {
     const errorMessage = getErrorMessageFromBody(
       response.body,
-      'Failed to set RTK antenna position on the server'
+      i18n.t('localizedCore.rtk.setAntennaPositionFailed')
     );
     throw new Error(errorMessage);
   }
@@ -565,13 +592,16 @@ export async function suspendShow(hub: MessageHub): Promise<Schedule> {
     response = await hub.sendMessage({ type: 'X-SHOW-SUSPEND' });
   } catch (error) {
     const errorString = errorToString(error);
-    throw new Error(`Failed to suspend show. ${errorString}`, {
-      cause: error,
-    });
+    throw new Error(
+      i18n.t('localizedCore.show.suspendFailedWithDetail', {
+        detail: errorString,
+      }),
+      { cause: error }
+    );
   }
 
   if (response.body.type !== 'X-SHOW-SUSPEND') {
-    throw new Error('Failed to suspend show.');
+    throw new Error(i18n.t('show.suspend.notification.error'));
   }
 
   if (isSchedule(response.body)) {
@@ -579,7 +609,9 @@ export async function suspendShow(hub: MessageHub): Promise<Schedule> {
   }
 
   throw new Error(
-    `Invalid schedule in response to X-SHOW-SUSPEND: ${JSON.stringify(response.body)}`
+    i18n.t('localizedCore.show.invalidSchedule', {
+      detail: JSON.stringify(response.body),
+    })
   );
 }
 
@@ -612,10 +644,10 @@ export async function uploadDroneShow(
     );
   } catch (error) {
     throw new Error(
-      errorToString(
-        (error as any).message || error,
-        `Failed to upload show data to UAV ${uavId}`
-      ),
+      i18n.t('localizedCore.uav.uploadShowFailed', {
+        uavId,
+        detail: errorToString(isRecord(error) ? error.message || error : error),
+      }),
       { cause: error }
     );
   }
@@ -645,7 +677,10 @@ export async function uploadFirmware(
     // Currently we assume that we can only post a firmware update to a UAV;
     // this might change in the future but so far we are okay
     throw new Error(
-      `Failed to upload firmware update to UAV ${objectId}: ${errorString}`,
+      i18n.t('localizedCore.uav.uploadFirmwareFailed', {
+        uavId: objectId,
+        detail: errorString,
+      }),
       { cause: error }
     );
   }
@@ -682,10 +717,10 @@ export async function uploadMission(
     );
   } catch (error) {
     throw new Error(
-      errorToString(
-        (error as any).message || error,
-        `Failed to upload mission to UAV ${uavId}`
-      ),
+      i18n.t('localizedCore.uav.uploadMissionFailed', {
+        uavId,
+        detail: errorToString(isRecord(error) ? error.message || error : error),
+      }),
       { cause: error }
     );
   }
@@ -721,7 +756,9 @@ export async function planMission(
   const { result } = response.body;
   if (result?.format !== 'skybrush-live/mission-items') {
     throw new Error(
-      `Mission plan has an unknown format: ${String(result?.format)}`
+      i18n.t('localizedCore.mission.unknownPlanFormat', {
+        format: String(result?.format),
+      })
     );
   }
 
@@ -731,7 +768,7 @@ export async function planMission(
     !('version' in payload && payload?.version == 1) ||
     !('items' in payload && Array.isArray(payload?.items))
   ) {
-    throw new Error('Mission plan response must be in version 1 format');
+    throw new Error(i18n.t('localizedCore.mission.invalidPlanVersion'));
   }
 
   return payload;

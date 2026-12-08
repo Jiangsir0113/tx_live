@@ -9,6 +9,7 @@ import { DialogTabs } from '@skybrush/mui-components';
 import config from 'config';
 import { connect } from 'react-redux';
 
+import i18n from '~/i18n';
 import { loadShowFromUrl } from '~/features/show/actions';
 import { closeLoadShowFromCloudDialog } from '~/features/show/slice';
 import type { AppDispatch, RootState } from '~/store/reducers';
@@ -32,12 +33,21 @@ const LoadShowFromCloudDialog = ({
   return (
     <Dialog fullWidth open={open} onClose={onClose}>
       <DialogTabs value='skybrushAccount' alignment='center'>
-        <Tab value='skybrushAccount' label='Skybrush Account' />
-        <Tab disabled value='web' label='Web Link' />
-        <Tab disabled value='git' label='Git Repository' />
+        <Tab
+          value='skybrushAccount'
+          label={i18n.t('localizedWorkflow.skybrushAccount')}
+        />
+        <Tab disabled value='web' label={i18n.t('localizedWorkflow.webLink')} />
+        <Tab
+          disabled
+          value='git'
+          label={i18n.t('localizedWorkflow.gitRepository')}
+        />
       </DialogTabs>
       <List>
-        <ListSubheader>Shared with me</ListSubheader>
+        <ListSubheader>
+          {i18n.t('localizedWorkflow.sharedWithMe')}
+        </ListSubheader>
         {config.examples.shows.map(({ id, title, url }) => (
           <ListItem key={id} disablePadding>
             <ListItemButton onClick={() => onLoadShowFromUrl(url)}>

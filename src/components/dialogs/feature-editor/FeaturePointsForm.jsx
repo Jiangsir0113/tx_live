@@ -1,7 +1,12 @@
 import PropTypes from 'prop-types';
 import { connect } from 'react-redux';
 
-const FeaturePointsForm = ({}) => <div>Not implemented yet</div>;
+import { useTranslation } from 'react-i18next';
+
+const FeaturePointsForm = () => {
+  const { t } = useTranslation();
+  return <div>{t('localizedShell.notImplemented')}</div>;
+};
 
 FeaturePointsForm.propTypes = {
   feature: PropTypes.object.isRequired,

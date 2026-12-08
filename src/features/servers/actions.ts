@@ -2,6 +2,7 @@ import { Base64 } from 'js-base64';
 import isNil from 'lodash-es/isNil';
 import { TimeoutError } from 'p-timeout';
 
+import i18n from '~/i18n';
 import { errorToString, wrapInErrorHandler } from '~/error-handling';
 import type MessageHub from '~/flockwave/messages';
 import {
@@ -59,14 +60,19 @@ export const authenticateToServer = createAsyncAction(
 
       if (body.type === 'AUTH-RESP') {
         if ('data' in body) {
-          throw new Error('Multi-step authentication not supported');
+          throw new Error(
+            i18n.t('localizedWorkflow.multiStepAuthenticationNotSupported')
+          );
         } else if ('result' in body) {
           return {
             result: true,
             user: body.user,
           };
         } else {
-          throw new Error(String(body.reason) || 'Authentication failed');
+          throw new Error(
+            String(body.reason) ||
+              i18n.t('localizedWorkflow.authenticationFailed')
+          );
         }
       } else {
         console.warn(`Expected AUTH-RESP, got ${body.type}`);

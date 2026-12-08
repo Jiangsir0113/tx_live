@@ -3,6 +3,7 @@ import { connect } from 'react-redux';
 
 import { DialogTabs, type DialogTabsProps } from '@skybrush/mui-components';
 
+import i18n from '~/i18n';
 import type { AppDispatch, RootState } from '~/store/reducers';
 
 import {
@@ -42,10 +43,22 @@ const UAVDetailsDialogTabs = ({
     value={value}
     {...rest}
   >
-    <Tab label='Preflight' value={UAVDetailsDialogTab.PREFLIGHT} />
-    <Tab label='Tests' value={UAVDetailsDialogTab.TESTS} />
-    <Tab label='Messages' value={UAVDetailsDialogTab.MESSAGES} />
-    <Tab label='Logs' value={UAVDetailsDialogTab.LOGS} />
+    <Tab
+      label={i18n.t('localizedWorkflow.preflight')}
+      value={UAVDetailsDialogTab.PREFLIGHT}
+    />
+    <Tab
+      label={i18n.t('localizedWorkflow.tests')}
+      value={UAVDetailsDialogTab.TESTS}
+    />
+    <Tab
+      label={i18n.t('localizedWorkflow.messages')}
+      value={UAVDetailsDialogTab.MESSAGES}
+    />
+    <Tab
+      label={i18n.t('localizedWorkflow.logs')}
+      value={UAVDetailsDialogTab.LOGS}
+    />
   </DialogTabs>
 );
 

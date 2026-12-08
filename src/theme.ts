@@ -3,9 +3,14 @@
  */
 
 import { blue, blueGrey, lightBlue, orange } from '@mui/material/colors';
-import { useTheme } from '@mui/material/styles';
+import { zhCN } from '@mui/material/locale';
+import { createTheme, ThemeProvider, useTheme } from '@mui/material/styles';
+import { createElement, useMemo } from 'react';
+import type { ReactNode } from 'react';
+import { useTranslation } from 'react-i18next';
 import { connect } from 'react-redux';
 
+import type { ThemeType } from '@skybrush/app-theme-mui';
 import {
   createThemeProvider,
   isThemeDark,
@@ -25,6 +30,30 @@ const DarkModeAwareThemeProvider = createThemeProvider({
   secondaryColor: (dark) => (dark ? lightBlue : blueGrey),
 });
 
+const LocalizedTheme = ({ children }: { children: ReactNode }) => {
+  const theme = useTheme();
+  const { i18n } = useTranslation();
+  const isSimplifiedChinese = i18n.resolvedLanguage === 'zh-Hans';
+  const localizedTheme = useMemo(
+    () => (isSimplifiedChinese ? createTheme(theme, zhCN) : theme),
+    [isSimplifiedChinese, theme]
+  );
+
+  return createElement(ThemeProvider, { theme: localizedTheme }, children);
+};
+
+const AppThemeProvider = ({
+  children,
+  type,
+}: {
+  children: ReactNode;
+  type: ThemeType;
+}) =>
+  createElement(DarkModeAwareThemeProvider, {
+    type,
+    children: createElement(LocalizedTheme, { children }),
+  });
+
 /**
  * Specialized theme provider that dynamically loads a CSS file to update the
  * theme of the workbench to fit dark mode.
@@ -40,4 +69,4 @@ export default connect(
   (state: RootState) => ({
     type: state.settings.display.theme,
   })
-)(DarkModeAwareThemeProvider);
+)(AppThemeProvider);

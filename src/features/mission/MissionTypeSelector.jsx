@@ -2,6 +2,7 @@ import ListItemButton from '@mui/material/ListItemButton';
 import ListItemText from '@mui/material/ListItemText';
 import PropTypes from 'prop-types';
 
+import i18n from '~/i18n';
 import AsyncGuard from '~/components/AsyncGuard';
 import { selectableListOf } from '~/components/helpers/lists';
 
@@ -24,7 +25,7 @@ const MissionTypeSelectorPresentation = selectableListOf(
   {
     dataProvider: 'items',
     displayName: 'MissionTypeSelectorPresentation',
-    backgroundHint: 'No mission types',
+    backgroundHint: i18n.t('localizedWorkflow.noMissionTypes'),
   }
 );
 
@@ -32,8 +33,10 @@ const MissionTypeSelector = ({ getTypes, style, ...rest }) => {
   return (
     <AsyncGuard
       func={getTypes}
-      errorMessage='Error while loading mission types from server'
-      loadingMessage='Retrieving mission types...'
+      errorMessage={i18n.t(
+        'localizedWorkflow.errorWhileLoadingMissionTypesFromServer'
+      )}
+      loadingMessage={i18n.t('localizedWorkflow.retrievingMissionTypes')}
       style={style}
     >
       {(items) => (

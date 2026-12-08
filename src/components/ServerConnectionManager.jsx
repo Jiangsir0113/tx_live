@@ -629,12 +629,15 @@ async function executeTasksAfterConnection(dispatch, getState) {
       const clockSkew = getClockSkewInMilliseconds(getState());
       const formattedClockSkew = formatClockSkew(Math.abs(clockSkew));
       showNotification({
-        message: `Server clock is ${
-          clockSkew > 0 ? 'ahead' : 'behind'
-        } by ${formattedClockSkew}`,
+        message: i18n.t(
+          clockSkew > 0
+            ? 'localizedShell.serverClockAhead'
+            : 'localizedShell.serverClockBehind',
+          { duration: formattedClockSkew }
+        ),
         buttons: [
           {
-            label: 'Details',
+            label: i18n.t('mapContextMenu.details'),
             action: openTimeSyncWarningDialog(),
           },
         ],
@@ -688,20 +691,20 @@ const createCommonDisconnectionAndErrorHandlerThunk =
     switch (reason) {
       case 'connection error':
         if (!willReconnect) {
-          showError('Error while connecting to Skybrush server');
+          showError(i18n.t('localizedShell.serverConnectionError'));
         }
 
         break;
 
       case 'connection timeout':
         if (!willReconnect) {
-          showError('Timeout while connecting to Skybrush server');
+          showError(i18n.t('localizedShell.serverConnectionTimeout'));
         }
 
         break;
 
       case 'io client disconnect':
-        showNotification('Disconnected from Skybrush server');
+        showNotification(i18n.t('localizedShell.serverDisconnected'));
         break;
 
       case 'io server disconnect':
@@ -710,11 +713,11 @@ const createCommonDisconnectionAndErrorHandlerThunk =
         break;
 
       case 'transport close':
-        showError('Skybrush server closed connection unexpectedly');
+        showError(i18n.t('localizedShell.serverClosedConnection'));
         break;
 
       case 'ping timeout':
-        showError('Connection to Skybrush server lost');
+        showError(i18n.t('localizedShell.serverConnectionLost'));
         break;
 
       default:
@@ -799,10 +802,17 @@ const ServerConnectionManager = connect(
 
     onLocalServerError(message, wasRunning) {
       const baseMessage = wasRunning
-        ? 'Skybrush server died unexpectedly'
-        : 'Failed to launch local Skybrush server';
+        ? i18n.t('localizedShell.localServerUnexpectedExit')
+        : i18n.t('localizedShell.localServerLaunchFailed');
       dispatch(setCurrentServerConnectionState(ConnectionState.DISCONNECTED));
-      showError(message ? `${baseMessage}: ${message}` : baseMessage);
+      showError(
+        message
+          ? i18n.t('localizedShell.serverErrorDetails', {
+              summary: baseMessage,
+              message,
+            })
+          : baseMessage
+      );
     },
 
     onLocalServerStarted() {

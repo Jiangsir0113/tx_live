@@ -2,6 +2,7 @@ import { type Draft } from '@reduxjs/toolkit';
 import dateFnsFormatter from 'date-fns/format';
 import isFunction from 'lodash-es/isFunction';
 
+import i18n from '~/i18n';
 import { formatDurationHMS } from '~/utils/formatting';
 
 import { type ClocksSliceState } from './slice';
@@ -21,32 +22,32 @@ const clockIdToProps: Record<
   }
 > = {
   [CommonClockId.SYSTEM]: {
-    label: 'Server clock',
+    label: 'localizedWorkflow.serverClock',
     abbreviation: 'SRV',
     affectedByClockSkew: true,
   },
 
   [CommonClockId.MISSION]: {
-    label: 'Mission clock',
+    label: 'localizedWorkflow.missionClock',
     abbreviation: 'MSN',
     signed: true,
     affectedByClockSkew: true,
   },
 
   [CommonClockId.MTC]: {
-    label: 'MIDI timecode',
+    label: 'localizedWorkflow.midiTimecode',
     abbreviation: 'MTC',
   },
 
   [CommonClockId.SHOW]: {
-    label: 'Drone show clock',
+    label: 'localizedWorkflow.showClock',
     abbreviation: 'SHOW',
     signed: true,
     affectedByClockSkew: true,
   },
 
   [CommonClockId.END_OF_SHOW]: {
-    label: 'Time until end of show',
+    label: 'localizedWorkflow.timeUntilEndOfShow',
     abbreviation: 'END',
     signed: true,
     affectedByClockSkew: true,
@@ -77,7 +78,9 @@ export function formatClockAbbreviation({ id }: Clock): string {
  * @returns A human-readable description of the clock
  */
 export function formatClockLabel({ id }: Clock): string {
-  return isCommonClockId(id) ? clockIdToProps[id].label : `Clock ’${id}’`;
+  return isCommonClockId(id)
+    ? i18n.t(clockIdToProps[id].label)
+    : i18n.t('localizedWorkflow.namedClock', { id });
 }
 
 /**

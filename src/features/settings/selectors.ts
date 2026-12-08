@@ -1,3 +1,5 @@
+import config from 'config';
+
 import { createSelector } from '@reduxjs/toolkit';
 
 import DefaultAPIKeys, { type APIKeysRecord } from '~/APIKeys';
@@ -98,7 +100,7 @@ export const getDesiredTakeoffHeadingAccuracy = (state: RootState): number =>
  * Returns the currently selected display language for the application.
  */
 export const getDisplayLanguage = (state: RootState): string =>
-  state.settings.display.language;
+  state.settings.display?.language ?? config.language.default;
 
 /**
  * Returns the name of the lighting conditions preset for the 3D view.

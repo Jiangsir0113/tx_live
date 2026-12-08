@@ -23,6 +23,7 @@ import {
   getMinimumIndoorTakeoffSpacing,
   getMinimumOutdoorTakeoffSpacing,
 } from '~/features/settings/selectors';
+import i18n from '~/i18n';
 import type { AppSelector, RootState } from '~/store/reducers';
 import { type Coordinate3D } from '~/utils/math';
 import { EMPTY_ARRAY, EMPTY_OBJECT } from '~/utils/redux';
@@ -413,7 +414,12 @@ export const getShowMetadata: AppSelector<ShowMetadata> = createSelector(
 export const getShowTitle = createSelector(
   getShowMetadata,
   getNumberOfDronesInShow,
-  (meta, numberDrones) => meta.title || `Show with ${numberDrones} drones`
+  () => i18n.resolvedLanguage,
+  (meta, numberDrones, language) =>
+    meta.title ||
+    i18n.getFixedT(language || i18n.language)('localizedWorkflow.unnamedShow', {
+      count: numberDrones,
+    })
 );
 
 /**

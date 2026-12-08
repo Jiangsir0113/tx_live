@@ -9,6 +9,7 @@ import pTimeout from 'p-timeout';
 import which from 'which';
 
 import getApplicationFolder from './app-folder.mjs';
+import desktopI18n from './localization.mjs';
 
 import makeEventProxy from '../event-proxy.mjs';
 import { isMac, isWindows } from '../platform.mjs';
@@ -152,7 +153,7 @@ const deriveServerPathAndArgumentsFromOptions = async (options) => {
   }
 
   if (!localServerPath) {
-    throw new Error('local Skybrush server not found');
+    throw new Error(desktopI18n.t('localizedShell.localServerNotFound'));
   }
 
   // TODO(ntamas): respect the port setting provided by the user
@@ -283,9 +284,9 @@ const launch = async (options) => {
       // safe side.
       events.emit('emit', 'log', {
         levelname: 'ERROR',
-        message:
-          'Error while parsing server process output: ' +
-          (error.message || String(error)),
+        message: desktopI18n.t('localizedShell.serverOutputError', {
+          message: error.message || String(error),
+        }),
       });
     });
 };
@@ -346,7 +347,7 @@ export const search = async (paths) => {
  */
 export const selectPath = async (defaultPath, browserWindow) => {
   const options = {
-    title: 'Select directory containing Skybrush Server',
+    title: desktopI18n.t('localizedShell.selectServerDirectory'),
     properties: ['openDirectory'],
   };
 

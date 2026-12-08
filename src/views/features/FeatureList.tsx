@@ -22,6 +22,7 @@ import { connect } from 'react-redux';
 import { makeStyles } from '@skybrush/app-theme-mui';
 import type { UnknownAction } from '@reduxjs/toolkit';
 
+import i18n from '~/i18n';
 import {
   createSelectionHandlerThunk,
   listOf,
@@ -121,25 +122,25 @@ const FeatureListEntryPresentation = ({
       action: onFocus,
       icon: <FilterCenterFocus />,
       key: 'focus',
-      label: 'Focus feature',
+      label: i18n.t('localizedWorkflow.focusFeature'),
     },
     {
       action: onToggleVisibility,
       icon: visible ? <Visibility /> : <VisibilityOff color='disabled' />,
       key: 'visibility',
-      label: 'Toggle visibility',
+      label: i18n.t('localizedWorkflow.toggleVisibility'),
     },
     {
       action: onEdit,
       icon: <Edit />,
       key: 'edit',
-      label: 'Feature properties',
+      label: i18n.t('localizedWorkflow.featureProperties'),
     },
     {
       action: onRemove,
       icon: <Delete />,
       key: 'delete',
-      label: 'Remove',
+      label: i18n.t('general.action.remove'),
     },
   ];
 
@@ -259,7 +260,7 @@ export const FeatureListPresentation = listOf<
   FeatureWithProperties,
   FeatureListPresentationProps
 >((feature) => <FeatureListEntry key={feature.id} feature={feature} />, {
-  backgroundHint: 'No features',
+  backgroundHint: i18n.t('localizedWorkflow.noFeatures'),
   dataProvider: 'features',
   displayName: 'FeatureListPresentation',
 });

@@ -14,6 +14,7 @@ import {
   type Response_AUTHWHOAMI,
 } from '@skybrush/flockwave-spec';
 
+import i18n from '~/i18n';
 import { showError, showSuccess } from '~/features/snackbar/actions';
 import messageHub from '~/message-hub';
 import { isAuthenticationDialogOpen } from '~/selectors/dialogs';
@@ -103,11 +104,11 @@ function* authenticationResultNotifierSaga(): Generator {
       yield put(setAuthenticatedUser(user));
       showSuccess(
         user
-          ? `You are now authenticated as ${user}`
-          : 'You are now deauthenticated'
+          ? i18n.t('localizedWorkflow.authenticatedAs', { user })
+          : i18n.t('localizedWorkflow.deauthenticated')
       );
     } else {
-      showError(reason || 'Authentication failed');
+      showError(reason || i18n.t('localizedWorkflow.authenticationFailed'));
     }
   }
 }

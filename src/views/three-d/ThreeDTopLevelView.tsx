@@ -12,6 +12,7 @@ import IconButton from '@mui/material/IconButton';
 import Toolbar from '@mui/material/Toolbar';
 import { useRef } from 'react';
 import { IgnoreKeys } from 'react-hotkeys';
+import { Trans, useTranslation } from 'react-i18next';
 import { connect } from 'react-redux';
 import { useResizeObserver } from 'usehooks-ts';
 
@@ -84,6 +85,7 @@ const ThreeDTopLevelView = ({
   onShowSettings,
   onToggleLightingConditions,
 }: Props) => {
+  const { t } = useTranslation();
   const classes = useStyles();
 
   const threeDViewRef = useRef<ResizableHTMLElement>(null!);
@@ -135,10 +137,11 @@ const ThreeDTopLevelView = ({
                   </IconButton>
                 }
               >
-                <AlertTitle>No map coordinate system specified</AlertTitle>
+                <AlertTitle>
+                  {t('localizedWorkflow.noMapCoordinateSystemSpecified')}
+                </AlertTitle>
                 <div>
-                  Drones will become visible when a coordinate system is
-                  specified in the <strong>Settings</strong> dialog.
+                  <Trans i18nKey='localizedWorkflow.dronesRequireMapCoordinates' />
                 </div>
               </Alert>
             </Overlay>

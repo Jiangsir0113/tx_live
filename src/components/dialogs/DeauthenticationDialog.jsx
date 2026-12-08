@@ -9,6 +9,7 @@ import DialogActions from '@mui/material/DialogActions';
 import DialogContent from '@mui/material/DialogContent';
 import Typography from '@mui/material/Typography';
 import PropTypes from 'prop-types';
+import { Trans, useTranslation } from 'react-i18next';
 import { batch, connect } from 'react-redux';
 
 import { DraggableDialog } from '@skybrush/mui-components';
@@ -29,41 +30,44 @@ const DeauthenticationDialogPresentation = ({
   onCancel,
   onDisconnect,
   open = false,
-  title,
   user,
-}) => (
-  <DraggableDialog maxWidth='xs' open={open} title={title}>
-    <DialogContent>
-      <Box>
-        <Typography sx={{ marginBottom: '16px' }}>
-          {user ? (
-            <>
-              You are currently authenticated as <code>{user}</code>. Are you
-              sure you would like to disconnect?
-            </>
-          ) : (
-            <>
-              You are not authenticated at the moment. Are you sure you would
-              like to disconnect?
-            </>
-          )}
-        </Typography>
-      </Box>
-    </DialogContent>
-    <DialogActions>
-      <Button color='secondary' onClick={onDisconnect}>
-        Disconnect
-      </Button>
-      <Button onClick={onCancel}>Cancel</Button>
-    </DialogActions>
-  </DraggableDialog>
-);
+}) => {
+  const { t } = useTranslation();
+  return (
+    <DraggableDialog
+      maxWidth='xs'
+      open={open}
+      title={t('localizedShell.logOutFromServer')}
+    >
+      <DialogContent>
+        <Box>
+          <Typography sx={{ marginBottom: '16px' }}>
+            {user ? (
+              <Trans
+                i18nKey='localizedShell.confirmDisconnectUser'
+                values={{ user }}
+                components={{ code: <code /> }}
+              />
+            ) : (
+              t('localizedShell.confirmDisconnect')
+            )}
+          </Typography>
+        </Box>
+      </DialogContent>
+      <DialogActions>
+        <Button color='secondary' onClick={onDisconnect}>
+          {t('serverSettingsDialog.disconnect')}
+        </Button>
+        <Button onClick={onCancel}>{t('general.action.cancel')}</Button>
+      </DialogActions>
+    </DraggableDialog>
+  );
+};
 
 DeauthenticationDialogPresentation.propTypes = {
   onCancel: PropTypes.func,
   onDisconnect: PropTypes.func,
   open: PropTypes.bool,
-  title: PropTypes.string.isRequired,
   user: PropTypes.string,
 };
 
@@ -74,7 +78,6 @@ const DeauthenticationDialog = connect(
   // mapStateToProps
   (state) => ({
     ...state.dialogs.deauthentication,
-    title: 'Log out from server',
     user: getAuthenticatedUser(state),
   }),
   // mapDispatchToProps

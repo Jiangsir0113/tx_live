@@ -3,7 +3,7 @@ import Divider from '@mui/material/Divider';
 import ListItemIcon from '@mui/material/ListItemIcon';
 import ListItemText from '@mui/material/ListItemText';
 import MenuItem from '@mui/material/MenuItem';
-import type React from 'react';
+import { useTranslation } from 'react-i18next';
 
 type ToolboxDevMenuItemsProps = Readonly<{
   createClickListener: (func: () => void) => () => void;
@@ -18,7 +18,8 @@ const freezeUI = (seconds = 3): void => {
 
 const ToolboxDevMenuItems = ({
   createClickListener,
-}: ToolboxDevMenuItemsProps): React.JSX.Element => {
+}: ToolboxDevMenuItemsProps) => {
+  const { t } = useTranslation();
   return (
     <>
       <Divider />
@@ -26,7 +27,7 @@ const ToolboxDevMenuItems = ({
         <ListItemIcon>
           <Pause />
         </ListItemIcon>
-        <ListItemText primary='Freeze UI for 3 seconds' />
+        <ListItemText primary={t('localizedShell.freezeUI')} />
       </MenuItem>
     </>
   );

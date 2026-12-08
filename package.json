@@ -1,10 +1,12 @@
 {
   "name": "@skybrush/live",
   "version": "2.16.1",
-  "description": "Ground control station of a Skybrush drone swarm",
+  "productName": "天璇航宇编队表演地面站",
+  "description": "无人机编队表演地面站",
   "main": "launcher.bundle.js",
   "scripts": {
     "bundle": "rimraf build && cross-env NODE_ENV=production webpack --mode=production --progress --config webpack/dist.config.js",
+    "bundle:electron": "npm run bundle && cross-env NODE_ENV=production webpack --mode=production --config webpack/launcher.config.js --config webpack/preload.config.js",
     "format:check": "prettier --check .",
     "format:fix": "prettier --write .",
     "lint:check": "eslint .",

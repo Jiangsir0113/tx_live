@@ -6,6 +6,7 @@ import isEqual from 'lodash-es/isEqual';
 import PropTypes from 'prop-types';
 import React from 'react';
 
+import i18n from '~/i18n';
 import { parseCoordinate, safelyFormatCoordinate } from '~/utils/geography';
 
 export default class CoordinateField extends React.Component {
@@ -46,7 +47,7 @@ export default class CoordinateField extends React.Component {
     const endAdornment = shownText ? (
       <InputAdornment position='end'>
         <IconButton
-          aria-label='Clear field'
+          aria-label={i18n.t('localizedShell.clearField')}
           edge='end'
           size='large'
           tabIndex={-1}

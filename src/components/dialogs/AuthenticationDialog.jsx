@@ -10,6 +10,7 @@ import DialogContent from '@mui/material/DialogContent';
 import { TextField } from 'mui-rff';
 import PropTypes from 'prop-types';
 import { Form } from 'react-final-form';
+import { useTranslation } from 'react-i18next';
 import { connect } from 'react-redux';
 
 import { makeStyles } from '@skybrush/app-theme-mui';
@@ -57,6 +58,7 @@ const AuthenticationForm = ({
   optimizeUIForTouch,
 }) => {
   const classes = useStyles();
+  const { t } = useTranslation();
 
   return (
     <Box sx={{ pt: 4 }}>
@@ -68,22 +70,24 @@ const AuthenticationForm = ({
                 fullWidth
                 autoFocus={!optimizeUIForTouch}
                 name='username'
-                label='Username'
+                label={t('localizedShell.username')}
                 autoComplete='username'
                 variant='filled'
               />
               <PasswordField
                 fullWidth
                 name='password'
-                label='Password'
+                label={t('localizedShell.password')}
                 autoComplete='current-password'
               />
             </DialogContent>
             <DialogActions>
               <Button disabled={isAuthenticating} color='primary' type='submit'>
-                {isAuthenticating ? 'Logging in…' : 'Log in'}
+                {isAuthenticating
+                  ? t('localizedShell.loggingIn')
+                  : t('localizedShell.logIn')}
               </Button>
-              <Button onClick={onCancel}>Cancel</Button>
+              <Button onClick={onCancel}>{t('general.action.cancel')}</Button>
             </DialogActions>
           </form>
         )}
@@ -105,11 +109,14 @@ AuthenticationForm.propTypes = {
  *
  * @returns  {Object}  the rendered component
  */
-const AuthenticationDialogPresentation = ({ open = false, title, ...rest }) => (
-  <DraggableDialog maxWidth='xs' open={open} title={title}>
-    <AuthenticationForm {...rest} />
-  </DraggableDialog>
-);
+const AuthenticationDialogPresentation = ({ open = false, title, ...rest }) => {
+  const { t } = useTranslation();
+  return (
+    <DraggableDialog maxWidth='xs' open={open} title={t(title)}>
+      <AuthenticationForm {...rest} />
+    </DraggableDialog>
+  );
+};
 
 AuthenticationDialogPresentation.propTypes = {
   isAuthenticating: PropTypes.bool.isRequired,
@@ -131,8 +138,8 @@ const AuthenticationDialog = connect(
     isAuthenticating: isAuthenticating(state),
     optimizeUIForTouch: shouldOptimizeUIForTouch(state),
     title: requiresAuthentication(state)
-      ? 'Authentication required'
-      : 'Authenticate to server',
+      ? 'localizedShell.authenticationRequired'
+      : 'localizedShell.authenticateToServer',
   }),
   // mapDispatchToProps
   (dispatch) => ({

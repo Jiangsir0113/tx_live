@@ -3,12 +3,15 @@ import isNil from 'lodash-es/isNil';
 import sortBy from 'lodash-es/sortBy';
 import sumBy from 'lodash-es/sumBy';
 
-import { MAX_ROUNDTRIP_TIME } from '~/features/servers/constants';
-import type MessageHub from './messages';
 import type {
   Response_ACKNAK,
   Response_SYSTIME,
 } from '@skybrush/flockwave-spec';
+
+import { MAX_ROUNDTRIP_TIME } from '~/features/servers/constants';
+import i18n from '~/i18n';
+
+import type MessageHub from './messages';
 import type { Message } from './types';
 
 type ClockSkewEstimationOptions = {
@@ -102,7 +105,7 @@ export async function estimateClockSkewAndRoundTripTime(
 
     const sortedResults = sortBy(results, 'roundTripTime');
     if (sortedResults.length === 0) {
-      throw new Error('Failed to calculate clock skew and round-trip time');
+      throw new Error(i18n.t('localizedCore.timeSync.estimateFailed'));
     }
 
     // Throw away the outliers
@@ -177,11 +180,12 @@ export async function adjustServerTimeToMatchLocalTime(
   const { body } = response || {};
 
   if (!body || body.type !== 'SYS-TIME') {
-    const { reason } = body as Response_ACKNAK;
     throw new Error(
-      body && body.type === 'ACK-NAK' && reason
-        ? `Failed to adjust server time: ${reason}`
-        : 'Failed to adjust server time'
+      body?.type === 'ACK-NAK' && body.reason
+        ? i18n.t('localizedCore.timeSync.adjustFailedWithReason', {
+            reason: body.reason,
+          })
+        : i18n.t('localizedCore.timeSync.adjustFailed')
     );
   }
 }

@@ -10,6 +10,7 @@ import { connect } from 'react-redux';
 
 import { StatusLight } from '@skybrush/mui-components';
 
+import i18n from '~/i18n';
 import {
   getSelectedDockIdInDockDetailsDialog,
   getSelectedTabInDockDetailsDialog,
@@ -23,35 +24,43 @@ const DockDetailsDialogBody = ({ dockId, selectedTab }) => {
           <ListItem>
             <ListItemButton>
               <StatusLight status='success' />
-              <ListItemText primary='Door closed' />
+              <ListItemText primary={i18n.t('localizedWorkflow.doorClosed')} />
             </ListItemButton>
           </ListItem>
 
           <ListItem>
             <ListItemButton>
               <StatusLight status='success' />
-              <ListItemText primary='Tilt angle: 0.7°' />
+              <ListItemText primary={i18n.t('localizedWorkflow.tiltAngle07')} />
             </ListItemButton>
           </ListItem>
 
-          <ListSubheader>Landing pad 1</ListSubheader>
+          <ListSubheader>
+            {i18n.t('localizedWorkflow.landingPad1')}
+          </ListSubheader>
           <ListItem>
             <ListItemButton>
               <StatusLight status='success' />
-              <ListItemText primary='Landing pad is at the bottom' />
+              <ListItemText
+                primary={i18n.t('localizedWorkflow.landingPadIsAtTheBottom')}
+              />
             </ListItemButton>
           </ListItem>
           <ListItem>
             <ListItemButton>
               <StatusLight status='success' />
-              <ListItemText primary='Tweezers touching drone leg (left, right)' />
+              <ListItemText
+                primary={i18n.t(
+                  'localizedWorkflow.tweezersTouchingDroneLegLeftRight'
+                )}
+              />
             </ListItemButton>
           </ListItem>
           <ListItem>
             <ListItemButton>
               <StatusLight status='info' />
               <ListItemText
-                primary='Drone is charging'
+                primary={i18n.t('localizedWorkflow.droneIsCharging')}
                 secondary='11.6V • Time until full: 17m 12s'
               />
             </ListItemButton>
@@ -62,40 +71,44 @@ const DockDetailsDialogBody = ({ dockId, selectedTab }) => {
     case 'schedule':
       return (
         <List dense>
-          <ListSubheader>Upcoming missions</ListSubheader>
+          <ListSubheader>
+            {i18n.t('localizedWorkflow.upcomingMissions')}
+          </ListSubheader>
           <ListItem>
             <StatusLight status='next' size='small' />
             <ListItemText
-              primary='Takeoff + landing test'
-              secondary='Scheduled: 2021-07-26 18:10 UTC'
+              primary={i18n.t('localizedWorkflow.takeoffLandingTest')}
+              secondary={i18n.t('localizedWorkflow.scheduled202107261810UTC')}
             />
           </ListItem>
           <ListItem>
             <StatusLight status='off' size='small' />
             <ListItemText
-              primary='Takeoff + landing test'
-              secondary='Scheduled: 2021-07-26 19:10 UTC'
+              primary={i18n.t('localizedWorkflow.takeoffLandingTest')}
+              secondary={i18n.t('localizedWorkflow.scheduled202107261910UTC')}
             />
           </ListItem>
-          <ListSubheader>Past missions</ListSubheader>
+          <ListSubheader>
+            {i18n.t('localizedWorkflow.pastMissions')}
+          </ListSubheader>
           <ListItem>
             <StatusLight status='success' size='small' />
             <ListItemText
-              primary='Takeoff + landing test'
+              primary={i18n.t('localizedWorkflow.takeoffLandingTest')}
               secondary='2021-07-26 17:10 UTC • 0m 57s'
             />
           </ListItem>
           <ListItem>
             <StatusLight status='success' size='small' />
             <ListItemText
-              primary='Takeoff + landing test'
+              primary={i18n.t('localizedWorkflow.takeoffLandingTest')}
               secondary='2021-07-26 16:10 UTC • 0m 57s'
             />
           </ListItem>
           <ListItem>
             <StatusLight status='error' size='small' />
             <ListItemText
-              primary='Takeoff + landing test'
+              primary={i18n.t('localizedWorkflow.takeoffLandingTest')}
               secondary='2021-07-26 15:10 UTC • Prearm checks failed'
             />
           </ListItem>
@@ -129,10 +142,14 @@ const DockDetailsDialogBody = ({ dockId, selectedTab }) => {
             <Divider />
           </List>
           <List>
-            <ListSubheader>Synchronization log</ListSubheader>
+            <ListSubheader>
+              {i18n.t('localizedWorkflow.synchronizationLog')}
+            </ListSubheader>
             <ListItem>
               <StatusLight status='info' />
-              <ListItemText primary='Click on a sync button to start' />
+              <ListItemText
+                primary={i18n.t('localizedWorkflow.clickOnASyncButtonToStart')}
+              />
             </ListItem>
           </List>
         </>

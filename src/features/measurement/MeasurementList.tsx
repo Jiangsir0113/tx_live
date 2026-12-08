@@ -216,7 +216,7 @@ const MeasurementListItem = ({
       <Tooltip content={t('measurementList.copyToClipboard')}>
         <IconButton
           edge='end'
-          aria-label='copy'
+          aria-label={t('localizedWorkflow.copy')}
           size='large'
           onClick={onCopy ? () => onCopy(id) : undefined}
         >

@@ -35,7 +35,7 @@ const initialState: SettingsSliceState = {
     coordinateFormat: CoordinateFormat.SIGNED_DEGREES,
     experimentalFeaturesEnabled: false,
     hideEmptyMissionSlots: false,
-    language: 'en',
+    language: config.language.default,
     optimizeForSingleUAV: config.optimizeForSingleUAV.default,
     optimizeUIForTouch: config.optimizeUIForTouch.default ?? isRunningOnTouch,
     showMouseCoordinates: true,

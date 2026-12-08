@@ -11,6 +11,7 @@ import { connect } from 'react-redux';
 
 import { makeStyles } from '@skybrush/app-theme-mui';
 
+import i18n from '~/i18n';
 import FileButton from '~/components/FileButton';
 import {
   PopoverWithContainerFromContext as Popover,
@@ -90,12 +91,18 @@ const MissionOverviewPanelHeader = ({
         variant='dense'
         style={{ height: 36, minHeight: 36 }}
       >
-        <Tooltip content='Clear mission' placement='top'>
+        <Tooltip
+          content={i18n.t('localizedWorkflow.clearMission')}
+          placement='top'
+        >
           <IconButton size='small' onClick={onClearMission}>
             <Clear fontSize='small' />
           </IconButton>
         </Tooltip>
-        <Tooltip content='Import mission' placement='top'>
+        <Tooltip
+          content={i18n.t('localizedWorkflow.importMission')}
+          placement='top'
+        >
           <FileButton
             style={{ minWidth: '26px' }}
             filter={['.json']}
@@ -104,7 +111,10 @@ const MissionOverviewPanelHeader = ({
             <Import fontSize='small' />
           </FileButton>
         </Tooltip>
-        <Tooltip content='Export mission' placement='top'>
+        <Tooltip
+          content={i18n.t('localizedWorkflow.exportMission')}
+          placement='top'
+        >
           <IconButton size='small' onClick={onExportMission}>
             <Export fontSize='small' />
           </IconButton>
@@ -115,7 +125,7 @@ const MissionOverviewPanelHeader = ({
           size='small'
           onClick={canResume ? openPlanPopup : showMissionPlannerDialog}
         >
-          Plan
+          {i18n.t('localizedWorkflow.plan')}
         </Button>
         <Popover
           open={Boolean(planPopupAnchor)}
@@ -136,7 +146,7 @@ const MissionOverviewPanelHeader = ({
             startIcon={<DeleteForever />}
             onClick={showMissionPlannerDialog}
           >
-            New
+            {i18n.t('localizedWorkflow.new')}
           </Button>
           <Button
             disabled={!canPlan}
@@ -144,7 +154,7 @@ const MissionOverviewPanelHeader = ({
             startIcon={<PlayArrow />}
             onClick={resumeMission}
           >
-            Resume
+            {i18n.t('localizedWorkflow.resume')}
           </Button>
         </Popover>
         <Button
@@ -153,7 +163,7 @@ const MissionOverviewPanelHeader = ({
           size='small'
           onClick={onUploadMissionItems}
         >
-          Upload
+          {i18n.t('localizedWorkflow.upload')}
         </Button>
       </Toolbar>
     </Paper>

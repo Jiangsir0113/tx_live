@@ -26,7 +26,7 @@ function* getFirmwareVersionInfoFromUAV({
 
 const spec: JobSpecification<void, void, VersionMap> = {
   executor: getFirmwareVersionInfoFromUAV,
-  title: 'Firmware version check',
+  titleKey: 'localizedWorkflow.firmwareVersionCheck',
   type: FIRMWARE_CHECK_JOB_TYPE,
   postAction: createShowResultsPostAction(FIRMWARE_CHECK_JOB_TYPE),
 };

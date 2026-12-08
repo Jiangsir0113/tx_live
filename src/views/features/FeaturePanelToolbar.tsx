@@ -7,6 +7,7 @@ import readShapeFile from 'shpjs';
 
 import { makeStyles } from '@skybrush/app-theme-mui';
 
+import i18n from '~/i18n';
 import FileButton from '~/components/FileButton';
 import { errorToString } from '~/error-handling';
 import { addFeatureWithName } from '~/features/map-features/actions';
@@ -41,7 +42,7 @@ const FeaturePanelToolbar = ({ importShapeFile }: Props) => {
           startIcon={<FolderOpen />}
           onSelected={importShapeFile}
         >
-          Import shapefile
+          {i18n.t('localizedWorkflow.importShapefile')}
         </FileButton>
       </Toolbar>
     </Paper>
@@ -87,11 +88,15 @@ export default connect(
         });
 
         showSuccess(
-          // TODO: Use the `pluralize` package?
-          `Successfully imported ${counter} feature${counter > 1 ? 's' : ''}`
+          i18n.t('localizedWorkflow.featuresImported', { count: counter })
         );
       } catch (error) {
-        showError(errorToString(error, 'Error while importing shapefile'));
+        showError(
+          errorToString(
+            error,
+            i18n.t('localizedWorkflow.errorWhileImportingShapefile')
+          )
+        );
       }
     },
   })

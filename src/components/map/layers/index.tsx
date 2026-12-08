@@ -1,4 +1,5 @@
 import type React from 'react';
+import { useTranslation } from 'react-i18next';
 
 import { BackgroundHint } from '@skybrush/mui-components';
 
@@ -11,14 +12,14 @@ export { MapLayers, type LayerConfig } from './MapLayers';
 
 export type { LayerProps };
 
-export const UnavailableLayerSettings = () => (
-  <div key='_hint' style={{ position: 'relative', height: 48 }}>
-    <BackgroundHint
-      text='This layer is unavailable under the license of the
-            currently connected server.'
-    />
-  </div>
-);
+export const UnavailableLayerSettings = () => {
+  const { t } = useTranslation();
+  return (
+    <div key='_hint' style={{ position: 'relative', height: 48 }}>
+      <BackgroundHint text={t('localizedShell.layerUnavailable')} />
+    </div>
+  );
+};
 
 export const layerSettingsComponents = {
   [LayerType.BASE]: BaseLayerSettings,

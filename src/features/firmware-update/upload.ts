@@ -38,7 +38,7 @@ function* runSingleFirmwareUpdate(
 const spec: JobSpecification<Payload> = {
   executor: runSingleFirmwareUpdate,
   scope: JobScope.COMPATIBLE,
-  title: 'Update firmware',
+  titleKey: 'localizedWorkflow.updateFirmware',
   type: JOB_TYPE,
 };
 

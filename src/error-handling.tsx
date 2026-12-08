@@ -4,10 +4,12 @@
  */
 
 import isPromise from 'is-promise';
+import { useTranslation } from 'react-i18next';
 
 import AlertWarning from '@mui/icons-material/Warning';
 
 import { showError, showWarning } from '~/features/snackbar/actions';
+import i18n from '~/i18n';
 import createLogger from '~/utils/logging';
 
 const logger = createLogger('error');
@@ -25,25 +27,28 @@ type ProductionErrorHandlerProps = {
  */
 const ProductionErrorHandler = ({
   resetErrorBoundary,
-}: ProductionErrorHandlerProps) => (
-  <div className='error-panel'>
-    <div className='error-icon'>
-      <AlertWarning style={{ width: 48, height: 48 }} />
-    </div>
-    <div>An unexpected error happened. Sorry for the inconvenience.</div>
-    <div className='email-link'>Please send us an email to let us know.</div>
-    <div className='button-bar'>
-      <button type='button' onClick={reloadApp}>
-        Reload app
-      </button>
-      {resetErrorBoundary && (
-        <button type='button' onClick={resetErrorBoundary}>
-          Reset to factory defaults
+}: ProductionErrorHandlerProps) => {
+  const { t } = useTranslation();
+  return (
+    <div className='error-panel'>
+      <div className='error-icon'>
+        <AlertWarning style={{ width: 48, height: 48 }} />
+      </div>
+      <div>{t('localizedShell.runtimeError')}</div>
+      <div className='email-link'>{t('localizedShell.reportRuntimeError')}</div>
+      <div className='button-bar'>
+        <button type='button' onClick={reloadApp}>
+          {t('localizedShell.reloadApp')}
         </button>
-      )}
+        {resetErrorBoundary && (
+          <button type='button' onClick={resetErrorBoundary}>
+            {t('localizedShell.restoreFactoryDefaults')}
+          </button>
+        )}
+      </div>
     </div>
-  </div>
-);
+  );
+};
 
 export const ErrorHandler = ProductionErrorHandler;
 
@@ -103,7 +108,7 @@ export function handleError(error: unknown, options: ErrorHandlerOptions = {}) {
     if ('isTimeout' in error) {
       const message =
         error.isTimeout && operation
-          ? `${operation} timed out`
+          ? i18n.t('localizedShell.operationTimedOut', { operation })
           : errorToString(error);
 
       logger.warn(message);

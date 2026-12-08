@@ -13,6 +13,7 @@ import { Translation } from 'react-i18next';
 
 import { TooltipWithContainerFromContext as Tooltip } from '~/containerContext';
 import { showError } from '~/features/snackbar/actions';
+import i18n from '~/i18n';
 import { isUavId } from '~/model/identifiers';
 import {
   fitAllFeaturesSignal,
@@ -187,16 +188,16 @@ class FitAllFeaturesButton extends React.Component {
 
     switch (error.code) {
       case 1:
-        message = 'Could not retrieve your location: permission denied';
+        message = i18n.t('localizedShell.locationPermissionDenied');
         break;
       case 2:
-        message = 'Error while retrieveing your location; try again later';
+        message = i18n.t('localizedShell.locationUnavailable');
         break;
       case 3:
-        message = 'Timeout while retrieving your locaiton; try again later';
+        message = i18n.t('localizedShell.locationTimeout');
         break;
       default:
-        message = 'An unexpected error happened while retrieving your location';
+        message = i18n.t('localizedShell.locationUnexpectedError');
         console.error(error.message);
     }
 

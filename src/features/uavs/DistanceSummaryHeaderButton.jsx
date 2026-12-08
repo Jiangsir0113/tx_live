@@ -43,7 +43,7 @@ const DistanceSummaryHeaderButton = ({ isConnected }) => {
     >
       <div style={iconContainerStyle}>
         <Straighten />
-        <div style={typeIndicatorStyle}>home</div>
+        <div style={typeIndicatorStyle}>{t('localizedWorkflow.home')}</div>
       </div>
     </GenericHeaderButton>
   );

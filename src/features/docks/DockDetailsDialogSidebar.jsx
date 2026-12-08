@@ -15,6 +15,7 @@ import { useToggle } from 'react-use';
 import { makeStyles } from '@skybrush/app-theme-mui';
 import { StatusText, Tooltip } from '@skybrush/mui-components';
 
+import i18n from '~/i18n';
 import { ComplexAvatar } from '~/components/avatar';
 import Colors from '~/components/colors';
 import MiniTable from '~/components/MiniTable';
@@ -64,39 +65,42 @@ const DockDetailsDialogSidebar = ({ dockId }) => {
     <Box className={classes.root}>
       <Box sx={{ display: 'flex', flexDirection: 'row', alignItems: 'center' }}>
         <Box className={classes.avatar}>
-          <ComplexAvatar label='OK' status='success' />
+          <ComplexAvatar
+            label={i18n.t('localizedWorkflow.ok')}
+            status='success'
+          />
         </Box>
         <Box className={classes.summary}>
           <Typography variant='body1'>{dockId}</Typography>
           {modeIsAuto ? (
             <StatusText key='status' status='success'>
-              Automatic mode
+              {i18n.t('localizedWorkflow.automaticMode')}
             </StatusText>
           ) : (
             <StatusText key='status' status='warning'>
-              Manual mode
+              {i18n.t('localizedWorkflow.manualMode')}
             </StatusText>
           )}
         </Box>
       </Box>
       <Toolbar disableGutters variant='dense' className={classes.toolbar}>
         <Box className={classes.toolbarInner}>
-          <Tooltip content='Open door'>
+          <Tooltip content={i18n.t('localizedWorkflow.openDoor')}>
             <IconButton size='small'>
               <MeetingRoom fontSize='small' />
             </IconButton>
           </Tooltip>
-          <Tooltip content='Close door'>
+          <Tooltip content={i18n.t('localizedWorkflow.closeDoor')}>
             <IconButton size='small'>
               <NoMeetingRoom fontSize='small' />
             </IconButton>
           </Tooltip>
-          <Tooltip content='Reboot'>
+          <Tooltip content={i18n.t('general.commands.reboot')}>
             <IconButton size='small'>
               <Refresh htmlColor={Colors.error} fontSize='small' />
             </IconButton>
           </Tooltip>
-          <Tooltip content='Power off'>
+          <Tooltip content={i18n.t('general.commands.powerOff')}>
             <IconButton size='small'>
               <PowerSettingsNew htmlColor={Colors.error} fontSize='small' />
             </IconButton>
@@ -110,16 +114,26 @@ const DockDetailsDialogSidebar = ({ dockId }) => {
           ['Latitude', 47.474223],
           ['Longitude', 19.06188],
           'sep2',
-          ['Door', <StatusText status='success'>closed</StatusText>],
+          [
+            i18n.t('localizedWorkflow.door'),
+            <StatusText status='success'>
+              {i18n.t('localizedWorkflow.closed')}
+            </StatusText>,
+          ],
           ['Temperature', '31.3 °C'],
           'sep3',
-          ['Landing pad 1', <StatusText status='next'>charging</StatusText>],
+          [
+            i18n.t('localizedWorkflow.landingPad1'),
+            <StatusText status='next'>
+              {i18n.t('localizedWorkflow.charging')}
+            </StatusText>,
+          ],
         ]}
       />
       <Box sx={{ flex: 1 }} />
       <FormControlLabel
         control={<Switch />}
-        label='Automatic mode'
+        label={i18n.t('localizedWorkflow.automaticMode')}
         style={{ margin: '0 !important' }}
         checked={modeIsAuto}
         onChange={() => toggleMode()}

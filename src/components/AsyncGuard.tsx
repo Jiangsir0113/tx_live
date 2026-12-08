@@ -1,5 +1,6 @@
 import Error from '@mui/icons-material/Error';
 import Button from '@mui/material/Button';
+import { useTranslation } from 'react-i18next';
 import { useAsyncRetry } from 'react-use';
 
 import {
@@ -22,6 +23,7 @@ function AsyncGuard<T>({
   loadingMessage,
   style,
 }: Props<T>) {
+  const { t } = useTranslation();
   // style prop is forwarded to make this component play nicely when it is used
   // as a top-level component in a transition
   const state = useAsyncRetry(async () => (func ? func() : undefined), [func]);
@@ -30,8 +32,10 @@ function AsyncGuard<T>({
     return (
       <BackgroundHint
         icon={<Error />}
-        text={errorMessage || 'An unexpected error happened'}
-        button={<Button onClick={state.retry}>Try again</Button>}
+        text={errorMessage || t('localizedShell.unexpectedError')}
+        button={
+          <Button onClick={state.retry}>{t('general.action.retry')}</Button>
+        }
         style={style}
       />
     );
@@ -41,7 +45,7 @@ function AsyncGuard<T>({
     return (
       <LargeProgressIndicator
         fullHeight
-        label={loadingMessage || 'Please wait, loading...'}
+        label={loadingMessage || t('localizedShell.loading')}
         style={style}
       />
     );

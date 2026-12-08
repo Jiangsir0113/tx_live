@@ -10,6 +10,7 @@ import { connect } from 'react-redux';
 
 import { layer as olLayer, source } from '@collmot/ol-react';
 
+import i18n from '~/i18n';
 import Colors from '~/components/colors';
 import SwatchesColorPicker from '~/components/SwatchesColorPicker';
 import { setLayerParametersById } from '~/features/map/layers';
@@ -39,8 +40,8 @@ class UAVTraceLayerSettingsPresentation extends React.Component {
       <div>
         <TextField
           sx={{ pr: 2, width: 150 }}
-          label='Trail length'
-          placeholder='Samples'
+          label={i18n.t('localizedWorkflow.trailLength')}
+          placeholder={i18n.t('localizedWorkflow.samples')}
           type='number'
           value={trailLength}
           variant='filled'
@@ -48,14 +49,14 @@ class UAVTraceLayerSettingsPresentation extends React.Component {
         />
         <TextField
           sx={{ pr: 2, width: 150 }}
-          label='Trail width'
-          placeholder='Pixels'
+          label={i18n.t('localizedWorkflow.trailWidth')}
+          placeholder={i18n.t('localizedWorkflow.pixels')}
           type='number'
           value={trailWidth}
           variant='filled'
           onChange={this._onTrailWidthChanged}
         />
-        <Header>Trail color</Header>
+        <Header>{i18n.t('localizedWorkflow.trailColor')}</Header>
         <SwatchesColorPicker
           color={trailColor ?? Colors.main}
           onChangeComplete={this._onColorChanged}

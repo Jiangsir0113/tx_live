@@ -2,6 +2,7 @@ import SelectAll from '@mui/icons-material/SelectAll';
 import Box from '@mui/material/Box';
 import { connect } from 'react-redux';
 
+import i18n from '~/i18n';
 import ToggleButton from '~/components/ToggleButton';
 import DroneAvatar from '~/components/uavs/DroneAvatar';
 import { UAVSelectorWrapper } from '~/components/uavs/UAVSelector';
@@ -49,7 +50,7 @@ const UAVDetailsPanelUAVIdSelector = ({
         </div>
       )}
     </UAVSelectorWrapper>
-    <Tooltip content='Follow the selection on the map'>
+    <Tooltip content={i18n.t('localizedWorkflow.followTheSelectionOnTheMap')}>
       <ToggleButton
         size='small'
         value='followMapSelection'

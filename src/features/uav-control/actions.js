@@ -1,5 +1,6 @@
 import meanBy from 'lodash-es/meanBy';
 
+import i18n from '~/i18n';
 import { showError } from '~/features/snackbar/actions';
 import {
   getCurrentGPSPositionByUavId,
@@ -65,9 +66,9 @@ export const submitFlyToTargetDialog = (fields) => (dispatch, getState) => {
   const selectedUAVIds = getSelectedUAVIds(state);
 
   if (!parsedCoordinate) {
-    showError('Coordinate format invalid');
+    showError(i18n.t('localizedWorkflow.coordinateFormatInvalid'));
   } else if (selectedUAVIds.length === 0) {
-    showError('Selection is empty');
+    showError(i18n.t('localizedWorkflow.selectionIsEmpty'));
   } else {
     const altitude = Number(fields.altitude);
     let target = {

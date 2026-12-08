@@ -10,6 +10,7 @@ import DialogContent from '@mui/material/DialogContent';
 import MenuItem from '@mui/material/MenuItem';
 import PropTypes from 'prop-types';
 import { Form } from 'react-final-form';
+import { useTranslation } from 'react-i18next';
 import { connect } from 'react-redux';
 
 import { DraggableDialog } from '@skybrush/mui-components';
@@ -43,48 +44,65 @@ const FlyToTargetForm = ({
   onSubmit,
   optimizeUIForTouch,
   uavIds,
-}) => (
-  <Form initialValues={initialValues} onSubmit={onSubmit}>
-    {({ handleSubmit }) => (
-      <Box>
-        <DialogContent>
-          <DronePlaceholderList
-            title='Selection:'
-            items={uavIds}
-            mt={0}
-            mb={1}
-          />
-          <CoordinateField
-            autoFocus={!optimizeUIForTouch}
-            name='coords'
-            label='Target coordinate'
-            formatter={coordinateFormatter}
-          />
-          <Box sx={{ display: 'flex', flexDirection: 'row' }}>
-            <Box sx={{ flex: 1 }}>
-              <DistanceField name='altitude' label='Altitude' margin='normal' />
+}) => {
+  const { t } = useTranslation();
+  return (
+    <Form initialValues={initialValues} onSubmit={onSubmit}>
+      {({ handleSubmit }) => (
+        <Box>
+          <DialogContent>
+            <DronePlaceholderList
+              title={t('localizedShell.droneSelection')}
+              items={uavIds}
+              mt={0}
+              mb={1}
+            />
+            <CoordinateField
+              autoFocus={!optimizeUIForTouch}
+              name='coords'
+              label={t('localizedShell.targetCoordinate')}
+              formatter={coordinateFormatter}
+            />
+            <Box sx={{ display: 'flex', flexDirection: 'row' }}>
+              <Box sx={{ flex: 1 }}>
+                <DistanceField
+                  name='altitude'
+                  label={t('localizedShell.altitude')}
+                  margin='normal'
+                />
+              </Box>
+              <Box sx={{ flex: 2 }}>
+                <Select
+                  name='mode'
+                  label={t('localizedShell.altitudeMode')}
+                  margin='normal'
+                >
+                  <MenuItem value='relative'>
+                    {t('localizedShell.aboveCurrentAltitude')}
+                  </MenuItem>
+                  <MenuItem value='amsl'>
+                    {t('localizedShell.aboveMeanSeaLevel')}
+                  </MenuItem>
+                  <MenuItem value='ahl'>
+                    {t('localizedShell.aboveHomeLevel')}
+                  </MenuItem>
+                  {/* 'agl' is not yet supported on the drones */}
+                  {/* <MenuItem value='agl'>above ground level</MenuItem> */}
+                </Select>
+              </Box>
             </Box>
-            <Box sx={{ flex: 2 }}>
-              <Select name='mode' label='Alt mode' margin='normal'>
-                <MenuItem value='relative'>above current altitude</MenuItem>
-                <MenuItem value='amsl'>above mean sea level</MenuItem>
-                <MenuItem value='ahl'>above home level</MenuItem>
-                {/* 'agl' is not yet supported on the drones */}
-                {/* <MenuItem value='agl'>above ground level</MenuItem> */}
-              </Select>
-            </Box>
-          </Box>
-        </DialogContent>
-        <DialogActions>
-          <Button color='primary' onClick={handleSubmit}>
-            Confirm
-          </Button>
-          <Button onClick={onCancel}>Cancel</Button>
-        </DialogActions>
-      </Box>
-    )}
-  </Form>
-);
+          </DialogContent>
+          <DialogActions>
+            <Button color='primary' onClick={handleSubmit}>
+              {t('general.action.confirm')}
+            </Button>
+            <Button onClick={onCancel}>{t('general.action.cancel')}</Button>
+          </DialogActions>
+        </Box>
+      )}
+    </Form>
+  );
+};
 
 FlyToTargetForm.propTypes = {
   coordinateFormatter: PropTypes.func,
@@ -96,11 +114,12 @@ FlyToTargetForm.propTypes = {
 };
 
 const FlyToTargetDialog = ({ onClose, open, ...rest }) => {
+  const { t } = useTranslation();
   return (
     <DraggableDialog
       open={open}
       maxWidth='xs'
-      title='Fly to target'
+      title={t('localizedShell.flyToTarget')}
       onClose={onClose}
     >
       <FlyToTargetForm onCancel={onClose} {...rest} />

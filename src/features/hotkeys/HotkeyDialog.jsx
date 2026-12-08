@@ -16,6 +16,7 @@ import { connect } from 'react-redux';
 
 import { DraggableDialog } from '@skybrush/mui-components';
 
+import i18n from '~/i18n';
 import { isRunningOnMac, platformModifierKey } from '~/utils/platform';
 
 import { isHotkeyDialogVisible } from './selectors';
@@ -92,7 +93,11 @@ const HotkeyDialog = ({ onClose, open }) => {
   }, [open]);
 
   return (
-    <DraggableDialog title='Hotkeys' open={open} onClose={onClose}>
+    <DraggableDialog
+      title={i18n.t('localizedWorkflow.hotkeys')}
+      open={open}
+      onClose={onClose}
+    >
       <DialogContent>
         <Table size='small'>
           <TableBody>
@@ -108,7 +113,7 @@ const HotkeyDialog = ({ onClose, open }) => {
 
       <DialogActions>
         <Button color='primary' onClick={onClose}>
-          Close
+          {i18n.t('general.action.close')}
         </Button>
       </DialogActions>
     </DraggableDialog>

@@ -5,6 +5,7 @@ import { getDistance as haversineDistance } from 'ol/sphere';
 
 import { toDegrees } from '@skybrush/math';
 
+import i18n from '~/i18n';
 import { findAssignmentBetweenPoints } from '~/algorithms/matching';
 import type { TransformFeaturesInteractionEvent } from '~/components/map/interactions/TransformFeatures';
 import { errorToString } from '~/error-handling';
@@ -334,7 +335,9 @@ export const adaptShow =
     // if this becomes an issue.
     const base64ShowBlob = getBase64ShowBlob(state);
     if (base64ShowBlob === undefined) {
-      dispatch(setAdaptResult({ error: 'Missing show data.' }));
+      dispatch(
+        setAdaptResult({ error: i18n.t('localizedWorkflow.missingShowData') })
+      );
       return;
     }
 
@@ -404,7 +407,7 @@ export const adaptShow =
           ? error.message
           : typeof error === 'string'
             ? error
-            : 'Unknown error type.';
+            : i18n.t('localizedWorkflow.unknownErrorType');
       dispatch(setAdaptResult({ error: errorMessage }));
     }
   };
@@ -431,10 +434,7 @@ export const reviewInViewer = (): AppThunk => async (_dispatch, getState) => {
       });
     } catch (error) {
       showError(
-        errorToString(
-          error,
-          'Error while saving adapted show to a temporary file'
-        )
+        errorToString(error, i18n.t('localizedWorkflow.saveAdaptedShowError'))
       );
     }
 
@@ -443,10 +443,7 @@ export const reviewInViewer = (): AppThunk => async (_dispatch, getState) => {
         await bridge.openPath(filename);
       } catch (error) {
         showError(
-          errorToString(
-            error,
-            'Error while opening adapted show in Skybrush Viewer'
-          )
+          errorToString(error, i18n.t('localizedWorkflow.openAdaptedShowError'))
         );
       }
     }

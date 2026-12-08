@@ -2,6 +2,7 @@ import clsx from 'clsx';
 import isNil from 'lodash-es/isNil';
 import padEnd from 'lodash-es/padEnd';
 import padStart from 'lodash-es/padStart';
+import { useTranslation } from 'react-i18next';
 import { connect } from 'react-redux';
 
 import { makeStyles, monospacedFont, Status } from '@skybrush/app-theme-mui';
@@ -18,6 +19,7 @@ import {
   getLightColorByUavIdInCSSNotation,
   getUAVById,
 } from '~/features/uavs/selectors';
+import { translateUAVStatus } from '~/flockwave/UAVErrorCode';
 import { NULL_ISLAND, type GPSFix, type GPSPosition } from '~/model/geography';
 import { UAVAge } from '~/model/uav';
 import {
@@ -153,6 +155,7 @@ const DroneStatusLine = ({
   textSemantics = Status.INFO,
 }: DroneStatusLineProps) => {
   const classes = useStyles();
+  const { t } = useTranslation();
   const { amsl, ahl, agl } = position;
   return (
     <div className={clsx(classes.root, gone && classes.gone)}>
@@ -165,7 +168,9 @@ const DroneStatusLine = ({
           status={textSemantics}
           hollow={age === UAVAge.GONE}
         >
-          {details || text}
+          {details && details !== text
+            ? details
+            : translateUAVStatus(text ?? '', t)}
         </StatusPill>
       )}
       {!missing && (
@@ -194,7 +199,9 @@ const DroneStatusLine = ({
               25
             )
           ) : (
-            <span className={classes.muted}>{padEnd('no position', 25)}</span>
+            <span className={classes.muted}>
+              {padEnd(t('localizedCore.uav.noPosition'), 25)}
+            </span>
           )}
           {!isNil(amsl) ? (
             padStart(amsl.toFixed(1), 6) + 'm'

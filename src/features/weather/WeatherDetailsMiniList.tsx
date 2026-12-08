@@ -202,7 +202,7 @@ const WeatherDetailsMiniList = ({
                 fontWeight: 'bold',
               }}
             >
-              failed
+              {t('general.status.failed')}
             </span>
           ) : lastUpdatedAt ? (
             <TimeAgo

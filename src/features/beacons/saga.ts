@@ -1,6 +1,7 @@
 import isEmpty from 'lodash-es/isEmpty';
 import { call, delay, put, select } from 'redux-saga/effects';
 
+import i18n from '~/i18n';
 import { handleError } from '~/error-handling';
 import messageHub from '~/message-hub';
 import type { Identifier } from '~/utils/collections';
@@ -30,7 +31,9 @@ export default function* beaconSaga(): Generator {
           beaconIds
         );
       } catch (error) {
-        handleError(error, { operation: 'Fetching beacon properties' });
+        handleError(error, {
+          operation: i18n.t('localizedWorkflow.fetchingBeaconProperties'),
+        });
       }
 
       if (props && !isEmpty(props)) {

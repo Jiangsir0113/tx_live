@@ -40,7 +40,7 @@ function* runSingleParameterRetrieval({
 
 const spec: JobSpecification<Payload, void, Record<string, unknown>> = {
   executor: runSingleParameterRetrieval,
-  title: 'Parameter consistency check',
+  titleKey: 'localizedWorkflow.parameterConsistencyCheck',
   type: CONSISTENCY_CHECK_JOB_TYPE,
   postAction: createShowResultsPostAction(CONSISTENCY_CHECK_JOB_TYPE),
 };

@@ -1,5 +1,6 @@
 import LooksTwo from '@mui/icons-material/LooksTwo';
 import { useTheme } from '@mui/material/styles';
+import { useTranslation } from 'react-i18next';
 import { connect } from 'react-redux';
 
 import {
@@ -18,12 +19,15 @@ type Props = {
 } & GenericHeaderButtonProps;
 
 const CommunicationChannelSwitch = ({ selected, ...rest }: Props) => {
+  const { t } = useTranslation();
   const theme = useTheme();
   return (
     <GenericHeaderButton
       {...rest}
       tooltip={
-        selected ? 'Switch to primary channel' : 'Switch to secondary channel'
+        selected
+          ? t('localizedShell.switchToPrimaryChannel')
+          : t('localizedShell.switchToSecondaryChannel')
       }
     >
       <SidebarBadge color={Colors.info} visible={selected} />

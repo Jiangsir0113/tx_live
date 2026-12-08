@@ -163,6 +163,7 @@ contextBridge.exposeInMainWorld('bridge', {
   },
 
   openPath: async (path) => ipc.callMain('openPath', path),
+  setLanguage: (language) => ipc.callMain('setLanguage', language),
 
   provideActions: receiveActionsFromRenderer,
   provideSubscriptions: receiveSubscriptionsFromRenderer,

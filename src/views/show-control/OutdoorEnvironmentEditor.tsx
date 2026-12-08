@@ -142,7 +142,7 @@ const OutdoorEnvironmentEditor = ({
             }}
           >
             <Typography variant='button' color='textSecondary'>
-              Copy coordinate system:
+              {t('localizedWorkflow.copyCoordinateSystem')}
             </Typography>
             <Tooltip
               disabled={Boolean(environmentFromLoadedShowData?.location)}
@@ -271,7 +271,7 @@ const OutdoorEnvironmentEditor = ({
 
       <Box sx={{ mb: -1 }}>
         <SmallProgressIndicator
-          label='Fitting coordinate system...'
+          label={t('localizedWorkflow.fittingCoordinateSystem')}
           visible={estimatingCoordinateSystem}
         />
       </Box>

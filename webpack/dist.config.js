@@ -8,6 +8,7 @@ const { merge } = require('webpack-merge');
 
 const baseConfig = require('./base.config.js');
 const {
+  appName,
   htmlMetaTags: baseHtmlMetaTags,
   outputDir,
   projectRoot,
@@ -50,8 +51,7 @@ module.exports = merge(baseConfig, {
       template: path.resolve(projectRoot, 'index.html'),
       filename: path.resolve(outputDir, 'index.html'),
       hash: true /* for cache busting */,
-      title:
-        'Skybrush Live | The Next-generation Drone Light Show Software Suite',
+      title: appName,
     }),
   ],
 });

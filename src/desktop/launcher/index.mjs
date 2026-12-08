@@ -30,10 +30,17 @@ function run(argv) {
   // Allow the Electron state store to be created in the renderer process
   ElectronStore.initRenderer();
 
+  if (process.platform === 'win32') {
+    app.setAppUserModelId('com.tianxuanhangyu.live');
+  }
+
   setupApp({
     appMenu: createAppMenu,
     mainWindow: {
       debug: argv.debug,
+      icon: app.isPackaged
+        ? path.join(process.resourcesPath, 'app-icon.png')
+        : path.resolve(rootDir, '../../../assets/icons/linux/skybrush.png'),
       rootDir,
       showMenuBar: false,
       webPreferences: {

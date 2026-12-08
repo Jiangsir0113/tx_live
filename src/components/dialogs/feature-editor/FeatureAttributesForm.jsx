@@ -3,6 +3,7 @@ import FormHelperText from '@mui/material/FormHelperText';
 import InputAdornment from '@mui/material/InputAdornment';
 import { Checkboxes, TextField } from 'mui-rff';
 import PropTypes from 'prop-types';
+import { useTranslation } from 'react-i18next';
 import { Form, FormSpy } from 'react-final-form';
 import { connect } from 'react-redux';
 
@@ -22,15 +23,20 @@ const FeatureAttributesForm = ({
   isGeofence,
   onSetFeatureAttributes,
 }) => {
+  const { t } = useTranslation();
   switch (feature.type) {
     case FeatureType.POLYGON: {
       if (isGeofence) {
         return (
           <BackgroundHint
             icon={<Fence />}
-            header='This feature is the current geofence'
-            text='It cannot be used as an exclusion zone at the same time'
-            button={<Button onClick={clearGeofencePolygonId}>Clear</Button>}
+            header={t('localizedShell.featureIsGeofence')}
+            text={t('localizedShell.fenceNotExclusionZone')}
+            button={
+              <Button onClick={clearGeofencePolygonId}>
+                {t('general.action.clear')}
+              </Button>
+            }
           />
         );
       }
@@ -54,16 +60,15 @@ const FeatureAttributesForm = ({
             <div>
               <Checkboxes
                 name='isExclusionZone'
-                data={{ label: 'Exclusion zone' }}
+                data={{ label: t('localizedShell.exclusionZone') }}
               />
               <FormHelperText style={{ marginTop: -8, marginBottom: 8 }}>
-                Treat this polygon as an obstacle marker that should be excluded
-                from the mission zone during planning and avoided while flying.
+                {t('localizedShell.exclusionZoneInfo')}
               </FormHelperText>
 
               <TextField
                 name='minAltitude'
-                label='Min AGL altitude'
+                label={t('localizedShell.minAGLAltitude')}
                 disabled={!values.isExclusionZone}
                 slotProps={{
                   input: {
@@ -77,13 +82,12 @@ const FeatureAttributesForm = ({
                 }}
               />
               <FormHelperText style={{ marginBottom: 8 }}>
-                Distance of the top of the obstacle measured from the ground.
-                UAVs should fly above this altitude limit to avoid collision.
+                {t('localizedShell.minObstacleAltitudeInfo')}
               </FormHelperText>
 
               <TextField
                 name='maxAltitude'
-                label='Max AGL altitude'
+                label={t('localizedShell.maxAGLAltitude')}
                 disabled={!values.isExclusionZone}
                 slotProps={{
                   input: {
@@ -97,8 +101,7 @@ const FeatureAttributesForm = ({
                 }}
               />
               <FormHelperText style={{ marginBottom: 8 }}>
-                Distance of the bottom of the obstacle measured from the ground.
-                UAVs should fly below this altitude limit to avoid collision.
+                {t('localizedShell.maxObstacleAltitudeInfo')}
               </FormHelperText>
 
               {/* HACK: Forms are not meant to be used like this... */}
@@ -113,9 +116,7 @@ const FeatureAttributesForm = ({
     }
 
     default: {
-      return (
-        <BackgroundHint text="This feature type doesn't support attributes." />
-      );
+      return <BackgroundHint text={t('localizedShell.featureNoAttributes')} />;
     }
   }
 };

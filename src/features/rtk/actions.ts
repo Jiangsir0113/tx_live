@@ -5,6 +5,7 @@ import type {
 } from '@skybrush/flockwave-spec';
 import copy from 'copy-to-clipboard';
 import isEqual from 'lodash-es/isEqual';
+import i18n from '~/i18n';
 import { showError, showNotification } from '~/features/snackbar/actions';
 import { MessageSemantics } from '~/features/snackbar/types';
 import messageHub from '~/message-hub';
@@ -41,9 +42,13 @@ export const copyAntennaPositionToClipboard =
     if (position) {
       const success = await copy(position);
       if (success) {
-        showNotification('Coordinates copied to clipboard.');
+        showNotification(
+          i18n.t('localizedWorkflow.coordinatesCopiedToClipboard')
+        );
       } else {
-        showError('Failed to copy coordinates to clipboard.');
+        showError(
+          i18n.t('localizedWorkflow.failedToCopyCoordinatesToClipboard')
+        );
       }
     }
   };
@@ -54,7 +59,7 @@ export const startNewSurveyOnServer =
     try {
       await messageHub.execute.startRTKSurvey(settings);
     } catch {
-      showError('Failed to start RTK survey on the server.');
+      showError(i18n.t('localizedWorkflow.failedToStartRTKSurveyOnTheServer'));
       return;
     }
 
@@ -93,14 +98,16 @@ export const restoreSavedCoordinateFromPreset =
       });
 
       showNotification({
-        message: `Using saved coordinate for preset ${presetId}`,
+        message: i18n.t('localizedWorkflow.usingSavedCoordinate', {
+          preset: presetId,
+        }),
         semantics: MessageSemantics.SUCCESS,
       });
     } catch (error) {
       console.warn('Failed to set saved coordinate:', error);
 
       showNotification({
-        message: 'Failed to use saved coordinate.',
+        message: i18n.t('localizedWorkflow.failedToUseSavedCoordinate'),
         semantics: MessageSemantics.ERROR,
       });
     }
@@ -114,7 +121,9 @@ export const saveCurrentCoordinateForPreset =
 
     if (!antenna.position || !antenna.positionECEF || !survey.accuracy) {
       showNotification({
-        message: 'No valid coordinate data available to save.',
+        message: i18n.t(
+          'localizedWorkflow.noValidCoordinateDataAvailableToSave'
+        ),
         semantics: MessageSemantics.ERROR,
       });
       return;
@@ -157,7 +166,9 @@ export const saveCurrentCoordinateForPreset =
     }
 
     showNotification({
-      message: `Coordinate saved for preset ${presetName}`,
+      message: i18n.t('localizedWorkflow.savedCoordinate', {
+        preset: presetName,
+      }),
       semantics: MessageSemantics.SUCCESS,
     });
   };

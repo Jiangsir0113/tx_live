@@ -23,6 +23,7 @@ import type OLMap from 'ol/Map';
 import * as React from 'react';
 
 import Antenna from '~/icons/Antenna';
+import type { TranslateFn } from '~/i18n/types';
 
 /**
  * Enum containing constants for the various layer types that we support.
@@ -390,8 +391,12 @@ export function isLayerVisibleAndSelectable(layer: BaseLayer): boolean {
  *                    constants from the {@link LayerType} enum
  * @returns A human-readable description of the layer type
  */
-export function labelForLayerType(layerType: LayerType): string {
-  return propertiesForLayerTypes[layerType].label;
+export function labelForLayerType(
+  layerType: LayerType,
+  t?: TranslateFn
+): string {
+  const { label } = propertiesForLayerTypes[layerType];
+  return t ? t(`localizedWorkflow.layer-${layerType}`, label) : label;
 }
 
 /**

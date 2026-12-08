@@ -115,7 +115,7 @@ const FieldNotesPanel = ({ contents, updateFieldNotes }: Props) => {
     void writeTextToFile(
       contents ?? '',
       `notes_${formatDate(new Date(), 'yyyy-MM-dd_HH-mm-ss')}.md`,
-      { title: 'Export notes' }
+      { title: t('localizedWorkflow.exportNotes') }
     );
   }, [contents]);
 

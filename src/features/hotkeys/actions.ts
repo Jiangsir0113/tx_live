@@ -354,9 +354,13 @@ export function clearSelectionOrPendingUAVId(): AppThunk<void> {
  */
 export const copyCoordinates = (): AppThunk<void> => async () => {
   if (await copyDisplayedCoordinatesToClipboard()) {
-    showNotification('Coordinates copied to clipboard.');
+    showNotification(i18n.t('localizedWorkflow.coordinatesCopiedToClipboard'));
   } else {
-    showError('Failed to copy coordinates; are you hovering over the map?');
+    showError(
+      i18n.t(
+        'localizedWorkflow.failedToCopyCoordinatesAreYouHoveringOverTheMap'
+      )
+    );
   }
 };
 

@@ -45,7 +45,9 @@ const SafetyDialog = ({ onClose, onTabSelected, open, selectedTab }) => {
     tabs.find((tab) => tab.id === selectedTab)?.component ??
     (() => (
       <DialogContent>
-        <BackgroundHint text='The selected tab is currently not available.' />
+        <BackgroundHint
+          text={t('localizedWorkflow.theSelectedTabIsCurrentlyNotAvailable')}
+        />
       </DialogContent>
     ));
 

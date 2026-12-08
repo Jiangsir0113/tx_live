@@ -4,6 +4,7 @@ import React, { type PropsWithChildren, useEffect, useState } from 'react';
 import ReactDOM from 'react-dom';
 import { connect } from 'react-redux';
 
+import i18n from '~/i18n';
 import RestoreWindow from '~/icons/RestoreWindow';
 import type { RootState } from '~/store/reducers';
 
@@ -74,7 +75,9 @@ const DetachButtonPortal = ({
         */}
         <li
           className='lm_popout'
-          title={`Detach ${label} panel`}
+          title={i18n.t('localizedWorkflow.detachPanel', {
+            label: label ?? '',
+          })}
           onClick={onClick}
         />
       </ul>
@@ -111,14 +114,14 @@ const DetachablePanelPresentation = ({
       }}
     >
       <div>
-        {label} panel has been detached.
+        {i18n.t('localizedWorkflow.panelDetached', { label: label ?? '' })}
         <div style={{ minHeight: '1em' }} />
         <Button
           variant='outlined'
           startIcon={<RestoreWindow />}
           onClick={onAttach}
         >
-          Attach
+          {i18n.t('localizedWorkflow.attach')}
         </Button>
       </div>
     </div>

@@ -1,3 +1,5 @@
+import type { TFunction } from 'i18next';
+
 import type { ProgressStatus } from '~/flockwave/messages';
 import type { AppThunk, RootState } from '~/store/reducers';
 
@@ -48,6 +50,7 @@ export type JobSpecification<
    * The title of the job, used in dialog boxes.
    */
   title?: string;
+  titleKey?: string;
 
   /**
    * The scope of the job, i.e. the set of UAVs that the job can operate on. Must be
@@ -156,8 +159,11 @@ export function getSpecificationForJobType(
 /**
  * Returns the title to show for jobs of a given type in dialog boxes.
  */
-export function getDialogTitleForJobType(type: string): string {
-  return getSpecificationForJobType(type)?.title ?? 'Upload data';
+export function getDialogTitleForJobType(type: string, t: TFunction): string {
+  const spec = getSpecificationForJobType(type);
+  return spec?.titleKey
+    ? t(spec.titleKey)
+    : (spec?.title ?? t('localizedWorkflow.uploadData'));
 }
 
 /**

@@ -273,9 +273,16 @@ export function describeFlightMode(
 /**
  * Returns the label of the given flight mode.
  */
-export function getFlightModeLabel(mode: FlightMode | string): string {
-  const props = propertiesForFlightModes[mode as FlightMode];
-  return props ? props.label : String(mode).toUpperCase();
+export function getFlightModeLabel(
+  mode: FlightMode | string,
+  t?: TranslateFn
+): string {
+  if (!isFlightMode(mode)) {
+    return String(mode).toUpperCase();
+  }
+
+  const { label } = propertiesForFlightModes[mode];
+  return t ? t(`localizedWorkflow.flightMode-${mode}`, label) : label;
 }
 
 /**

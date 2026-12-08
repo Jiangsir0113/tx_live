@@ -1,3 +1,4 @@
+import i18n from '~/i18n';
 import { showNotification } from '~/features/snackbar/actions';
 import type { AppDispatch, RootState } from '~/store/reducers';
 
@@ -16,8 +17,8 @@ export const toggleDeveloperMode =
   (dispatch: AppDispatch, getState: () => RootState): void => {
     dispatch(setDeveloperMode(!isDeveloperModeEnabled(getState())));
     if (isDeveloperModeEnabled(getState())) {
-      showNotification('Developer mode is enabled');
+      showNotification(i18n.t('localizedWorkflow.developerModeIsEnabled'));
     } else {
-      showNotification('Developer mode is disabled');
+      showNotification(i18n.t('localizedWorkflow.developerModeIsDisabled'));
     }
   };

@@ -212,7 +212,7 @@ const spec: JobSpecification<void, MissionItemBundle> = {
   executor: runSingleMissionItemUpload,
   selector: createMissionConfigurationForUav,
   scope: JobScope.MISSION,
-  title: 'Upload mission items',
+  titleKey: 'localizedWorkflow.uploadMissionItems',
   type: JOB_TYPE,
 };
 

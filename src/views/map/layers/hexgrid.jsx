@@ -13,6 +13,7 @@ import { connect } from 'react-redux';
 
 import { layer as olLayer, source } from '@collmot/ol-react';
 
+import i18n from '~/i18n';
 import { setLayerParametersById } from '~/features/map/layers';
 import { mapViewCoordinateFromLonLat } from '~/utils/geography';
 
@@ -50,28 +51,30 @@ class HexGridLayerSettingsPresentation extends React.Component {
         <TextField
           style={{ paddingRight: '1em' }}
           inputRef={this._assignCenterField}
-          label='Center of the grid'
-          placeholder='Center (comma separated)'
+          label={i18n.t('localizedWorkflow.centerOfTheGrid')}
+          placeholder={i18n.t('localizedWorkflow.centerCommaSeparated')}
           defaultValue={centerAsString}
         />
         <TextField
           style={{ paddingRight: '1em' }}
           inputRef={this._assignSizeField}
-          label='Size of the grid'
-          placeholder='Size'
+          label={i18n.t('localizedWorkflow.sizeOfTheGrid')}
+          placeholder={i18n.t('localizedWorkflow.size')}
           defaultValue={String(size)}
         />
         <TextField
           style={{ paddingRight: '1em' }}
           inputRef={this._assignRadiusField}
-          label='Radius of one cell'
-          placeholder='Radius'
+          label={i18n.t('localizedWorkflow.radiusOfOneCell')}
+          placeholder={i18n.t('localizedWorkflow.radius')}
           defaultValue={String(radius)}
         />
         <br />
         &nbsp;
         <br />
-        <Button onClick={this._handleClick}>Update hex grid</Button>
+        <Button onClick={this._handleClick}>
+          {i18n.t('localizedWorkflow.updateHexGrid')}
+        </Button>
       </div>
     );
   }

@@ -12,21 +12,25 @@ import DialogContentText from '@mui/material/DialogContentText';
 import DialogTitle from '@mui/material/DialogTitle';
 
 import PropTypes from 'prop-types';
+import { useTranslation } from 'react-i18next';
 import { connect } from 'react-redux';
 
-const SessionExpiryDialog = ({ onClose, open }) => (
-  <Dialog open={open}>
-    <DialogTitle>Session expired</DialogTitle>
-    <DialogContent>
-      <DialogContentText>
-        Your demo session has expired. Thank you for evaluating Skybrush Live!
-      </DialogContentText>
-      <Button fullWidth onClick={onClose}>
-        Click here to return to your Skybrush account
-      </Button>
-    </DialogContent>
-  </Dialog>
-);
+const SessionExpiryDialog = ({ onClose, open }) => {
+  const { t } = useTranslation();
+  return (
+    <Dialog open={open}>
+      <DialogTitle>{t('localizedShell.sessionExpired')}</DialogTitle>
+      <DialogContent>
+        <DialogContentText>
+          {t('localizedShell.demoSessionExpired')}
+        </DialogContentText>
+        <Button fullWidth onClick={onClose}>
+          {t('localizedShell.returnToSkybrushAccount')}
+        </Button>
+      </DialogContent>
+    </Dialog>
+  );
+};
 
 SessionExpiryDialog.propTypes = {
   onClose: PropTypes.func,

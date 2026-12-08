@@ -7,6 +7,7 @@ import Divider from '@mui/material/Divider';
 import Menu from '@mui/material/Menu';
 import MenuItem, { type MenuItemProps } from '@mui/material/MenuItem';
 import type { Theme } from '@mui/material/styles';
+import type { TFunction } from 'i18next';
 import clsx from 'clsx';
 import createColor from 'color';
 import {
@@ -25,6 +26,7 @@ import {
   monospacedFont,
 } from '@skybrush/app-theme-mui';
 
+import { tt, type PreparedI18nKey } from '~/i18n';
 import Colors from '~/components/colors';
 import FadeAndSlide from '~/components/transitions/FadeAndSlide';
 import {
@@ -177,7 +179,7 @@ const useStyles = makeStyles((theme: Theme) => ({
 
 type HeaderPart = {
   sortKey?: UAVSortKey;
-  label: string;
+  label: string | PreparedI18nKey;
   style: React.CSSProperties;
 };
 
@@ -200,7 +202,7 @@ const LIST_HEADER_PARTS: readonly HeaderPart[] = Object.freeze([
     },
   },
   {
-    label: 'Status',
+    label: tt('sorting.label.status'),
     sortKey: UAVSortKey.STATUS,
     style: {
       textAlign: 'center',
@@ -208,7 +210,7 @@ const LIST_HEADER_PARTS: readonly HeaderPart[] = Object.freeze([
     },
   },
   {
-    label: 'Mode',
+    label: tt('sorting.shortLabel.flightMode'),
     sortKey: UAVSortKey.FLIGHT_MODE,
     style: {
       textAlign: 'center',
@@ -216,7 +218,7 @@ const LIST_HEADER_PARTS: readonly HeaderPart[] = Object.freeze([
     },
   },
   {
-    label: 'Battery',
+    label: tt('sorting.label.battery'),
     sortKey: UAVSortKey.BATTERY,
     style: {
       textAlign: 'right',
@@ -247,7 +249,7 @@ const LIST_HEADER_PARTS: readonly HeaderPart[] = Object.freeze([
     },
   },
   {
-    label: 'Position',
+    label: tt('localizedWorkflow.position'),
     style: {
       textAlign: 'left',
       width: 200,
@@ -278,7 +280,7 @@ const LIST_HEADER_PARTS: readonly HeaderPart[] = Object.freeze([
     },
   },
   {
-    label: 'Hdg',
+    label: tt('localizedWorkflow.hdg'),
     sortKey: UAVSortKey.HEADING,
     style: {
       textAlign: 'center',
@@ -286,7 +288,7 @@ const LIST_HEADER_PARTS: readonly HeaderPart[] = Object.freeze([
     },
   },
   {
-    label: 'Details',
+    label: tt('localizedWorkflow.details'),
     style: {
       textAlign: 'left',
     },
@@ -368,7 +370,8 @@ function formatHeaderParts(
   parts: string | readonly HeaderPart[] | undefined,
   sortBy: UAVSortKeyAndOrder,
   classes: ReturnType<typeof useStyles>,
-  onClick: (key: UAVSortKey) => void
+  onClick: (key: UAVSortKey) => void,
+  t: TFunction
 ): React.ReactNode {
   const hasHeaderParts = (
     value: string | readonly HeaderPart[] | undefined
@@ -378,26 +381,31 @@ function formatHeaderParts(
     // Whole header is a single item
     return parts;
   } else if (hasHeaderParts(parts)) {
-    return parts.map(({ label, sortKey, style }) => (
-      <div
-        key={label}
-        className={clsx(
-          classes.headerLineItem,
-          sortKey && classes.sortable,
-          sortKey !== undefined && sortBy.key === sortKey && classes.sortActive
-        )}
-        style={style}
-        onClick={
-          sortKey
-            ? (): void => {
-                onClick(sortKey);
-              }
-            : undefined
-        }
-      >
-        {label}
-      </div>
-    ));
+    return parts.map(({ label, sortKey, style }) => {
+      const text = typeof label === 'function' ? label(t) : label;
+      return (
+        <div
+          key={text}
+          className={clsx(
+            classes.headerLineItem,
+            sortKey && classes.sortable,
+            sortKey !== undefined &&
+              sortBy.key === sortKey &&
+              classes.sortActive
+          )}
+          style={style}
+          onClick={
+            sortKey
+              ? (): void => {
+                  onClick(sortKey);
+                }
+              : undefined
+          }
+        >
+          {text}
+        </div>
+      );
+    });
   } else {
     return '';
   }
@@ -593,7 +601,8 @@ const SortAndFilterHeader = ({
             LIST_HEADER_PARTS,
             sortBy,
             classes,
-            onSetSortKeyOrToggleSortDirection
+            onSetSortKeyOrToggleSortDirection,
+            t
           )}
         </div>
       </FadeAndSlide>

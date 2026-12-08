@@ -8,6 +8,7 @@ import { useAsync } from 'react-use';
 
 import { SmallProgressIndicator } from '@skybrush/mui-components';
 
+import i18n from '~/i18n';
 import { DistanceField, DurationField } from '~/components/forms/fields';
 import messageHub from '~/message-hub';
 
@@ -48,9 +49,11 @@ const SurveySettingsEditor = ({ onClose, onSubmit, sx, ...rest }: Props) => {
         <ArrowBack />
       </IconButton>
       {settings.loading ? (
-        <SmallProgressIndicator label='Loading...' />
+        <SmallProgressIndicator label={i18n.t('localizedWorkflow.loading')} />
       ) : settings.error ? (
-        <div>Failed to load survey settings from server.</div>
+        <div>
+          {i18n.t('localizedWorkflow.failedToLoadSurveySettingsFromServer')}
+        </div>
       ) : (
         <Form initialValues={settings.value} onSubmit={onSubmit}>
           {({ handleSubmit }) => (
@@ -58,7 +61,7 @@ const SurveySettingsEditor = ({ onClose, onSubmit, sx, ...rest }: Props) => {
               <Box sx={{ p: 0.5 }} />
               <DistanceField
                 name='accuracy'
-                label='Desired accuracy'
+                label={i18n.t('localizedWorkflow.desiredAccuracy')}
                 min={0.01}
                 max={100}
                 step={0.01}
@@ -69,7 +72,7 @@ const SurveySettingsEditor = ({ onClose, onSubmit, sx, ...rest }: Props) => {
               <Box sx={{ p: 1 }} />
               <DurationField
                 name='duration'
-                label='Minimum duration'
+                label={i18n.t('localizedWorkflow.minimumDuration')}
                 min={1}
                 max={3600}
                 step={1}
@@ -84,7 +87,7 @@ const SurveySettingsEditor = ({ onClose, onSubmit, sx, ...rest }: Props) => {
                   }
                 }}
               >
-                Start survey
+                {i18n.t('localizedWorkflow.startSurvey')}
               </Button>
             </>
           )}

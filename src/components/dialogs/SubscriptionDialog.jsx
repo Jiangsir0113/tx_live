@@ -20,6 +20,7 @@ import PropTypes from 'prop-types';
 import React from 'react';
 
 import flock from '~/flock';
+import i18n from '~/i18n';
 import messageHub from '~/message-hub';
 
 /**
@@ -60,6 +61,7 @@ export default class SubscriptionDialog extends React.Component {
   }
 
   render() {
+    const t = i18n.t.bind(i18n);
     const {
       available,
       selectedChannel,
@@ -80,7 +82,7 @@ export default class SubscriptionDialog extends React.Component {
     if (uavMenuItems.length === 0) {
       uavMenuItems.push(
         <MenuItem key='__empty__' value=''>
-          <em>No UAV</em>
+          <em>{t('localizedShell.noUAV')}</em>
         </MenuItem>
       );
     }
@@ -111,7 +113,7 @@ export default class SubscriptionDialog extends React.Component {
         <ListItemSecondaryAction>
           <IconButton
             edge='end'
-            aria-label='Unsubscribe'
+            aria-label={t('localizedShell.unsubscribe')}
             size='large'
             onClick={partial(this._removeSubscription, subscription)}
           >
@@ -123,7 +125,7 @@ export default class SubscriptionDialog extends React.Component {
 
     const actions = [
       <Button key='done' color='primary' onClick={this._hideDialog}>
-        Done
+        {t('localizedShell.done')}
       </Button>,
     ];
 
@@ -139,7 +141,9 @@ export default class SubscriptionDialog extends React.Component {
           <div style={{ display: 'flex', alignItems: 'flex-end' }}>
             <FormGroup row>
               <FormControl style={formControlStyle}>
-                <InputLabel htmlFor='selectedUAV'>UAV</InputLabel>
+                <InputLabel htmlFor='selectedUAV'>
+                  {t('localizedShell.uav')}
+                </InputLabel>
                 <Select
                   value={selectedUAV || ''}
                   inputProps={{
@@ -153,7 +157,9 @@ export default class SubscriptionDialog extends React.Component {
               </FormControl>
 
               <FormControl style={formControlStyle}>
-                <InputLabel htmlFor='selectedDevice'>Device</InputLabel>
+                <InputLabel htmlFor='selectedDevice'>
+                  {t('localizedShell.device')}
+                </InputLabel>
                 <Select
                   value={selectedDevice || ''}
                   inputProps={{
@@ -167,7 +173,9 @@ export default class SubscriptionDialog extends React.Component {
               </FormControl>
 
               <FormControl style={formControlStyle}>
-                <InputLabel htmlFor='selectedChannel'>Channel</InputLabel>
+                <InputLabel htmlFor='selectedChannel'>
+                  {t('localizedShell.channel')}
+                </InputLabel>
                 <Select
                   value={selectedChannel || ''}
                   inputProps={{
@@ -186,7 +194,7 @@ export default class SubscriptionDialog extends React.Component {
               disabled={subscriptions.includes(this.currentPath)}
               onClick={this._handleClick}
             >
-              Subscribe
+              {t('localizedShell.subscribe')}
             </Button>
           </div>
 

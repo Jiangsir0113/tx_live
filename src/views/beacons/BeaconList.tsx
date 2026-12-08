@@ -13,6 +13,7 @@ import { connect } from 'react-redux';
 import { Status } from '@skybrush/app-theme-mui';
 import { StatusLight, Tooltip } from '@skybrush/mui-components';
 
+import i18n from '~/i18n';
 import {
   multiSelectableListOf,
   type MultiSelectableListProps,
@@ -40,7 +41,7 @@ const BeaconListPresentation = multiSelectableListOf<
 >(
   (beacon, props, selected) => {
     const rightIconButton = beacon.position ? (
-      <Tooltip content='Show on map'>
+      <Tooltip content={i18n.t('localizedWorkflow.showOnMap')}>
         <IconButton
           edge='end'
           size='large'
@@ -65,7 +66,7 @@ const BeaconListPresentation = multiSelectableListOf<
     );
   },
   {
-    backgroundHint: 'No beacons',
+    backgroundHint: i18n.t('localizedWorkflow.noBeacons'),
     dataProvider: 'beacons',
   }
 );

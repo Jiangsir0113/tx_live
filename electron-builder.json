@@ -1,16 +1,23 @@
 {
-  "appId": "com.collmot.skybrush.live",
-  "productName": "Skybrush Live",
+  "appId": "com.tianxuanhangyu.live",
   "artifactName": "${productName} ${version}.${ext}",
   "files": [
     "!**/*",
     "package.json",
+    "LICENSE.txt",
     {
       "from": "build"
     }
   ],
+  "extraResources": [
+    {
+      "from": "assets/icons/linux/skybrush.png",
+      "to": "app-icon.png"
+    }
+  ],
   "linux": {
     "category": "Utility",
+    "icon": "assets/icons/linux/skybrush.png",
     "target": [
       {
         "target": "deb",
@@ -20,17 +27,21 @@
   },
   "mac": {
     "category": "public.app-category.utilities",
+    "icon": "assets/icons/mac/skybrush.icns",
     "target": "dmg",
     "darkModeSupport": true
   },
   "win": {
+    "icon": "assets/icons/win/skybrush.ico",
     "target": {
       "target": "nsis",
       "arch": "x64"
     }
   },
   "nsis": {
-    "artifactName": "${productName} Setup ${version}.${ext}",
+    "artifactName": "TX-Live-${version}-win-x64-setup.${ext}",
+    "installerLanguages": ["zh_CN"],
+    "language": "2052",
     "oneClick": false,
     "allowToChangeInstallationDirectory": true
   }

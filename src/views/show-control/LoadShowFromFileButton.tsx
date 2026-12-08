@@ -12,6 +12,7 @@ import { connect } from 'react-redux';
 import type { Status } from '@skybrush/app-theme-mui';
 import { StatusLight } from '@skybrush/mui-components';
 
+import i18n from '~/i18n';
 import Colors from '~/components/colors';
 import FileButton from '~/components/FileButton';
 import ListItemTextWithProgress from '~/components/progress/ListItemTextWithProgress';
@@ -63,16 +64,16 @@ const getDescriptionForValidationResult = (validationResult: string) => {
       return '';
 
     case 'loadingFailed':
-      return 'Failed to load show';
+      return i18n.t('localizedWorkflow.failedToLoadShow2');
 
     case 'takeoffPositionsTooClose':
-      return 'Takeoff positions are too close';
+      return i18n.t('localizedWorkflow.takeoffPositionsAreTooClose');
 
     case 'landingPositionsTooClose':
-      return 'Landing positions are too close';
+      return i18n.t('localizedWorkflow.landingPositionsAreTooClose');
 
     default:
-      return 'Show validation failed';
+      return i18n.t('localizedWorkflow.showValidationFailed');
   }
 };
 

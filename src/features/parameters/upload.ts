@@ -77,7 +77,7 @@ function* runSingleParameterUpload(
 
 const spec: JobSpecification<Payload> = {
   executor: runSingleParameterUpload,
-  title: 'Upload parameters',
+  titleKey: 'localizedWorkflow.uploadParameters',
   type: UPLOAD_JOB_TYPE,
 };
 

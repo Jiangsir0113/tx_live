@@ -1,10 +1,12 @@
 import { createSelector } from '@reduxjs/toolkit';
+import { useTranslation } from 'react-i18next';
 import { connect } from 'react-redux';
 
 import { ComplexAvatar, type ComplexAvatarProps } from '~/components/avatar';
 import { getReverseMissionMapping } from '~/features/mission/selectors';
 import { getBatteryFormatter } from '~/features/settings/selectors';
 import { createSingleUAVStatusSummarySelector } from '~/features/uavs/selectors';
+import { translateUAVStatus } from '~/flockwave/UAVErrorCode';
 import type { RootState } from '~/store/reducers';
 import { formatMissionId } from '~/utils/formatting';
 
@@ -29,7 +31,19 @@ type DroneAvatarOwnProps = {
  * Connected component that takes a ComplexAvatar and dresses it up to show the
  * status of a single drone.
  */
-const DroneAvatar = connect(
+const DroneAvatar = ({ details, text, ...props }: ComplexAvatarProps) => {
+  const { t } = useTranslation();
+  const translatedText = text ? translateUAVStatus(text, t) : text;
+  return (
+    <ComplexAvatar
+      {...props}
+      text={translatedText}
+      details={details === text ? translatedText : details}
+    />
+  );
+};
+
+export default connect(
   // mapStateToProps
   () => {
     const statusSummarySelector = createSingleUAVStatusSummarySelector();
@@ -81,6 +95,4 @@ const DroneAvatar = connect(
     const { variant: _variant, ...restOwnProps } = ownProps;
     return { ...restOwnProps, ...stateProps };
   }
-)(ComplexAvatar);
-
-export default DroneAvatar;
+)(DroneAvatar);

@@ -1,4 +1,4 @@
-import type React from 'react';
+import { useTranslation } from 'react-i18next';
 import { connect } from 'react-redux';
 
 import { DraggableDialog } from '@skybrush/mui-components';
@@ -23,11 +23,8 @@ type UploadDialogProps = Readonly<{
   open: boolean;
 }>;
 
-const UploadDialog = ({
-  onClose,
-  open,
-  jobType,
-}: UploadDialogProps): React.JSX.Element => {
+const UploadDialog = ({ onClose, open, jobType }: UploadDialogProps) => {
+  const { t } = useTranslation();
   const hasResults = getUploadJobResultPanel(jobType) !== undefined;
   return (
     <DraggableDialog
@@ -35,7 +32,7 @@ const UploadDialog = ({
       open={Boolean(open)}
       maxWidth={false}
       slotProps={{ paper: { sx: { maxWidth: 1000 } } }}
-      title={getDialogTitleForJobType(jobType)}
+      title={getDialogTitleForJobType(jobType, t)}
       toolbarComponent={
         // Show tabs instead of the title when we have a results tab for this job type
         hasResults

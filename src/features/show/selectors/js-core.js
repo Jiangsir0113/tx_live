@@ -17,6 +17,7 @@ import {
   getGeofencePolygonInWorldCoordinates,
   selectMissionIndex,
 } from '~/features/mission/selectors';
+import i18n from '~/i18n';
 import {
   formatDistance,
   formatDuration,
@@ -396,17 +397,40 @@ export const getShowDescription = createSelector(
   getMaximumHeightInTrajectories,
   getMinimumDistanceBetweenTakeoffPositions,
   isShowUsingYawControl,
+  () => i18n.resolvedLanguage,
   // eslint-disable-next-line max-params
-  (numberDrones, duration, maxHeight, spacing, hasYawControl) =>
-    [
-      `${numberDrones} drones`,
-      ...(isNil(duration) ? [] : [formatDuration(duration)]),
-      ...(isNil(maxHeight) ? [] : [`max AHL ${formatDistance(maxHeight, 1)}`]),
-      ...(spacing > 0 && Number.isFinite(spacing)
-        ? [`spacing ${formatDistance(Math.round(spacing * 100) / 100, 1)}`]
-        : []),
-      ...(hasYawControl ? ['yaw controlled'] : []),
-    ].join(', ')
+  (numberDrones, duration, maxHeight, spacing, hasYawControl, language) => {
+    const t = i18n.getFixedT(language);
+    const details = [
+      t('localizedWorkflow.showDroneCount', { count: numberDrones }),
+    ];
+
+    if (!isNil(duration)) {
+      details.push(formatDuration(duration));
+    }
+    if (!isNil(maxHeight)) {
+      details.push(
+        t('localizedWorkflow.showMaximumHeight', {
+          height: formatDistance(maxHeight, 1),
+        })
+      );
+    }
+    if (spacing > 0 && Number.isFinite(spacing)) {
+      details.push(
+        t('localizedWorkflow.showTakeoffSpacing', {
+          spacing: formatDistance(Math.round(spacing * 100) / 100, 1),
+        })
+      );
+    }
+    if (hasYawControl) {
+      details.push(t('localizedWorkflow.showYawControlled'));
+    }
+
+    return new Intl.ListFormat(language, {
+      type: 'unit',
+      style: 'short',
+    }).format(details);
+  }
 );
 
 export const {

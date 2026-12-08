@@ -9,6 +9,7 @@ import { connect } from 'react-redux';
 
 import { makeStyles } from '@skybrush/app-theme-mui';
 
+import i18n from '~/i18n';
 import ToolbarDivider from '~/components/ToolbarDivider';
 import { TooltipWithContainerFromContext as Tooltip } from '~/containerContext';
 import {
@@ -88,7 +89,9 @@ const MissionOverviewPanelFooter = ({
         {availableMissionItemTypes.map((type) => (
           <Tooltip
             key={`add-${type}`}
-            content={`Add '${titleForMissionItemType[type]}' command`}
+            content={i18n.t('localizedWorkflow.addMissionCommand', {
+              command: titleForMissionItemType(type),
+            })}
             placement='top'
           >
             <IconButton
@@ -104,18 +107,27 @@ const MissionOverviewPanelFooter = ({
         <Box sx={{ flex: 1 }} />
 
         <ToolbarDivider orientation='vertical' />
-        <Tooltip content='Move selected mission items up' placement='top'>
+        <Tooltip
+          content={i18n.t('localizedWorkflow.moveSelectedMissionItemsUp')}
+          placement='top'
+        >
           <IconButton size='small' disabled={!canMoveUp} onClick={onMoveUp}>
             <ArrowUp fontSize='small' />
           </IconButton>
         </Tooltip>
-        <Tooltip content='Move selected mission items down' placement='top'>
+        <Tooltip
+          content={i18n.t('localizedWorkflow.moveSelectedMissionItemsDown')}
+          placement='top'
+        >
           <IconButton size='small' disabled={!canMoveDown} onClick={onMoveDown}>
             <ArrowDown fontSize='small' />
           </IconButton>
         </Tooltip>
         <ToolbarDivider orientation='vertical' />
-        <Tooltip content='Remove selected mission items' placement='top'>
+        <Tooltip
+          content={i18n.t('localizedWorkflow.removeSelectedMissionItems')}
+          placement='top'
+        >
           <IconButton
             disabled={!hasSelection}
             size='small'

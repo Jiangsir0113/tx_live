@@ -6,6 +6,7 @@ import isNil from 'lodash-es/isNil';
 import pickBy from 'lodash-es/pickBy';
 import shuffle from 'lodash-es/shuffle';
 
+import i18n from '~/i18n';
 import { showErrorMessage } from '~/features/error-handling/slice';
 import {
   addFeatureIfMissing,
@@ -278,7 +279,11 @@ export const addVirtualDronesForMission = () => async (_dispatch, getState) => {
   const state = getState();
 
   if (!isShowOutdoor(state)) {
-    throw new Error('Virtual drones are supported for outdoor missions only');
+    throw new Error(
+      i18n.t(
+        'localizedWorkflow.virtualDronesAreSupportedForOutdoorMissionsOnly'
+      )
+    );
   }
 
   // Get the coordinate system of the show
@@ -291,7 +296,9 @@ export const addVirtualDronesForMission = () => async (_dispatch, getState) => {
     !showCoordinateSystem.origin ||
     typeof showCoordinateSystem.origin !== 'object'
   ) {
-    throw new Error('Outdoor coordinate system not set up yet');
+    throw new Error(
+      i18n.t('localizedWorkflow.outdoorCoordinateSystemNotSetUpYet')
+    );
   }
 
   // Get the home coordinates of the drones from the current mission. The
@@ -337,7 +344,7 @@ export const addVirtualDronesForMission = () => async (_dispatch, getState) => {
   await messageHub.execute.reloadExtension('virtual_uavs');
 
   // Show a snackbar message
-  showSuccess('Virtual drones configured successfully.');
+  showSuccess(i18n.t('localizedWorkflow.virtualDronesConfiguredSuccessfully'));
 };
 
 /**
@@ -348,7 +355,7 @@ export const exportMapping = () => async (_dispatch, getState) => {
   const proposedMappingFileName = proposeMappingFileName(getState());
   try {
     await writeTextToFile(contents, proposedMappingFileName, {
-      title: 'Export mapping',
+      title: i18n.t('localizedWorkflow.exportMapping'),
       properties: [
         'createDirectory',
         'showOverwriteConfirmation',
@@ -356,7 +363,9 @@ export const exportMapping = () => async (_dispatch, getState) => {
       ],
     });
   } catch (error) {
-    showError(`Error while exporting mapping: ${String(error)}`);
+    showError(
+      i18n.t('localizedWorkflow.exportMappingFailed', { error: String(error) })
+    );
   }
 };
 
@@ -366,7 +375,7 @@ export const exportMapping = () => async (_dispatch, getState) => {
 export const importMapping = () => async (dispatch, getState) => {
   try {
     const contents = await readTextFromFile({
-      title: 'Import mapping',
+      title: i18n.t('localizedWorkflow.importMapping'),
       properties: ['openFile', 'dontAddToRecent'],
     });
     const mapping = getMissionMapping(getState()).concat();
@@ -383,14 +392,16 @@ export const importMapping = () => async (dispatch, getState) => {
 
       const match = line.match(/^(?<index>\d+)(\s+(?<uavId>.*))?$/);
       if (!match) {
-        throw new Error(`Malformed line ${lineNumber} in mapping file`);
+        throw new Error(
+          i18n.t('localizedWorkflow.malformedMappingLine', { lineNumber })
+        );
       }
 
       const { uavId } = match.groups;
       const index = Number.parseInt(match.groups.index, 10);
       if (!Number.isInteger(index) || index <= 0) {
         throw new Error(
-          `Invalid mission index in line ${lineNumber} of mapping file`
+          i18n.t('localizedWorkflow.invalidMissionIndex', { lineNumber })
         );
       }
 
@@ -401,7 +412,9 @@ export const importMapping = () => async (dispatch, getState) => {
 
     dispatch(replaceMapping(mapping));
   } catch (error) {
-    showError(`Error while importing mapping: ${String(error)}`);
+    showError(
+      i18n.t('localizedWorkflow.importMappingFailed', { error: String(error) })
+    );
   }
 };
 
@@ -513,7 +526,7 @@ export const editMissionItemParameters =
           type: 'object',
           ...schemaForMissionItemType[item.type],
         },
-        title: titleForMissionItemType[item.type],
+        title: titleForMissionItemType(item.type),
       })
     );
 
@@ -764,11 +777,13 @@ export const invokeMissionPlanner =
       );
 
       showSuccess(
-        'Mission planned successfully. Would you like to export it?',
+        i18n.t(
+          'localizedWorkflow.missionPlannedSuccessfullyWouldYouLikeToExportIt'
+        ),
         {
           buttons: [
             {
-              label: 'Export',
+              label: i18n.t('general.action.export'),
               action: exportMission(),
             },
           ],
@@ -791,11 +806,11 @@ export const clearMission =
     dispatch(setMissionItemsFromArray([]));
     dispatch(setMappingLength(0));
     showNotification({
-      message: 'Previous mission cleared.',
+      message: i18n.t('localizedWorkflow.previousMissionCleared'),
       semantics: MessageSemantics.INFO,
       buttons: [
         {
-          label: 'Undo',
+          label: i18n.t('general.action.undo'),
           action: restoreLastClearedMission(),
         },
       ],
@@ -966,7 +981,7 @@ export const restoreMission =
 export const restoreLastClearedMission = () => (dispatch, getState) => {
   dispatch(restoreMission(getLastClearedMissionData(getState())));
   dismissNotification('mission-cleared');
-  showSuccess('Mission restored successfully');
+  showSuccess(i18n.t('localizedWorkflow.missionRestoredSuccessfully'));
 };
 
 /**
@@ -982,10 +997,10 @@ export const exportMission = () => (_dispatch, getState) => {
   writeTextToFile(
     JSON.stringify({ meta: metaData, mission: missionData }, null, 2),
     `mission-export-${date}.json`,
-    { title: 'Export mission data' }
+    { title: i18n.t('localizedWorkflow.exportMissionData') }
   );
   dismissNotification('export-suggestion');
-  showSuccess('Successfully exported mission');
+  showSuccess(i18n.t('localizedWorkflow.successfullyExportedMission'));
 };
 
 /**
@@ -995,8 +1010,10 @@ export const importMission = (file) => async (dispatch, _getState) => {
   try {
     const data = JSON.parse(await readFileAsText(file));
     dispatch(restoreMission(data.mission));
-    showSuccess('Successfully imported mission');
+    showSuccess(i18n.t('localizedWorkflow.successfullyImportedMission'));
   } catch (error) {
-    showError(`Error while importing mission: ${error}`);
+    showError(
+      i18n.t('localizedWorkflow.importMissionFailed', { error: String(error) })
+    );
   }
 };

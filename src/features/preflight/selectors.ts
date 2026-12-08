@@ -1,9 +1,16 @@
 import { createSelector } from '@reduxjs/toolkit';
 import isNil from 'lodash-es/isNil';
 
+import i18n from '~/i18n';
 import type { RootState } from '~/store/reducers';
 import { selectOrdered } from '~/utils/collections';
 import type { PreflightCheckHeaderOrItem } from './types';
+
+export const getPreflightCheckLabel = (
+  item: PreflightCheckHeaderOrItem,
+  t = i18n.t
+): string =>
+  t(`localizedWorkflow.preflight-${item.id}`, { defaultValue: item.label });
 
 /**
  * Selector that returns the groups currently defined in the preflight
@@ -78,10 +85,11 @@ export const areAllPreflightChecksTicked = createSelector(
  */
 export const getFormattedHeadersAndItems = createSelector(
   getHeadersAndItems,
+  () => i18n.resolvedLanguage,
   (items) =>
     items
       .map((item) => {
-        const label = (item.label || '').trim();
+        const label = getPreflightCheckLabel(item).trim();
         return item.type === 'header'
           ? `\n${label}:`
           : label

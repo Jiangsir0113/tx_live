@@ -84,7 +84,9 @@ const UAVLogListItem = memo(
 
     const primaryParts: string[] = [
       id,
-      timestamp === undefined ? 'Date unknown' : formatUnixTimestamp(timestamp),
+      timestamp === undefined
+        ? t('localizedWorkflow.dateUnknown')
+        : formatUnixTimestamp(timestamp),
     ];
     const secondaryParts: string[] = [];
 

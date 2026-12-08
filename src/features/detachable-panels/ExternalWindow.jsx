@@ -3,6 +3,7 @@ import React from 'react';
 import ReactDOM from 'react-dom';
 import { HotKeys } from 'react-hotkeys';
 
+import i18n from '~/i18n';
 import { ContainerContext } from '~/containerContext';
 import AppHotkeys from '~/features/hotkeys/AppHotkeys';
 
@@ -20,7 +21,7 @@ export default class ExternalWindow extends React.Component {
   static defaultProps = {
     height: 400,
     left: 100,
-    title: 'Untitled',
+    title: i18n.t('localizedWorkflow.untitled'),
     top: 100,
     width: 600,
   };

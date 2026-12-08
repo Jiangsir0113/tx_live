@@ -8,15 +8,17 @@ const WebpackShellPluginNext = require('webpack-shell-plugin-next');
 
 const baseConfig = require('./base.config.js');
 const {
+  appName,
   htmlMetaTags,
   projectRoot,
   useHotModuleReloading,
 } = require('./helpers');
 
 const htmlWebPackPluginConfiguration = {
+  favicon: path.resolve(projectRoot, 'assets', 'icons', 'favicon.ico'),
   meta: htmlMetaTags,
   template: path.resolve(projectRoot, 'index.html'),
-  title: 'Skybrush Live',
+  title: appName,
 };
 
 const optimization = {};

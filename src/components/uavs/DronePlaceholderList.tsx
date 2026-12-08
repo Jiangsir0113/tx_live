@@ -1,6 +1,7 @@
 import Box, { type BoxProps } from '@mui/material/Box';
 import Typography from '@mui/material/Typography';
 import { orderBy } from 'natural-orderby';
+import { useTranslation } from 'react-i18next';
 
 import { formatMissionId } from '~/utils/formatting';
 
@@ -32,6 +33,7 @@ const DronePlaceholderList = ({
   sx,
   ...rest
 }: Props) => {
+  const { t } = useTranslation();
   const formattedAndSortedIds = orderBy(
     items
       .slice(0, maxCount)
@@ -62,7 +64,9 @@ const DronePlaceholderList = ({
         {items.length > maxCount ? (
           <Box key='more' sx={{ ml: 1, color: 'text.secondary' }}>
             <Typography variant='body2'>
-              + {items.length - maxCount} more
+              {t('localizedShell.moreDrones', {
+                count: items.length - maxCount,
+              })}
             </Typography>
           </Box>
         ) : null}
@@ -70,7 +74,10 @@ const DronePlaceholderList = ({
           successMessage && !preferEmptyMessage ? (
             <>
               <Box key='ok' sx={{ ml: title ? 1 : 0 }}>
-                <DronePlaceholder label='OK' status='success' />
+                <DronePlaceholder
+                  label={t('localizedShell.ok')}
+                  status='success'
+                />
               </Box>
               <Box key='successMessage' sx={{ color: 'success.main', ml: 1 }}>
                 <Typography variant='body2'>{successMessage}</Typography>

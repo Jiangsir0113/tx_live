@@ -21,6 +21,7 @@ import { createSecondaryAreaStyle, makeStyles } from '@skybrush/app-theme-mui';
 import { TooltipWithContainerFromContext as Tooltip } from '~/containerContext';
 import {
   getHeadersAndItems,
+  getPreflightCheckLabel,
   getTickedPreflightCheckItems,
 } from '~/features/preflight/selectors';
 import { togglePreflightCheckStatus } from '~/features/preflight/slice';
@@ -51,44 +52,50 @@ const PreflightCheckListPresentation = ({
   items,
   onToggle,
   ...rest
-}: PreflightCheckListPresentationProps) => (
-  <List dense disablePadding={items.length > 0} {...rest}>
-    {items.map((item) => {
-      if (item.type === 'header') {
-        return (
-          <ListSubheader key={`preflight-header-${item.id}`}>
-            {item.label}
-          </ListSubheader>
-        );
-      }
+}: PreflightCheckListPresentationProps) => {
+  const { t } = useTranslation();
+  return (
+    <List dense disablePadding={items.length > 0} {...rest}>
+      {items.map((item) => {
+        if (item.type === 'header') {
+          return (
+            <ListSubheader key={`preflight-header-${item.id}`}>
+              {getPreflightCheckLabel(item, t)}
+            </ListSubheader>
+          );
+        }
 
-      const itemId = `preflight-item-${item.id}`;
-      return (
-        <ListItem key={itemId} disablePadding>
-          <ListItemButton disableRipple onClick={() => onToggle(item.id)}>
-            <ListItemIcon>
-              <Checkbox
-                checked={checkedItemIds.includes(item.id)}
-                edge='start'
-                slotProps={{ input: { 'aria-labelledby': itemId } }}
-                value={item.id}
+        const itemId = `preflight-item-${item.id}`;
+        return (
+          <ListItem key={itemId} disablePadding>
+            <ListItemButton disableRipple onClick={() => onToggle(item.id)}>
+              <ListItemIcon>
+                <Checkbox
+                  checked={checkedItemIds.includes(item.id)}
+                  edge='start'
+                  slotProps={{ input: { 'aria-labelledby': itemId } }}
+                  value={item.id}
+                />
+              </ListItemIcon>
+              <ListItemText
+                id={itemId}
+                primary={getPreflightCheckLabel(item, t)}
               />
-            </ListItemIcon>
-            <ListItemText id={itemId} primary={item.label} />
-          </ListItemButton>
+            </ListItemButton>
+          </ListItem>
+        );
+      })}
+      {items.length === 0 && (
+        <ListItem>
+          <ListItemText
+            primary={t('localizedWorkflow.thereAreNoManualPreflightCheckItems')}
+            secondary={t('localizedWorkflow.youCanAddThemInTheSettingsDialog')}
+          />
         </ListItem>
-      );
-    })}
-    {items.length === 0 && (
-      <ListItem>
-        <ListItemText
-          primary='There are no manual preflight check items.'
-          secondary='You can add them in the Settings dialog.'
-        />
-      </ListItem>
-    )}
-  </List>
-);
+      )}
+    </List>
+  );
+};
 
 const PreflightCheckList = connect(
   // mapStateToProps
@@ -161,7 +168,7 @@ const ManualPreflightChecksDialog = ({
               onChange={signedOff ? onClear : onSignOff}
             />
           }
-          label='Sign off on manual preflight checks'
+          label={t('localizedWorkflow.signOffOnManualPreflightChecks')}
         />
         <Box sx={{ flex: 1 }} />
         <Tooltip content={t('show.resetPreflightChecklist')}>

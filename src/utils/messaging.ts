@@ -2,19 +2,22 @@
  * @file Utility file for sharing messaging related code between components.
  */
 
-import type { TransportOptions } from '@skybrush/flockwave-spec';
 import countBy from 'lodash-es/countBy';
 import isError from 'lodash-es/isError';
 import isNil from 'lodash-es/isNil';
 import mapValues from 'lodash-es/mapValues';
 import values from 'lodash-es/values';
 
+import type { TransportOptions } from '@skybrush/flockwave-spec';
+
+import handleError from '~/error-handling';
 import { showConfirmationDialog } from '~/features/prompt/actions';
 import { UAV_SIGNAL_DURATION } from '~/features/settings/constants';
 import { shouldConfirmUAVOperation } from '~/features/settings/selectors';
 import { showNotification } from '~/features/snackbar/actions';
 import { MessageSemantics } from '~/features/snackbar/types';
 import type { MultiObjectAsyncOperationOptions } from '~/flockwave/messages';
+import i18n, { type PreparedI18nKey, tt } from '~/i18n';
 import messageHub from '~/message-hub';
 import { NULL_ISLAND, type GPSPosition } from '~/model/geography';
 import store from '~/store';
@@ -25,7 +28,6 @@ import type {
   RootState,
 } from '~/store/reducers';
 
-import handleError from '~/error-handling';
 import createLogger from './logging';
 
 const logger = createLogger('messaging');
@@ -53,27 +55,38 @@ export const notifyFromResults = (
 
   if (numberOfFailures && reportFailure) {
     semantics = MessageSemantics.ERROR;
-    if (numberOfSuccesses > 1) {
-      message = `${commandName} sent for ${numberOfSuccesses} UAVs, failed for ${numberOfFailures}`;
-    } else if (numberOfSuccesses) {
-      message = `${commandName} sent for one UAV, failed for ${numberOfFailures}`;
+    if (numberOfSuccesses) {
+      message = i18n.t('localizedCore.commandResult.partialFailure', {
+        commandName,
+        count: numberOfSuccesses,
+        failed: numberOfFailures,
+      });
     } else if (numberOfFailures > 1) {
-      message = `${commandName} failed for ${numberOfFailures} UAVs`;
+      message = i18n.t('localizedCore.commandResult.multipleFailures', {
+        commandName,
+        count: numberOfFailures,
+      });
     } else {
-      message = `${commandName} failed`;
+      message = i18n.t('localizedCore.commandResult.failure', { commandName });
     }
   } else if (reportSuccess) {
     semantics = MessageSemantics.SUCCESS;
     if (numberOfSuccesses > 1) {
-      message = `${commandName} sent for ${numberOfSuccesses} UAVs`;
+      message = i18n.t('localizedCore.commandResult.multipleSuccesses', {
+        commandName,
+        count: numberOfSuccesses,
+      });
     } else if (numberOfSuccesses) {
-      message = `${commandName} sent successfully`;
+      message = i18n.t('localizedCore.commandResult.success', { commandName });
     }
   }
 
   if (message) {
     if (numberOfSkipped > 0) {
-      message += `, skipped ${numberOfSkipped}`;
+      message = i18n.t('localizedCore.commandResult.withSkipped', {
+        message,
+        count: numberOfSkipped,
+      });
     }
     showNotification({
       message,
@@ -87,22 +100,25 @@ const createConfirmationMessage = (
   uavs: string[],
   broadcast: boolean
 ) => {
-  const lowercasedOperation = (operation || 'an unknown command').toLowerCase();
-  let target;
+  const command = operation || i18n.t('localizedCore.command.unknown');
 
   if (broadcast) {
-    return `Are you sure you want to broadcast ${lowercasedOperation} to all UAVs?`;
+    return i18n.t('localizedCore.commandConfirmation.broadcast', { command });
   }
 
   if (!Array.isArray(uavs) || uavs.length === 0) {
-    target = '';
+    return i18n.t('localizedCore.commandConfirmation.noTarget', { command });
   } else if (uavs.length === 1) {
-    target = ` on UAV ${uavs[0]}`;
-  } else {
-    target = ` on ${uavs.length} UAVs`;
+    return i18n.t('localizedCore.commandConfirmation.singleTarget', {
+      command,
+      uavId: uavs[0],
+    });
   }
 
-  return `Are you sure you want to execute ${lowercasedOperation}${target}?`;
+  return i18n.t('localizedCore.commandConfirmation.multipleTargets', {
+    command,
+    count: uavs.length,
+  });
 };
 
 export const confirmUAVOperationIfNeeded = async (
@@ -120,7 +136,7 @@ export const confirmUAVOperationIfNeeded = async (
     showConfirmationDialog(
       createConfirmationMessage(name, uavIds, isBroadcast),
       {
-        title: 'Confirmation needed',
+        title: i18n.t('show.collectiveRTH.confirmation.title'),
       }
     )
   );
@@ -175,7 +191,7 @@ export const runMassOperation = async (
 
 type MassOperationOptions<T = unknown, U = unknown> = {
   type: string;
-  name: string;
+  name: PreparedI18nKey;
   mapper?: (args: T) => U;
   reportFailure?: boolean;
   reportSuccess?: boolean;
@@ -209,7 +225,7 @@ function performMassOperation<T, U>(
       store.dispatch as AppDispatch,
       () => store.getState(),
       {
-        name,
+        name: name(i18n.t),
         uavIds: uavs,
         isBroadcast,
         reportSuccess,
@@ -238,7 +254,7 @@ function performMassOperation<T, U>(
 
 export const flashLightOnUAVs = performMassOperation({
   type: 'UAV-SIGNAL',
-  name: 'Light signal command',
+  name: tt('localizedCore.command.lightSignal'),
   mapper: (options: { duration?: number }) => ({
     signals: ['light'],
     duration: 5000,
@@ -252,7 +268,7 @@ export const flashLightOnUAVs = performMassOperation({
 
 export const flashLightOnUAVsAndHideFailures = performMassOperation({
   type: 'UAV-SIGNAL',
-  name: 'Light signal command',
+  name: tt('localizedCore.command.lightSignal'),
   mapper: (options: { duration?: number }) => ({
     signals: ['light'],
     duration: UAV_SIGNAL_DURATION * 1000,
@@ -267,47 +283,47 @@ export const flashLightOnUAVsAndHideFailures = performMassOperation({
 
 export const takeoffUAVs = performMassOperation({
   type: 'UAV-TAKEOFF',
-  name: 'Takeoff command',
+  name: tt('general.commands.takeoff'),
 });
 
 export const landUAVs = performMassOperation({
   type: 'UAV-LAND',
-  name: 'Landing command',
+  name: tt('general.commands.land'),
 });
 
 export const positionHoldUAVs = performMassOperation({
   type: 'UAV-HOVER',
-  name: 'Position hold command',
+  name: tt('general.commands.positionHold'),
 });
 
 export const returnToHomeUAVs = performMassOperation({
   type: 'UAV-RTH',
-  name: 'Return to home command',
+  name: tt('general.commands.returnToHome'),
 });
 
 export const shutdownUAVs = performMassOperation({
   type: 'UAV-HALT',
-  name: 'Shutdown command',
+  name: tt('general.commands.powerOff'),
 });
 
 export const resetUAVs = performMassOperation({
   type: 'UAV-RST',
-  name: 'Reset command',
+  name: tt('localizedCore.command.reset'),
 });
 
 export const sleepUAVs = performMassOperation({
   type: 'UAV-SLEEP',
-  name: 'Low-power mode command',
+  name: tt('general.commands.sleep'),
 });
 
 export const wakeUpUAVs = performMassOperation({
   type: 'UAV-WAKEUP',
-  name: 'Resume from low-power mode command',
+  name: tt('localizedCore.command.wakeUp'),
 });
 
 export const setColorOnUAVs = performMassOperation({
   type: 'OBJ-CMD',
-  name: 'Set color command',
+  name: tt('localizedCore.command.setColor'),
   mapper: (options: { color: string }) => ({
     command: 'color',
     args: [options.color],
@@ -320,7 +336,7 @@ export const setColorOnUAVs = performMassOperation({
 
 export const turnOffColorOverrideOnUAVs = performMassOperation({
   type: 'OBJ-CMD',
-  name: 'Set color command',
+  name: tt('localizedCore.command.setColor'),
   mapper: () => ({
     command: 'color',
     args: ['off'],
@@ -337,7 +353,7 @@ type MoveUAVsLowLevelOptions = {
 
 const moveUAVsLowLevel = performMassOperation({
   type: 'UAV-FLY',
-  name: 'Fly to target command',
+  name: tt('localizedCore.command.flyToTarget'),
   mapper: ({ target }: MoveUAVsLowLevelOptions) => ({
     target: [
       Math.round(target.lat * 1e7),
@@ -357,13 +373,13 @@ export const moveUAVs = (
   { target, ...rest }: { target: GPSPosition }
 ) => {
   if (isNil(target)) {
-    throw new Error('No target given in arguments');
+    throw new Error(i18n.t('localizedCore.command.missingTarget'));
   }
 
   const { lat, lon, amsl, ahl, agl } = target;
 
   if (!isNil(amsl) && !isNil(ahl) && !isNil(agl)) {
-    throw new Error('only one of AMSL, AHL and AGL may be given');
+    throw new Error(i18n.t('localizedCore.command.multipleAltitudeReferences'));
   }
 
   const args: MoveUAVsLowLevelOptions = { target: NULL_ISLAND, ...rest };
@@ -383,7 +399,7 @@ export const moveUAVs = (
 
 export const turnMotorsOffForUAVs = performMassOperation({
   type: 'UAV-MOTOR',
-  name: 'Motor off command',
+  name: tt('localizedCore.command.motorOff'),
   mapper: (options: { force?: boolean } = {}) => ({
     ...options,
     start: false,
@@ -392,7 +408,7 @@ export const turnMotorsOffForUAVs = performMassOperation({
 
 export const turnMotorsOnForUAVs = performMassOperation({
   type: 'UAV-MOTOR',
-  name: 'Motor on command',
+  name: tt('localizedCore.command.motorOn'),
   mapper: (options: { force?: boolean } = {}) => ({
     ...options,
     start: true,

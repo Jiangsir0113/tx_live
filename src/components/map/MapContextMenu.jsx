@@ -205,7 +205,7 @@ class MapContextMenu extends React.Component {
                     <ListItemIcon>
                       <Add />
                     </ListItemIcon>
-                    Add point to mission
+                    {t('localizedShell.addPointToMission')}
                   </MenuItem>
                 );
               }

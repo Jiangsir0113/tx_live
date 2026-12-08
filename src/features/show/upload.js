@@ -143,7 +143,7 @@ const spec = {
   executor: runSingleShowUpload,
   selector: createShowConfigurationForUav,
   scope: JobScope.MISSION,
-  title: 'Upload show data',
+  titleKey: 'localizedWorkflow.uploadShowData',
   type: JOB_TYPE,
 };
 

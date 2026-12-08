@@ -8,6 +8,7 @@ import { connect } from 'react-redux';
 
 import { DraggableDialog } from '@skybrush/mui-components';
 
+import i18n from '~/i18n';
 import { TooltipWithContainerFromContext as Tooltip } from '~/containerContext';
 import { isConnected as isConnectedToServer } from '~/features/servers/selectors';
 import type { RootState } from '~/store/reducers';
@@ -136,7 +137,7 @@ const MissionPlannerDialog = ({
       keepMounted={isConnectedToServer}
       open={open}
       maxWidth='sm'
-      title='Plan mission'
+      title={i18n.t('localizedWorkflow.planMission')}
       onClose={onClose}
     >
       <MissionPlannerMainPanel
@@ -149,11 +150,11 @@ const MissionPlannerDialog = ({
       />
       <DialogActions>
         <Tooltip
-          content='Manual geofence in use'
+          content={i18n.t('localizedWorkflow.manualGeofenceInUse')}
           disabled={!isGeofenceOwnedByUser}
         >
           <FormControlLabel
-            label='Generate geofence'
+            label={i18n.t('localizedWorkflow.generateGeofence')}
             control={
               <Checkbox
                 disabled={isGeofenceOwnedByUser}
@@ -168,13 +169,13 @@ const MissionPlannerDialog = ({
 
         <Box sx={{ flex: 1 }} />
 
-        <Button onClick={onClose}>Close</Button>
+        <Button onClick={onClose}>{i18n.t('general.action.close')}</Button>
         <Button
           disabled={!isConnectedToServer || !canInvokePlanner}
           color='primary'
           onClick={invokePlanner}
         >
-          Create plan
+          {i18n.t('localizedWorkflow.createPlan')}
         </Button>
       </DialogActions>
     </DraggableDialog>

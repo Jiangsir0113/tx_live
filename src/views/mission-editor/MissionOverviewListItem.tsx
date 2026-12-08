@@ -15,6 +15,7 @@ import { connect } from 'react-redux';
 
 import { makeStyles, Status } from '@skybrush/app-theme-mui';
 
+import i18n from '~/i18n';
 import Colors from '~/components/colors';
 import { editMissionItemParameters } from '~/features/mission/actions';
 import {
@@ -68,13 +69,13 @@ const formatGeofenceStatusText = (status: Status): string => {
       return 'No geofence defined yet';
 
     case Status.SUCCESS:
-      return 'Automatic geofence in use';
+      return i18n.t('localizedWorkflow.automaticGeofenceInUse');
 
     case Status.WARNING:
-      return 'Manual geofence in use';
+      return i18n.t('localizedWorkflow.manualGeofenceInUse');
 
     case Status.ERROR:
-      return 'Mission area lies outside the geofence';
+      return i18n.t('localizedWorkflow.missionAreaLiesOutsideTheGeofence');
 
     default:
       return '';
@@ -170,7 +171,7 @@ const MissionOverviewListItem = ({
 
   let avatar = iconForMissionItemType[item.type];
   let onClick = onSelectItem.bind(null, id);
-  let primaryText = titleForMissionItemType[item.type];
+  let primaryText = titleForMissionItemType(item.type);
   let secondaryText: string | undefined;
   const isValid = isMissionItemValid(item);
 
@@ -179,18 +180,22 @@ const MissionOverviewListItem = ({
       avatar = String(index + 1);
       secondaryText = isValid
         ? formatCoordinate([item.parameters?.lon, item.parameters?.lat])
-        : 'Invalid mission item';
+        : i18n.t('localizedWorkflow.invalidMissionItem');
       break;
 
     case MissionItemType.HOVER:
       secondaryText = isValid
-        ? `for ${item.parameters.duration} seconds`
-        : 'Invalid mission item';
+        ? i18n.t('localizedWorkflow.timedHover', {
+            count: item.parameters.duration,
+          })
+        : i18n.t('localizedWorkflow.invalidMissionItem');
       break;
 
     case MissionItemType.LAND:
       if (item.parameters.velocityZ) {
-        secondaryText = `${item.parameters.velocityZ} m/s vertical`;
+        secondaryText = i18n.t('localizedWorkflow.verticalSpeedValue', {
+          speed: item.parameters.velocityZ,
+        });
       }
 
       break;
@@ -202,18 +207,18 @@ const MissionOverviewListItem = ({
       secondaryText = isValid
         ? safelyFormatAltitudeWithReference(
             item.parameters?.alt,
-            'No altitude specified'
+            i18n.t('localizedWorkflow.noAltitudeSpecified')
           )
-        : 'Invalid mission item';
+        : i18n.t('localizedWorkflow.invalidMissionItem');
       break;
 
     case MissionItemType.CHANGE_ALTITUDE:
       secondaryText = isValid
         ? safelyFormatAltitudeWithReference(
             item.parameters?.alt,
-            'No altitude specified'
+            i18n.t('localizedWorkflow.noAltitudeSpecified')
           )
-        : 'Invalid mission item';
+        : i18n.t('localizedWorkflow.invalidMissionItem');
       break;
 
     case MissionItemType.CHANGE_FLIGHT_MODE:
@@ -224,20 +229,26 @@ const MissionOverviewListItem = ({
       secondaryText = isValid
         ? safelyFormatHeadingWithMode(
             item.parameters?.heading,
-            'No heading specified'
+            i18n.t('localizedWorkflow.noHeadingSpecified')
           )
-        : 'Invalid mission item';
+        : i18n.t('localizedWorkflow.invalidMissionItem');
       break;
 
     case MissionItemType.CHANGE_SPEED: {
       const { velocityXY, velocityZ } = item.parameters;
       const tags: string[] = [];
       if (typeof velocityXY === 'number') {
-        tags.push(`${velocityXY} m/s horizontal`);
+        tags.push(
+          i18n.t('localizedWorkflow.horizontalSpeedValue', {
+            speed: velocityXY,
+          })
+        );
       }
 
       if (typeof velocityZ === 'number') {
-        tags.push(`${velocityZ} m/s vertical`);
+        tags.push(
+          i18n.t('localizedWorkflow.verticalSpeedValue', { speed: velocityZ })
+        );
       }
 
       secondaryText = tags.join(', ');
@@ -281,8 +292,10 @@ const MissionOverviewListItem = ({
 
     default:
       avatar = iconForMissionItemType[MissionItemType.UNKNOWN];
-      primaryText = titleForMissionItemType[MissionItemType.UNKNOWN];
-      secondaryText = `Type = ${item.type}`;
+      primaryText = titleForMissionItemType(MissionItemType.UNKNOWN);
+      secondaryText = i18n.t('localizedWorkflow.missionItemType', {
+        type: item.type,
+      });
       break;
   }
 

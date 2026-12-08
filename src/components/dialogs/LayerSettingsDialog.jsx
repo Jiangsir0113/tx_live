@@ -14,6 +14,7 @@ import { TextField } from 'mui-rff';
 import PropTypes from 'prop-types';
 import React from 'react';
 import { Form } from 'react-final-form';
+import { useTranslation } from 'react-i18next';
 import { connect } from 'react-redux';
 
 import { BackgroundHint, DraggableDialog } from '@skybrush/mui-components';
@@ -27,6 +28,7 @@ import {
   toggleLayerVisibility,
 } from '~/features/map/layers';
 import { LayerType } from '~/model/layers';
+import i18n from '~/i18n';
 import { getLayers, getLicensedLayerById } from '~/selectors/layers';
 import { createValidator, required } from '~/utils/validation';
 import { LayerSettings, stateObjectToLayerSettings } from '~/views/map/layers';
@@ -44,38 +46,41 @@ const BasicLayerSettingsFormPresentation = ({
   onSubmit,
   onToggleLayerVisibility,
   validate,
-}) => (
-  <Form
-    validateOnBlur
-    initialValues={{ label: layer.label }}
-    validate={validate}
-    onSubmit={onSubmit}
-  >
-    {({ handleSubmit }) => (
-      <form id='basicLayerSettings' onSubmit={handleSubmit}>
-        <Box sx={{ display: 'flex', alignItems: 'center', pb: 2 }}>
-          <TextField
-            name='label'
-            variant='filled'
-            label='Layer name'
-            placeholder='New layer'
-            style={{ flex: 'auto' }}
-          />
-          <div>&nbsp;</div>
-          <Switch
-            checked={layer.visible}
-            disabled={
-              layer.type === LayerType.UNAVAILABLE ||
-              layer.type === LayerType.UNTYPED
-            }
-            style={{ flex: 'none' }}
-            onChange={onToggleLayerVisibility}
-          />
-        </Box>
-      </form>
-    )}
-  </Form>
-);
+}) => {
+  const { t } = useTranslation();
+  return (
+    <Form
+      validateOnBlur
+      initialValues={{ label: layer.label }}
+      validate={validate}
+      onSubmit={onSubmit}
+    >
+      {({ handleSubmit }) => (
+        <form id='basicLayerSettings' onSubmit={handleSubmit}>
+          <Box sx={{ display: 'flex', alignItems: 'center', pb: 2 }}>
+            <TextField
+              name='label'
+              variant='filled'
+              label={t('localizedShell.layerName')}
+              placeholder={t('localizedShell.newLayer')}
+              style={{ flex: 'auto' }}
+            />
+            <div>&nbsp;</div>
+            <Switch
+              checked={layer.visible}
+              disabled={
+                layer.type === LayerType.UNAVAILABLE ||
+                layer.type === LayerType.UNTYPED
+              }
+              style={{ flex: 'none' }}
+              onChange={onToggleLayerVisibility}
+            />
+          </Box>
+        </form>
+      )}
+    </Form>
+  );
+};
 
 BasicLayerSettingsFormPresentation.propTypes = {
   layer: PropTypes.shape({
@@ -146,7 +151,9 @@ class LayerSettingsContainerPresentation extends React.Component {
     } else {
       return [
         <div key='_hint' style={{ position: 'relative', height: 48 }}>
-          <BackgroundHint text='This layer has no additional settings.' />
+          <BackgroundHint
+            text={i18n.t('localizedShell.noAdditionalLayerSettings')}
+          />
         </div>,
       ];
     }
@@ -164,7 +171,7 @@ class LayerSettingsContainerPresentation extends React.Component {
           style={{ position: 'relative', height: 48, marginTop: '2em' }}
         >
           <BackgroundHint
-            text='Please select a layer from the layer list.'
+            text={i18n.t('localizedShell.selectLayer')}
             style={{ marginTop: '2em' }}
           />
         </div>
@@ -257,14 +264,14 @@ class LayerSettingsDialogPresentation extends React.Component {
           color='secondary'
           onClick={this._removeSelectedLayer}
         >
-          Remove
+          {i18n.t('general.action.remove')}
         </Button>
       );
     }
 
     actions.push(
       <Button key='close' color='primary' onClick={onClose}>
-        Close
+        {i18n.t('general.action.close')}
       </Button>
     );
 
@@ -274,7 +281,7 @@ class LayerSettingsDialogPresentation extends React.Component {
         maxWidth='sm'
         open={dialogVisible}
         onClose={onClose}
-        title='Layer settings'
+        title={i18n.t('localizedShell.layerSettings')}
       >
         <DialogContent style={{ overflow: 'auto' }}>
           <LayerSettingsContainer layerId={selectedLayerId} />

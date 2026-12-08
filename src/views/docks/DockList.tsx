@@ -12,6 +12,7 @@ import { connect } from 'react-redux';
 
 import { Tooltip } from '@skybrush/mui-components';
 
+import i18n from '~/i18n';
 import {
   multiSelectableListOf,
   type MultiSelectableListProps,
@@ -39,7 +40,7 @@ const DockListPresentation = multiSelectableListOf<
 >(
   (dock, props, selected) => {
     const rightIconButton = dock.position ? (
-      <Tooltip content='Show on map'>
+      <Tooltip content={i18n.t('localizedWorkflow.showOnMap')}>
         <IconButton
           edge='end'
           size='large'
@@ -63,7 +64,7 @@ const DockListPresentation = multiSelectableListOf<
     );
   },
   {
-    backgroundHint: 'No docking stations',
+    backgroundHint: i18n.t('localizedWorkflow.noDockingStations'),
     dataProvider: 'docks',
   }
 );

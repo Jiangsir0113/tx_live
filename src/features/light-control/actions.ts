@@ -1,6 +1,7 @@
 import createColor from 'color';
 import isEqual from 'lodash-es/isEqual';
 
+import i18n from '~/i18n';
 import { showError } from '~/features/snackbar/actions';
 import messageHub from '~/message-hub';
 import type { AppThunk, RootState } from '~/store/reducers';
@@ -109,6 +110,8 @@ async function submitShowLightConfigurationToServer(getState: () => RootState) {
       color: createColor(color).rgb().array() as [number, number, number],
     });
   } catch {
-    showError('Failed to update light configuration on the server.');
+    showError(
+      i18n.t('localizedWorkflow.failedToUpdateLightConfigurationOnTheServer')
+    );
   }
 }

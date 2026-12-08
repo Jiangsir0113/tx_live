@@ -17,6 +17,7 @@ import { green, grey, red, yellow } from '@mui/material/colors';
 import { connect } from 'react-redux';
 import TimeAgo from 'react-timeago';
 
+import i18n from '~/i18n';
 import { listOf } from '~/components/helpers/lists';
 import type { ConnectionProperties } from '~/features/connections/types';
 import { showServerSettingsDialog } from '~/features/servers/actions';
@@ -125,7 +126,7 @@ export const ConnectionListPresentation = listOf(
     <ConnectionListEntry key={connection.id} {...connection} />
   ),
   {
-    backgroundHint: 'No connections',
+    backgroundHint: i18n.t('localizedWorkflow.noConnections'),
     dataProvider: 'connections',
     displayName: 'ConnectionListPresentation',
   }

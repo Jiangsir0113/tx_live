@@ -9,6 +9,7 @@ import ListItemIcon from '@mui/material/ListItemIcon';
 import ListItemText from '@mui/material/ListItemText';
 import { connect } from 'react-redux';
 
+import i18n from '~/i18n';
 import {
   selectableListOf,
   type SelectableListProps,
@@ -43,8 +44,14 @@ const LayerListPresentation = selectableListOf<Layer, LayerListProps>(
         <ListItemButton onClick={props.onItemSelected}>
           {icon && <ListItemIcon>{icon}</ListItemIcon>}
           <ListItemText
-            primary={layer.label}
-            secondary={labelForLayerType(layer.type)}
+            primary={
+              layer.id === 'base' && layer.label === 'Base map'
+                ? i18n.t('localizedWorkflow.baseMap')
+                : layer.label === labelForLayerType(layer.type)
+                  ? labelForLayerType(layer.type, i18n.t)
+                  : layer.label
+            }
+            secondary={labelForLayerType(layer.type, i18n.t)}
           />
         </ListItemButton>
       </ListItem>
@@ -58,7 +65,7 @@ const LayerListPresentation = selectableListOf<Layer, LayerListProps>(
           <ListItemIcon>
             <AddCircleOutline />
           </ListItemIcon>
-          <ListItemText primary='Add new layer' />
+          <ListItemText primary={i18n.t('localizedWorkflow.addNewLayer')} />
         </ListItemButton>
       </ListItem>,
       ...items,

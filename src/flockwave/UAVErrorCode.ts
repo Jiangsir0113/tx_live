@@ -226,6 +226,10 @@ export const abbreviateUAVErrorCode = (code: UAVErrorCode): string => {
   return abbreviations[code] || `E${code}`;
 };
 
+/** Translates the compact status labels used in drone lists and on the map. */
+export const translateUAVStatus = (status: string, t: TranslateFn): string =>
+  status ? t(`localizedCore.uavStatus.${status}`, status) : status;
+
 /**
  * Returns a human-readable description of the error code.
  */

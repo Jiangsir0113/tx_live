@@ -36,6 +36,7 @@ import { type Vector3 } from 'three';
 
 import { euclideanDistance2D, toRadians } from '@skybrush/math';
 
+import i18n from '~/i18n';
 import { type Feature, FeatureType } from '~/model/features';
 import {
   type Altitude,
@@ -492,19 +493,28 @@ export const formatAltitudeWithReference = (altitude: Altitude): string => {
 
   switch (reference) {
     case AltitudeReference.MSL: {
-      return formattedValue + ' AMSL';
+      return i18n.t('localizedCore.altitude.aboveMeanSeaLevel', {
+        altitude: formattedValue,
+      });
     }
 
     case AltitudeReference.HOME: {
-      return formattedValue + ' above home';
+      return i18n.t('localizedCore.altitude.aboveHome', {
+        altitude: formattedValue,
+      });
     }
 
     case AltitudeReference.GROUND: {
-      return formattedValue + ' above ground';
+      return i18n.t('localizedCore.altitude.aboveGround', {
+        altitude: formattedValue,
+      });
     }
 
     default: {
-      return `${formattedValue} above unknown reference: ${String(reference)}`;
+      return i18n.t('localizedCore.altitude.unknownReference', {
+        altitude: formattedValue,
+        reference: String(reference),
+      });
     }
   }
 };
@@ -527,11 +537,14 @@ export const formatHeadingWithMode = (heading: Heading): string => {
   const formattedValue = value.toFixed(1) + '\u00B0';
 
   if (mode === HeadingMode.WAYPOINT) {
-    return 'Always face next waypoint';
+    return i18n.t('localizedCore.heading.nextWaypoint');
   } else if (mode === HeadingMode.ABSOLUTE) {
     return formattedValue;
   } else {
-    return `${formattedValue} @ unknown mode: ${String(mode)}`;
+    return i18n.t('localizedCore.heading.unknownMode', {
+      heading: formattedValue,
+      mode: String(mode),
+    });
   }
 };
 

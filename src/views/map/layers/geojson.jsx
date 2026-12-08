@@ -11,6 +11,7 @@ import { connect } from 'react-redux';
 
 import { layer as olLayer, source } from '@collmot/ol-react';
 
+import i18n from '~/i18n';
 import Colors from '~/components/colors';
 import PopupColorPicker from '~/components/PopupColorPicker';
 import { setLayerParametersById } from '~/features/map/layers';
@@ -48,14 +49,14 @@ class GeoJSONLayerSettingsPresentation extends React.Component {
           }}
         >
           <Box>
-            <span>Stroke color: </span>
+            <span>{i18n.t('localizedWorkflow.strokeColor')} </span>
             <PopupColorPicker
               value={strokeColor}
               onChange={this._handleStrokeColorChange}
             />
           </Box>
           <Box>
-            <span>Fill color: </span>
+            <span>{i18n.t('localizedWorkflow.fillColor')} </span>
             <PopupColorPicker
               value={fillColor}
               onChange={this._handleFillColorChange}
@@ -64,7 +65,7 @@ class GeoJSONLayerSettingsPresentation extends React.Component {
 
           <TextField
             style={{ marginLeft: 2 }}
-            label='Stroke width'
+            label={i18n.t('localizedWorkflow.strokeWidth')}
             type='number'
             min='1'
             max='100'
@@ -77,7 +78,7 @@ class GeoJSONLayerSettingsPresentation extends React.Component {
           <TextField
             multiline
             fullWidth
-            label='GeoJSON data'
+            label={i18n.t('localizedWorkflow.geojsonData')}
             placeholder='GeoJSON'
             maxRows={10}
             value={this.state.data}
@@ -86,7 +87,9 @@ class GeoJSONLayerSettingsPresentation extends React.Component {
           />
         </Box>
         <Box sx={{ textAlign: 'center', pt: 2 }}>
-          <Button onClick={this._handleClick}>Update layer</Button>
+          <Button onClick={this._handleClick}>
+            {i18n.t('localizedWorkflow.updateLayer')}
+          </Button>
         </Box>
       </Box>
     );
@@ -116,9 +119,9 @@ class GeoJSONLayerSettingsPresentation extends React.Component {
     try {
       const parsedData = JSON.parse(this.state.data);
       this.props.setLayerParameters({ data: parsedData });
-      showSuccess('GeoJSON imported successfully.');
+      showSuccess(i18n.t('localizedWorkflow.geojsonImportedSuccessfully'));
     } catch {
-      showError('Invalid GeoJSON data.');
+      showError(i18n.t('localizedWorkflow.invalidGeoJSONData'));
     }
   };
 }

@@ -9,6 +9,7 @@ const { merge } = require('webpack-merge');
 
 const baseConfig = require('./base.config.js');
 const {
+  appName,
   htmlMetaTags,
   projectRoot,
   useHotModuleReloading,
@@ -28,8 +29,7 @@ const plugins = [
     favicon: path.resolve(projectRoot, 'assets', 'icons', 'favicon.ico'),
     meta: htmlMetaTags,
     template: path.resolve(projectRoot, 'index.html'),
-    title:
-      'Skybrush Live | The Next-generation Drone Light Show Software Suite',
+    title: appName,
   }),
 ];
 

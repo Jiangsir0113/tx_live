@@ -17,6 +17,7 @@ import { connect } from 'react-redux';
 import type { FirmwareUpdateTarget } from '@skybrush/flockwave-spec';
 import { BackgroundHint, DraggableDialog } from '@skybrush/mui-components';
 
+import i18n from '~/i18n';
 import AsyncGuard from '~/components/AsyncGuard';
 import FileButton from '~/components/FileButton';
 import {
@@ -56,7 +57,9 @@ const FirmwareUpdateTargetSelectorPresentation = selectableListOf<
     backgroundHint: (
       <BackgroundHint
         header='No firmware update targets'
-        text='Enable firmware update support in the server first'
+        text={i18n.t(
+          'localizedWorkflow.enableFirmwareUpdateSupportInTheServerFirst'
+        )}
         style={{ minHeight: 200 }}
       />
     ),
@@ -74,8 +77,10 @@ const FirmwareUpdateTargetSelector = ({
 }: FirmwareUpdateTargetSelectorProps) => (
   <AsyncGuard
     func={getTargets}
-    errorMessage='Error while loading firmware update targets from server'
-    loadingMessage='Retrieving firmware update targets...'
+    errorMessage={i18n.t(
+      'localizedWorkflow.errorWhileLoadingFirmwareUpdateTargetsFromServer'
+    )}
+    loadingMessage={i18n.t('localizedWorkflow.retrievingFirmwareUpdateTargets')}
   >
     {(items) => (
       <FirmwareUpdateTargetSelectorPresentation
@@ -153,7 +158,7 @@ const FirmwareUpdateSetupDialog = ({ onClose, onNext, open }: Props) => {
         <Collapse in={target !== undefined}>
           <DialogActions>
             <Button startIcon={<NavigateBefore />} onClick={onBack}>
-              Back
+              {i18n.t('general.action.back')}
             </Button>
             <Box sx={{ flex: 1 }} />
             <Button
@@ -165,7 +170,7 @@ const FirmwareUpdateSetupDialog = ({ onClose, onNext, open }: Props) => {
                 }
               }}
             >
-              Next
+              {i18n.t('localizedWorkflow.next')}
             </Button>
           </DialogActions>
         </Collapse>

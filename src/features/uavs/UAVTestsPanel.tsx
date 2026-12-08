@@ -5,6 +5,7 @@ import ListItemButton from '@mui/material/ListItemButton';
 import ListItemText from '@mui/material/ListItemText';
 import Zoom from '@mui/material/Zoom';
 import { useCallback, useEffect, useRef } from 'react';
+import { useTranslation } from 'react-i18next';
 import { connect } from 'react-redux';
 import { useUpdate } from 'react-use';
 
@@ -32,48 +33,48 @@ type UAVTestItem = {
 const tests: UAVTestItem[] = [
   {
     component: 'compass',
-    label: 'Calibrate compass',
+    label: 'general.commands.calibrateCompass',
     type: 'calib',
     timeout: COMPASS_CALIB_TIMEOUT,
   },
   {
     component: 'accel',
-    label: 'Calibrate accelerometer',
+    label: 'localizedWorkflow.calibrateAccelerometer',
     type: 'calib',
     timeout: 90 /* accelerometer calibration may take longer */,
   },
   {
     component: 'baro',
-    label: 'Calibrate ground pressure',
+    label: 'localizedWorkflow.calibrateGroundPressure',
     type: 'calib',
     timeout: 10,
   },
   {
     component: 'gyro',
-    label: 'Calibrate gyroscope',
+    label: 'localizedWorkflow.calibrateGyroscope',
     type: 'calib',
     timeout: 10,
   },
   {
     component: 'level',
-    label: 'Calibrate level position',
+    label: 'localizedWorkflow.calibrateLevelPosition',
     type: 'calib',
     timeout: 10,
   },
   {
     component: 'led',
-    label: 'Execute LED test',
+    label: 'localizedWorkflow.executeLEDTest',
     type: 'test',
   },
   {
     component: 'pyro',
-    label: 'Execute pyro test',
+    label: 'localizedWorkflow.executePyroTest',
     needsConfirmation: true,
     type: 'test',
   },
   {
     component: 'motor',
-    label: 'Execute motor test',
+    label: 'localizedWorkflow.executeMotorTest',
     needsConfirmation: true,
     type: 'test',
   },
@@ -102,14 +103,16 @@ type UAVTestButtonProps = UAVTestButtonOwnProps &
   UAVTestButtonDispatchProps;
 
 const UAVTestButton = (props: UAVTestButtonProps) => {
+  const { t } = useTranslation();
   const {
-    label,
+    label: labelKey,
     needsConfirmation = false,
     resume,
     start,
     task,
     uavId,
   } = props;
+  const label = t(labelKey);
   const update = useUpdate();
 
   // We can store the timeout ID of the pending confirmation in this state and
@@ -169,15 +172,17 @@ const UAVTestButton = (props: UAVTestButtonProps) => {
         style={{ color: Colors.seriousWarning }}
         onClick={giveConfirmation}
       >
-        Confirm
+        {t('general.action.confirm')}
       </Button>
     </Zoom>
   ) : null;
 
   const primary = suspended
-    ? `${progress?.message || 'Operation suspended'}. Click to resume.`
+    ? t('localizedWorkflow.resumeSuspendedOperation', {
+        message: progress?.message || t('localizedWorkflow.operationSuspended'),
+      })
     : progress && (!error || running)
-      ? `${progress.message || label}`
+      ? progress.message || label
       : label;
 
   const secondary =

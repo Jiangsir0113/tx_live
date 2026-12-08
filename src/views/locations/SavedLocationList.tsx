@@ -12,6 +12,7 @@ import type React from 'react';
 import { Translation } from 'react-i18next';
 import { connect } from 'react-redux';
 
+import i18n from '~/i18n';
 import { listOf } from '~/components/helpers/lists';
 import { TooltipWithContainerFromContext as Tooltip } from '~/containerContext';
 import {
@@ -112,7 +113,7 @@ export const LocationListPresentation = listOf<
     />
   ),
   {
-    backgroundHint: 'No saved locations',
+    backgroundHint: i18n.t('localizedWorkflow.noSavedLocations'),
     dataProvider: 'savedLocations',
     displayName: 'LocationListPresentation',
     postprocess: (items, props) => [createNewItemEntry(props), ...items],

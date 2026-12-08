@@ -2,6 +2,8 @@
  * @file Utility functions related to the Web File API.
  */
 
+import i18n from '~/i18n';
+
 /**
  * Allows the user to pick one or more files via the browser's selection dialog.
  *
@@ -27,7 +29,7 @@ export const getFilesFromUser = async (
     });
 
     input.addEventListener('cancel', () => {
-      reject(new Error('File selection canceled'));
+      reject(new Error(i18n.t('localizedCore.files.selectionCancelled')));
     });
 
     input.click();
@@ -46,7 +48,7 @@ export const getFileFromUser = async (
   if (files.length === 1) {
     return files[0];
   } else {
-    throw new Error('Exactly one file should be selected');
+    throw new Error(i18n.t('localizedCore.files.selectOne'));
   }
 };
 

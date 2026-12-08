@@ -1,3 +1,4 @@
+import i18n from '~/i18n';
 import { errorToString } from '~/error-handling';
 import { showNotification } from '~/features/snackbar/actions';
 import { MessageSemantics } from '~/features/snackbar/types';
@@ -41,11 +42,14 @@ export const runLogDownloadTask =
       dispatch(_completeTask({ key, result: { hash } }));
       if (!silent) {
         showNotification({
-          message: `Log ${logId} of UAV ${uavId} downloaded successfully.`,
+          message: i18n.t('localizedWorkflow.flightLogDownloaded', {
+            logId,
+            uavId,
+          }),
           semantics: MessageSemantics.SUCCESS,
           buttons: [
             {
-              label: 'Save',
+              label: i18n.t('general.action.save'),
               action: () => saveLogToFile(log),
             },
           ],
@@ -58,9 +62,13 @@ export const runLogDownloadTask =
       dispatch(_failTask({ key, error: errorMessage }));
       if (!silent) {
         showNotification({
-          message: `Couldn't download log ${logId} of UAV ${uavId}: ${errorMessage}`,
+          message: i18n.t('localizedWorkflow.flightLogDownloadFailed', {
+            logId,
+            uavId,
+            error: errorMessage,
+          }),
           semantics: MessageSemantics.ERROR,
-          buttons: [{ label: 'Retry', action: retry }],
+          buttons: [{ label: i18n.t('general.action.retry'), action: retry }],
           timeout: 20000,
           topic: key,
         });

@@ -2,8 +2,11 @@
  * @file Utility functions to parse data out of Flockwave messages.
  */
 
-import type { ErrorMap, Response_ACKNAK } from '@skybrush/flockwave-spec';
 import color from 'color';
+
+import type { ErrorMap, Response_ACKNAK } from '@skybrush/flockwave-spec';
+
+import i18n from '~/i18n';
 
 import type {
   AsyncOperationResponseBody,
@@ -74,10 +77,11 @@ export function ensureNotNAK<T extends MessageBody>(
   const { type } = body || {};
 
   if (!type) {
-    throw new Error('Received message has no type');
+    throw new Error(i18n.t('localizedCore.protocol.noMessageType'));
   } else if (type === 'ACK-NAK') {
     throw new Error(
-      (body as Response_ACKNAK).reason ?? 'ACK-NAK received; no reason given'
+      (body as Response_ACKNAK).reason ??
+        i18n.t('localizedCore.protocol.requestRejected')
     );
   }
 
@@ -119,15 +123,15 @@ export function extractResultOrReceiptFromMaybeAsyncResponse<T>(
     const checkedBody = body as MultiAsyncOperationResponseBody<T>;
     const { error, receipt, result } = checkedBody;
     if (error?.[objectId] !== undefined) {
-      throw new Error(error[objectId] ?? 'Failed to execute command');
+      throw new Error(
+        error[objectId] ?? i18n.t('localizedCore.protocol.commandFailed')
+      );
     } else if (result?.[objectId] !== undefined) {
       return { result: result[objectId] };
     } else if (receipt?.[objectId] !== undefined) {
       return { receipt: receipt[objectId] };
     } else {
-      throw new Error(
-        'Server did not provide a response or receipt for the command'
-      );
+      throw new Error(i18n.t('localizedCore.protocol.noCommandResponse'));
     }
   } else if (SINGLE_OBJECT_ASYNC_OPERATIONS[type]) {
     if (objectId) {
@@ -139,15 +143,13 @@ export function extractResultOrReceiptFromMaybeAsyncResponse<T>(
     const checkedBody = body as AsyncOperationResponseBody<T>;
     const { error, receipt, result } = checkedBody;
     if (error !== undefined) {
-      throw new Error(error ?? 'Failed to execute command');
+      throw new Error(error ?? i18n.t('localizedCore.protocol.commandFailed'));
     } else if (result !== undefined) {
       return { result };
     } else if (receipt !== undefined) {
       return { receipt };
     } else {
-      throw new Error(
-        'Server did not provide a response or receipt for the command'
-      );
+      throw new Error(i18n.t('localizedCore.protocol.noCommandResponse'));
     }
   } else {
     throw new Error(`${type} messages do not correspond to async operations`);
@@ -180,7 +182,7 @@ export function extractResponseForId<T>(
     } else {
       const { error } = options;
       throw new Error(
-        error || `Failed to retrieve result for ID ${id} from response`
+        error || i18n.t('localizedCore.protocol.missingResult', { id })
       );
     }
   }
@@ -197,7 +199,7 @@ export function extractResponseForId<T>(
     const result = results[id];
     if (typeGuard) {
       if (!typeGuard(result)) {
-        throw new Error(`Invalid type for ID ${id} in response`);
+        throw new Error(i18n.t('localizedCore.protocol.invalidResult', { id }));
       }
       return result;
     } else {
@@ -206,6 +208,6 @@ export function extractResponseForId<T>(
   }
 
   throw new Error(
-    `No result for ID ${id} but no error either; this should not have happened.`
+    i18n.t('localizedCore.protocol.missingResultAndError', { id })
   );
 }

@@ -8,6 +8,7 @@ import FormHelperText from '@mui/material/FormHelperText';
 import Switch from '@mui/material/Switch';
 import TextField from '@mui/material/TextField';
 import PropTypes from 'prop-types';
+import { Trans, useTranslation } from 'react-i18next';
 import { connect } from 'react-redux';
 
 import SwatchesColorPicker from '~/components/SwatchesColorPicker';
@@ -44,95 +45,105 @@ const GeneralPropertiesForm = ({
   shouldFill,
   shouldShowPoints,
   suggestedColor,
-}) => (
-  <div>
-    <Box sx={{ display: 'flex', alignItems: 'center', py: '1em' }}>
-      <Box sx={{ flex: 'auto' }}>
-        <TextField
-          fullWidth
-          autoFocus={!optimizeUIForTouch}
-          label='Label'
-          variant='filled'
-          value={feature.label || ''}
-          onChange={onSetFeatureLabel}
+}) => {
+  const { t } = useTranslation();
+  return (
+    <div>
+      <Box sx={{ display: 'flex', alignItems: 'center', py: '1em' }}>
+        <Box sx={{ flex: 'auto' }}>
+          <TextField
+            fullWidth
+            autoFocus={!optimizeUIForTouch}
+            label={t('localizedShell.featureLabel')}
+            variant='filled'
+            value={feature.label || ''}
+            onChange={onSetFeatureLabel}
+          />
+        </Box>
+        <Switch
+          checked={feature.visible}
+          onChange={onToggleFeatureVisibility}
         />
       </Box>
-      <Switch checked={feature.visible} onChange={onToggleFeatureVisibility} />
-    </Box>
-    <Box sx={{ display: 'flex' }}>
-      <SwatchesColorPicker
-        styles={{ default: { picker: { flexShrink: 0 } } }}
-        color={feature.color ?? suggestedColor}
-        onChangeComplete={onSetFeatureColor}
-      />
-      <Button
-        disabled={feature.color === undefined}
-        onClick={() => onSetFeatureColor()}
-      >
-        <div>
-          <AutoCheckBox fontSize='large' />
-          Automatic color
-        </div>
-      </Button>
-    </Box>
-    <div>
-      {featureTypeHasInterior(feature.type) && (
-        <FormControlLabel
-          control={
-            <Checkbox
-              checked={feature.filled ?? shouldFill}
-              indeterminate={feature.filled === undefined}
-              indeterminateIcon={<AutoCheckBox />}
-              onChange={onToggleFeatureFillVisible}
-            />
-          }
-          label='Fill interior'
+      <Box sx={{ display: 'flex' }}>
+        <SwatchesColorPicker
+          styles={{ default: { picker: { flexShrink: 0 } } }}
+          color={feature.color ?? suggestedColor}
+          onChangeComplete={onSetFeatureColor}
         />
-      )}
-      {featureTypeHasPoints(feature.type) && (
-        <FormControlLabel
-          control={
-            <Checkbox
-              checked={feature.showPoints ?? shouldShowPoints}
-              indeterminate={feature.showPoints === undefined}
-              indeterminateIcon={<AutoCheckBox />}
-              onChange={onToggleFeaturePointsVisible}
-            />
-          }
-          label='Show individual points'
-        />
-      )}
-      {featureTypeCanBeMeasured(feature.type) && (
-        <FormControlLabel
-          control={
-            <Checkbox
-              checked={feature.measure ?? false}
-              indeterminate={feature.measure === undefined}
-              indeterminateIcon={<AutoCheckBox />}
-              onChange={onToggleFeatureMeasurementVisible}
-            />
-          }
-          label='Show measurements'
-        />
-      )}
-    </div>
-    {(() => {
-      const iconProps = {
-        fontSize: 'inherit',
-        style: { verticalAlign: 'text-top' },
-      };
+        <Button
+          disabled={feature.color === undefined}
+          onClick={() => onSetFeatureColor()}
+        >
+          <div>
+            <AutoCheckBox fontSize='large' />
+            {t('localizedShell.automaticColor')}
+          </div>
+        </Button>
+      </Box>
+      <div>
+        {featureTypeHasInterior(feature.type) && (
+          <FormControlLabel
+            control={
+              <Checkbox
+                checked={feature.filled ?? shouldFill}
+                indeterminate={feature.filled === undefined}
+                indeterminateIcon={<AutoCheckBox />}
+                onChange={onToggleFeatureFillVisible}
+              />
+            }
+            label={t('localizedShell.fillInterior')}
+          />
+        )}
+        {featureTypeHasPoints(feature.type) && (
+          <FormControlLabel
+            control={
+              <Checkbox
+                checked={feature.showPoints ?? shouldShowPoints}
+                indeterminate={feature.showPoints === undefined}
+                indeterminateIcon={<AutoCheckBox />}
+                onChange={onToggleFeaturePointsVisible}
+              />
+            }
+            label={t('localizedShell.showIndividualPoints')}
+          />
+        )}
+        {featureTypeCanBeMeasured(feature.type) && (
+          <FormControlLabel
+            control={
+              <Checkbox
+                checked={feature.measure ?? false}
+                indeterminate={feature.measure === undefined}
+                indeterminateIcon={<AutoCheckBox />}
+                onChange={onToggleFeatureMeasurementVisible}
+              />
+            }
+            label={t('localizedShell.showMeasurements')}
+          />
+        )}
+      </div>
+      {(() => {
+        const iconProps = {
+          fontSize: 'inherit',
+          style: { verticalAlign: 'text-top' },
+        };
 
-      return (
-        <FormHelperText style={{ marginTop: -8 }}>
-          Click to cycle between automatic (
-          <AutoCheckBox {...iconProps} />
-          ), enabled (<CheckBox {...iconProps} />) and disabled (
-          <CheckBoxOutlineBlank {...iconProps} />) states.
-        </FormHelperText>
-      );
-    })()}
-  </div>
-);
+        return (
+          <FormHelperText style={{ marginTop: -8 }}>
+            <Trans
+              i18nKey='localizedShell.cycleFeatureState'
+              components={{
+                automatic: <AutoCheckBox {...iconProps} />,
+                enabled: <CheckBox {...iconProps} />,
+                disabled: <CheckBoxOutlineBlank {...iconProps} />,
+              }}
+            />
+          </FormHelperText>
+        );
+      })()}
+    </div>
+  );
+};
 
 GeneralPropertiesForm.propTypes = {
   feature: PropTypes.object.isRequired,

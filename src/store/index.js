@@ -28,6 +28,7 @@ import { showAppSettingsDialog } from '~/features/settings/actions';
 import { loadingPromiseFulfilled } from '~/features/show/slice';
 import { updateAgesOfUAVs, updateUAVs } from '~/features/uavs/slice';
 import { saveWorkbenchState } from '~/features/workbench/slice';
+import i18n from '~/i18n';
 import { LayerType } from '~/model/layers';
 
 import migrations from './migrations';
@@ -275,7 +276,7 @@ export async function clearStore() {
  */
 export async function clearStoreAfterConfirmation() {
   // eslint-disable-next-line no-alert
-  if (window.confirm('Are you sure? All settings will be lost.')) {
+  if (window.confirm(i18n.t('localizedCore.clearSettingsConfirmation'))) {
     await clearStore();
     window.location.reload();
   }

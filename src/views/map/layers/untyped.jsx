@@ -6,6 +6,7 @@ import Typography from '@mui/material/Typography';
 import PropTypes from 'prop-types';
 import { connect } from 'react-redux';
 
+import i18n from '~/i18n';
 import { changeLayerType } from '~/features/map/layers';
 import {
   areMultipleInstancesAllowedForLayerType,
@@ -66,7 +67,7 @@ const UntypedLayerSettingsPresentation = ({
         >
           <CardHeader
             avatar={iconForLayerType(layerType)}
-            title={labelForLayerType(layerType)}
+            title={labelForLayerType(layerType, i18n.t)}
             style={{ paddingLeft: 16, paddingRight: 16, height: '100%' }}
           />
         </Card>
@@ -76,7 +77,7 @@ const UntypedLayerSettingsPresentation = ({
   return (
     <Box sx={{ display: 'flex', flexDirection: 'column' }}>
       <Typography gutterBottom variant='subtitle1' component='p'>
-        Pick a layer type
+        {i18n.t('localizedWorkflow.pickALayerType')}
       </Typography>
       <Grid
         container

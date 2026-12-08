@@ -10,6 +10,7 @@ import IconButton from '@mui/material/IconButton';
 import formatDate from 'date-fns/format';
 import isNil from 'lodash-es/isNil';
 import React from 'react';
+import { useTranslation } from 'react-i18next';
 import { connect } from 'react-redux';
 
 import {
@@ -151,24 +152,28 @@ const ChatAreaBackgroundHint = ({
   hasSelectedUAV,
   textFieldPlacement,
   ...rest
-}: ChatAreaBackgroundHintProps) =>
-  hasSelectedUAV ? (
+}: ChatAreaBackgroundHintProps) => {
+  const { t } = useTranslation();
+  return hasSelectedUAV ? (
     <BackgroundHint
       key='backgroundHint'
-      header='No messages'
-      text={`Send a message to the selected UAV using the text box ${
-        textFieldPlacement === 'bottom' ? 'below' : 'above'
-      }`}
+      header={t('localizedShell.noMessages')}
+      text={
+        textFieldPlacement === 'bottom'
+          ? t('localizedShell.useMessageBoxBelow')
+          : t('localizedShell.useMessageBoxAbove')
+      }
       {...rest}
     />
   ) : (
     <BackgroundHint
       key='backgroundHint'
-      header='No UAV selected'
-      text='Select the UAV to send messages to'
+      header={t('localizedShell.noUAVSelected')}
+      text={t('localizedShell.selectMessageUAV')}
       {...rest}
     />
   );
+};
 
 type MessagesPanelOwnProps = {
   hideClearButton?: boolean;

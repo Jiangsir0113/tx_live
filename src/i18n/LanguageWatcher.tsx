@@ -14,7 +14,9 @@ const LanguageWatcher = () => {
   const language = useSelector(getDisplayLanguage);
 
   useEffect(() => {
+    document.documentElement.lang = language;
     i18n.changeLanguage(language).catch(handleError);
+    window.bridge?.setLanguage?.(language).catch(handleError);
   }, [i18n, language]);
 
   return null;

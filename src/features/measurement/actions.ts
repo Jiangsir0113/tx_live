@@ -2,6 +2,7 @@ import type { ActionCreatorWithPayload } from '@reduxjs/toolkit';
 import copy from 'copy-to-clipboard';
 import isNil from 'lodash-es/isNil';
 
+import i18n from '~/i18n';
 import { setFlatEarthCoordinateSystemOrigin } from '~/features/map/origin';
 import { showError, showNotification } from '~/features/snackbar/actions';
 import { getPreferredCoordinateFormatter } from '~/selectors/formatting';
@@ -142,11 +143,17 @@ export const copyCentroidOfAveragedCoordinatesToClipboard =
       const success = await copy(formattedCoords);
 
       if (!success) {
-        showError('Failed to copy coordinates to clipboard.');
+        showError(
+          i18n.t('localizedWorkflow.failedToCopyCoordinatesToClipboard')
+        );
       } else if (uavIds.length === 1) {
-        showNotification('Coordinates copied to clipboard.');
+        showNotification(
+          i18n.t('localizedWorkflow.coordinatesCopiedToClipboard')
+        );
       } else {
-        showNotification('Coordinates of centroid copied to clipboard.');
+        showNotification(
+          i18n.t('localizedWorkflow.coordinatesOfCentroidCopiedToClipboard')
+        );
       }
     }
   };
@@ -168,10 +175,14 @@ export const setCentroidOfAveragedCoordinatesAsMapOrigin =
       dispatch(setFlatEarthCoordinateSystemOrigin(centroid));
       if (uavIds.length === 1) {
         showNotification(
-          'Map origin set to the coordinates of the selected UAV.'
+          i18n.t(
+            'localizedWorkflow.mapOriginSetToTheCoordinatesOfTheSelectedUAV'
+          )
         );
       } else {
-        showNotification('Map origin set to centroid of selection.');
+        showNotification(
+          i18n.t('localizedWorkflow.mapOriginSetToCentroidOfSelection')
+        );
       }
     }
   };

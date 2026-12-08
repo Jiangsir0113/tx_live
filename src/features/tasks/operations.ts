@@ -2,6 +2,7 @@ import type { AppSelector, AppThunk } from '~/store/reducers';
 import { type Outcomes, runMassOperation } from '~/utils/messaging';
 
 import { COMPASS_CALIB_TIMEOUT } from '~/features/uavs/constants';
+import i18n from '~/i18n';
 
 import { startTask } from './actions';
 import { getTaskState } from './selectors';
@@ -84,7 +85,7 @@ const calibrateCompassMassOp =
         makeMultiUAVAction(
           uavIds,
           TASK_SPECS.compassCalibration,
-          'Calibrate compass'
+          i18n.t('general.commands.calibrateCompass')
         )
       );
     }

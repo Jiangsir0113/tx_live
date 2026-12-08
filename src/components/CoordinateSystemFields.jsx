@@ -4,6 +4,7 @@ import InputLabel from '@mui/material/InputLabel';
 import MenuItem from '@mui/material/MenuItem';
 import Select from '@mui/material/Select';
 import PropTypes from 'prop-types';
+import { useTranslation } from 'react-i18next';
 
 import CoordinateField from '~/components/CoordinateField';
 import RotationField from '~/components/RotationField';
@@ -14,45 +15,50 @@ import RotationField from '~/components/RotationField';
  */
 const CoordinateSystemFields = ({
   orientation,
-  orientationLabel = 'Orientation (X+ axis)',
+  orientationLabel,
   origin,
-  originLabel = 'Origin',
+  originLabel,
   type,
   onOrientationChanged,
   onOriginChanged,
   onTypeChanged,
-}) => (
-  <Box sx={{ display: 'flex', flexDirection: 'row' }}>
-    <FormControl style={{ minWidth: 90 }} variant='filled'>
-      <InputLabel htmlFor='coordinate-system-type'>Type</InputLabel>
-      <Select
-        disabled={!onTypeChanged}
-        value={type}
-        inputProps={{ id: 'coordinate-system-type' }}
-        onChange={onTypeChanged}
-      >
-        <MenuItem value='neu'>NEU</MenuItem>
-        <MenuItem value='nwu'>NWU</MenuItem>
-      </Select>
-    </FormControl>
-    <Box sx={{ p: 1 }} />
-    <CoordinateField
-      fullWidth
-      label={originLabel}
-      value={origin}
-      variant='filled'
-      onChange={onOriginChanged}
-    />
-    <Box sx={{ p: 1 }} />
-    <RotationField
-      style={{ minWidth: 160 }}
-      label={orientationLabel}
-      value={orientation}
-      variant='filled'
-      onChange={onOrientationChanged}
-    />
-  </Box>
-);
+}) => {
+  const { t } = useTranslation();
+  return (
+    <Box sx={{ display: 'flex', flexDirection: 'row' }}>
+      <FormControl style={{ minWidth: 90 }} variant='filled'>
+        <InputLabel htmlFor='coordinate-system-type'>
+          {t('localizedShell.coordinateSystemType')}
+        </InputLabel>
+        <Select
+          disabled={!onTypeChanged}
+          value={type}
+          inputProps={{ id: 'coordinate-system-type' }}
+          onChange={onTypeChanged}
+        >
+          <MenuItem value='neu'>NEU</MenuItem>
+          <MenuItem value='nwu'>NWU</MenuItem>
+        </Select>
+      </FormControl>
+      <Box sx={{ p: 1 }} />
+      <CoordinateField
+        fullWidth
+        label={originLabel ?? t('localizedShell.coordinateSystemOrigin')}
+        value={origin}
+        variant='filled'
+        onChange={onOriginChanged}
+      />
+      <Box sx={{ p: 1 }} />
+      <RotationField
+        style={{ minWidth: 160 }}
+        label={orientationLabel ?? t('settings.display.orientationXAxis')}
+        value={orientation}
+        variant='filled'
+        onChange={onOrientationChanged}
+      />
+    </Box>
+  );
+};
 
 CoordinateSystemFields.propTypes = {
   onOrientationChanged: PropTypes.func,

@@ -8,16 +8,13 @@ import FormGroup from '@mui/material/FormGroup';
 import FormHelperText from '@mui/material/FormHelperText';
 import InputLabel from '@mui/material/InputLabel';
 import MenuItem from '@mui/material/MenuItem';
-import Select, {
-  type SelectChangeEvent,
-  type SelectProps,
-} from '@mui/material/Select';
+import Select, { type SelectChangeEvent } from '@mui/material/Select';
 import type { ChangeEvent, ChangeEventHandler } from 'react';
 import { useTranslation } from 'react-i18next';
 import { connect } from 'react-redux';
 
 import type { ThemeType } from '@skybrush/app-theme-mui';
-import { FormHeader as Header, ThemeSelector } from '@skybrush/mui-components';
+import { FormHeader as Header } from '@skybrush/mui-components';
 
 import Stack from '@mui/material/Stack';
 import CoordinateSystemFields from '~/components/CoordinateSystemFields';
@@ -27,6 +24,7 @@ import {
   setFlatEarthCoordinateSystemOrigin,
   setFlatEarthCoordinateSystemType,
 } from '~/features/map/origin';
+import { getDisplayLanguage } from '~/features/settings/selectors';
 import { updateAppSettings } from '~/features/settings/slice';
 import type { SettingsState } from '~/features/settings/types';
 import { enabledLanguages } from '~/i18n';
@@ -64,10 +62,7 @@ type Props = {
   onOrientationChanged: (value: number | string) => void;
 };
 
-// default value for 'language' ensures that updating from a non-localized
-// version does not leave the "Language" dropdown empty
-
-const DisplayTabPresentation = ({ language = 'en', ...props }: Props) => {
+const DisplayTabPresentation = ({ language, ...props }: Props) => {
   const { t } = useTranslation();
   return (
     <Stack spacing={2}>
@@ -91,10 +86,21 @@ const DisplayTabPresentation = ({ language = 'en', ...props }: Props) => {
         </FormControl>
       </Box>
 
-      <ThemeSelector
-        value={props.theme}
-        onChange={props.onFieldChanged as SelectProps['onChange']}
-      />
+      <FormControl fullWidth variant='filled'>
+        <InputLabel id='display-theme-label'>
+          {t('localizedShell.theme')}
+        </InputLabel>
+        <Select
+          labelId='display-theme-label'
+          name='theme'
+          value={props.theme}
+          onChange={props.onFieldChanged}
+        >
+          <MenuItem value='auto'>{t('localizedShell.systemTheme')}</MenuItem>
+          <MenuItem value='light'>{t('localizedShell.lightMode')}</MenuItem>
+          <MenuItem value='dark'>{t('localizedShell.darkMode')}</MenuItem>
+        </Select>
+      </FormControl>
 
       {window.bridge?.isElectron && <UIScaleSelect />}
 
@@ -219,6 +225,7 @@ export default connect(
     origin: state.map.origin.position,
     orientation: getMapOriginRotationAngle(state),
     ...state.settings.display,
+    language: getDisplayLanguage(state),
   }),
   // mapDispatchToProps
   (dispatch) => ({

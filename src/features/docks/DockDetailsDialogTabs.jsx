@@ -4,6 +4,7 @@ import { connect } from 'react-redux';
 
 import { DialogTabs } from '@skybrush/mui-components';
 
+import i18n from '~/i18n';
 import {
   getSelectedTabInDockDetailsDialog,
   setSelectedTabInDockDetailsDialog,
@@ -20,10 +21,10 @@ const DockDetailsDialogTabs = ({ dragHandleId, value = 'status', ...rest }) => (
     value={value}
     {...rest}
   >
-    <Tab label='Status' value='status' />
-    <Tab label='Schedule' value='schedule' />
-    <Tab label='Storage' value='storage' />
-    <Tab label='Live cam' value='liveCam' />
+    <Tab label={i18n.t('sorting.label.status')} value='status' />
+    <Tab label={i18n.t('localizedWorkflow.schedule')} value='schedule' />
+    <Tab label={i18n.t('localizedWorkflow.storage')} value='storage' />
+    <Tab label={i18n.t('localizedWorkflow.liveCam')} value='liveCam' />
   </DialogTabs>
 );
 

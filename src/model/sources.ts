@@ -4,6 +4,7 @@
  */
 
 import config from 'config';
+import i18n from '~/i18n';
 import APIKeys from '~/APIKeys';
 
 /**
@@ -123,22 +124,24 @@ const visualRepresentationsForSources: Record<
   { label: string; attributions?: string | string[] }
 > = {
   [Source.BING.AERIAL_WITH_LABELS]: {
-    label: 'Bing Maps (aerial with labels)',
+    label: 'localizedWorkflow.sourceBingMapsAerialWithLabels',
   },
-  [Source.BING.ROAD]: { label: 'Bing Maps (road)' },
+  [Source.BING.ROAD]: { label: 'localizedWorkflow.sourceBingMapsRoad' },
   [Source.GOOGLE.DEFAULT]: { label: 'Google Maps' },
-  [Source.GOOGLE.SATELLITE]: { label: 'Google Maps (satellite)' },
-  [Source.GOOGLE.ROADS]: { label: 'Google Maps (roads)' },
+  [Source.GOOGLE.SATELLITE]: {
+    label: 'localizedWorkflow.sourceGoogleMapsSatellite',
+  },
+  [Source.GOOGLE.ROADS]: { label: 'localizedWorkflow.sourceGoogleMapsRoads' },
   [Source.MAPBOX.STATIC]: {
     label: 'Mapbox',
     attributions: attributions.mapbox,
   },
   [Source.MAPBOX.SATELLITE]: {
-    label: 'Mapbox satellite',
+    label: 'localizedWorkflow.sourceMapboxSatellite',
     attributions: attributions.mapbox,
   },
   [Source.MAPBOX.VECTOR]: {
-    label: 'Mapbox vector',
+    label: 'localizedWorkflow.sourceMapboxVector',
     attributions: attributions.mapbox,
   },
   [Source.MAPTILER.BASIC]: {
@@ -146,29 +149,29 @@ const visualRepresentationsForSources: Record<
     attributions: attributions.maptiler,
   },
   [Source.MAPTILER.HYBRID]: {
-    label: 'Maptiler hybrid',
+    label: 'localizedWorkflow.sourceMaptilerHybrid',
     attributions: attributions.maptiler,
   },
   [Source.MAPTILER.SATELLITE]: {
-    label: 'Maptiler satellite',
+    label: 'localizedWorkflow.sourceMaptilerSatellite',
     attributions: attributions.maptiler,
   },
   [Source.MAPTILER.STREETS]: {
-    label: 'Maptiler streets',
+    label: 'localizedWorkflow.sourceMaptilerStreets',
     attributions: attributions.maptiler,
   },
   [Source.NEXTZEN]: { label: 'Nextzen', attributions: attributions.nextzen },
   [Source.OSM]: { label: 'OpenStreetMap' },
   [Source.STAMEN.TERRAIN]: {
-    label: 'Stamen terrain',
+    label: 'localizedWorkflow.sourceStamenTerrain',
     attributions: attributions.stamen,
   },
   [Source.STAMEN.TONER]: {
-    label: 'Stamen toner',
+    label: 'localizedWorkflow.sourceStamenToner',
     attributions: attributions.stamen,
   },
   [Source.STAMEN.WATERCOLOR]: {
-    label: 'Stamen watercolor',
+    label: 'localizedWorkflow.sourceStamenWatercolor',
     attributions: attributions.stamen,
   },
 };
@@ -183,7 +186,9 @@ const visualRepresentationsForSources: Record<
  */
 export function labelForSource(source: Source.Source): string {
   const visualRep = visualRepresentationsForSources[source];
-  return visualRep ? visualRep.label : 'unknown';
+  return visualRep
+    ? i18n.t(visualRep.label, { defaultValue: visualRep.label })
+    : i18n.t('localizedWorkflow.unknownMapSource');
 }
 
 /**

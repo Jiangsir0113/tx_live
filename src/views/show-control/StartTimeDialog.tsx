@@ -6,6 +6,7 @@ import DialogContent from '@mui/material/DialogContent';
 import FormGroup from '@mui/material/FormGroup';
 import MenuItem from '@mui/material/MenuItem';
 import { AdapterDateFns } from '@mui/x-date-pickers/AdapterDateFnsV2';
+import { zhCN as pickerChinese } from '@mui/x-date-pickers/locales';
 import { LocalizationProvider } from '@mui/x-date-pickers/LocalizationProvider';
 import {
   add,
@@ -18,6 +19,7 @@ import {
   startOfDay,
   startOfSecond,
 } from 'date-fns';
+import { zhCN as dateChinese } from 'date-fns/locale';
 import type { FormApi } from 'final-form';
 import type { TFunction } from 'i18next';
 import { Checkboxes, DatePicker, Select, TimePicker } from 'mui-rff';
@@ -348,7 +350,9 @@ const StartTimeDialog = ({
   onUpdateSettings,
   timeOnClock,
   utcTime,
-}: StartTimeDialogProps): React.JSX.Element => {
+}: StartTimeDialogProps) => {
+  const { i18n } = useTranslation();
+  const isSimplifiedChinese = i18n.resolvedLanguage === 'zh-Hans';
   const hasUtcStartTime = typeof utcTime === 'number';
   const hasStartTimeOnClock = typeof timeOnClock === 'number';
   const now = useCurrentDate(0); // do not update automatically
@@ -361,7 +365,16 @@ const StartTimeDialog = ({
     : LocalClockId.ABSOLUTE;
 
   return (
-    <LocalizationProvider dateAdapter={AdapterDateFns}>
+    <LocalizationProvider
+      dateAdapter={AdapterDateFns}
+      adapterLocale={isSimplifiedChinese ? dateChinese : undefined}
+      localeText={
+        isSimplifiedChinese
+          ? pickerChinese.components.MuiLocalizationProvider.defaultProps
+              .localeText
+          : undefined
+      }
+    >
       <Dialog fullWidth open={open} maxWidth='sm' onClose={onClose}>
         <StartTimeForm
           alwaysAllowSubmission={!hasUtcStartTime}

@@ -17,13 +17,14 @@ const FormSubmissionButtonRowPresentation = ({
   onSubmit,
 }) => {
   const { t } = useTranslation();
+  const formLabel = label || t('localizedShell.formLabel');
 
   return (
     <Box sx={{ display: 'flex', flexDirection: 'row' }}>
       <LabeledStatusLight status={dirty ? 'warning' : 'success'}>
         {dirty
-          ? `${label || 'Form'} changed; do not forget to save.`
-          : `${label || 'Form'} saved.`}
+          ? t('localizedShell.formUnsaved', { label: formLabel })
+          : t('localizedShell.formSaved', { label: formLabel })}
       </LabeledStatusLight>
       {form && (
         <>

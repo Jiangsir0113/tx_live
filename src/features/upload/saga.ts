@@ -13,6 +13,7 @@ import {
   take,
 } from 'redux-saga/effects';
 
+import i18n from '~/i18n';
 import { errorToString, handleError } from '~/error-handling';
 import { getMaximumConcurrentUploadTaskCount } from '~/features/settings/selectors';
 import type { ProgressStatus } from '~/flockwave/messages';
@@ -422,7 +423,9 @@ function* uploaderSagaWithCancellation() {
       status = managerStatus!;
     }
   } catch (error) {
-    handleError(error, { operation: 'Upload operation' });
+    handleError(error, {
+      operation: i18n.t('localizedWorkflow.uploadOperation'),
+    });
     status = 'error';
   }
 

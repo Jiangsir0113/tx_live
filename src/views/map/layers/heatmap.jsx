@@ -21,6 +21,7 @@ import { connect } from 'react-redux';
 
 import { layer, source } from '@collmot/ol-react';
 
+import i18n from '~/i18n';
 import SubscriptionDialog from '~/components/dialogs/SubscriptionDialog';
 import { setLayerParametersById } from '~/features/map/layers';
 import messageHub from '~/message-hub';
@@ -110,7 +111,7 @@ class HeatmapLayerSettingsPresentation extends React.Component {
           style={{ marginBottom: '10px' }}
           onClick={this._showSubscriptionDialog}
         >
-          Edit subscriptions
+          {i18n.t('localizedWorkflow.editSubscriptions')}
         </Button>
 
         <br />
@@ -119,13 +120,15 @@ class HeatmapLayerSettingsPresentation extends React.Component {
           <TextField
             inputRef={this._refs.threshold}
             style={textFieldStyle}
-            label='Threshold'
+            label={i18n.t('localizedWorkflow.threshold')}
             type='number'
             defaultValue={formatNumber(parameters.threshold)}
           />
 
           <FormControl style={{ width: '125px' }}>
-            <InputLabel htmlFor='selectedChannel'>Coloring function</InputLabel>
+            <InputLabel htmlFor='selectedChannel'>
+              {i18n.t('localizedWorkflow.coloringFunction')}
+            </InputLabel>
 
             <Select
               value={this.state.coloringFunction}
@@ -144,19 +147,19 @@ class HeatmapLayerSettingsPresentation extends React.Component {
           <TextField
             inputRef={this._refs.minValue}
             style={textFieldStyle}
-            label='Minimum value'
+            label={i18n.t('localizedWorkflow.minimumValue')}
             type='number'
             defaultValue={formatNumber(parameters.minValue)}
           />
           <TextField
             inputRef={this._refs.maxValue}
             style={textFieldStyle}
-            label='Maximum value'
+            label={i18n.t('localizedWorkflow.maximumValue')}
             type='number'
             defaultValue={formatNumber(parameters.maxValue)}
           />
           <FormControlLabel
-            label='Autoscale'
+            label={i18n.t('localizedWorkflow.autoscale')}
             control={
               <Switch
                 checked={parameters.autoScale}
@@ -209,7 +212,7 @@ class HeatmapLayerSettingsPresentation extends React.Component {
         <FormGroup row>
           <TextField
             inputRef={this._refs.minDistance}
-            label='Min distance'
+            label={i18n.t('localizedWorkflow.minDistance')}
             style={textFieldStyle}
             slotProps={{
               input: {
@@ -220,7 +223,7 @@ class HeatmapLayerSettingsPresentation extends React.Component {
             defaultValue={formatNumber(parameters.minDistance)}
           />
           <FormControlLabel
-            label='Snap to grid'
+            label={i18n.t('localizedWorkflow.snapToGrid')}
             control={
               <Switch
                 checked={parameters.snapToGrid}
@@ -231,10 +234,12 @@ class HeatmapLayerSettingsPresentation extends React.Component {
         </FormGroup>
 
         <FormGroup row style={{ paddingTop: 10 }}>
-          <Button onClick={this._handleClick}>Update parameters</Button>
+          <Button onClick={this._handleClick}>
+            {i18n.t('localizedWorkflow.updateParameters')}
+          </Button>
 
           <Button color='secondary' onClick={this._clearData}>
-            Clear data
+            {i18n.t('localizedWorkflow.clearData')}
           </Button>
         </FormGroup>
       </div>

@@ -3,6 +3,9 @@
  * promises.
  */
 
+import sortBy from 'lodash-es/sortBy';
+import memoize from 'memoizee';
+
 import type {
   DroneLightsConfiguration,
   DroneShowConfiguration,
@@ -32,11 +35,10 @@ import type {
   VersionMap,
   WeatherInfo,
 } from '@skybrush/flockwave-spec';
-import sortBy from 'lodash-es/sortBy';
-import memoize from 'memoizee';
 
 import { errorToString } from '~/error-handling';
 import type { BeaconPropertiesMap } from '~/features/beacons/types';
+import i18n from '~/i18n';
 import {
   type FlightLog,
   type FlightLogMetadata,
@@ -99,7 +101,7 @@ export async function getConfigurationOfExtension(
 
   return (
     extractResponseForId(response, name, {
-      error: `Failed to retrieve configuration for extension: ${name}`,
+      error: i18n.t('localizedCore.extension.getConfigFailed', { name }),
     }) ?? {}
   );
 }
@@ -182,7 +184,11 @@ export async function getFlightLog(
   } catch (error) {
     const errorString = errorToString(error);
     throw new Error(
-      `Failed to retrieve log ${logId} for UAV ${uavId}: ${errorString}`,
+      i18n.t('localizedCore.uav.getFlightLogFailed', {
+        logId,
+        uavId,
+        detail: errorString,
+      }),
       { cause: error }
     );
   }
@@ -205,7 +211,10 @@ export async function getFlightLogList(
   } catch (error) {
     const errorString = errorToString(error);
     throw new Error(
-      `Failed to retrieve log list for UAV ${uavId}: ${errorString}`,
+      i18n.t('localizedCore.uav.getFlightLogListFailed', {
+        uavId,
+        detail: errorString,
+      }),
       { cause: error }
     );
   }
@@ -337,7 +346,7 @@ export async function getPreflightStatus(
     return result[uavId];
   }
 
-  throw new Error('Unexpected response for preflight status query');
+  throw new Error(i18n.t('localizedCore.uav.invalidPreflightResponse'));
 }
 
 /**
@@ -408,7 +417,7 @@ export async function getRTKStatus(hub: MessageHub): Promise<
     };
   }
 
-  throw new Error('Unexpected response for RTK subsystem status query');
+  throw new Error(i18n.t('localizedCore.rtk.invalidStatusResponse'));
 }
 
 /**
@@ -461,7 +470,7 @@ export async function getShowConfiguration(
     return configuration;
   }
 
-  throw new Error('No show configuration returned');
+  throw new Error(i18n.t('localizedCore.show.missingConfig'));
 }
 
 /**
@@ -479,7 +488,7 @@ export async function getShowLightConfiguration(
     return configuration;
   }
 
-  throw new Error('No light configuration returned');
+  throw new Error(i18n.t('localizedCore.show.missingLightsConfig'));
 }
 
 /**
@@ -508,7 +517,7 @@ export async function getWeatherInformation(
   position: LonLat
 ): Promise<WeatherInfo | undefined> {
   if (!Array.isArray(position) || position.length < 2) {
-    throw new Error('Invalid position');
+    throw new Error(i18n.t('localizedCore.weather.invalidPosition'));
   }
 
   const response = await hub.sendMessage<Response_WTHAT>({
@@ -520,7 +529,7 @@ export async function getWeatherInformation(
     return response.body.weather;
   }
 
-  throw new Error('Unexpected response for weather query');
+  throw new Error(i18n.t('localizedCore.weather.invalidResponse'));
 }
 
 /**

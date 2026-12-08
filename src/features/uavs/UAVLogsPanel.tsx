@@ -8,6 +8,7 @@ import {
   LargeProgressIndicator,
 } from '@skybrush/mui-components';
 
+import i18n from '~/i18n';
 import { listOf } from '~/components/helpers/lists';
 import useMessageHub from '~/hooks/useMessageHub';
 import type { FlightLogMetadata } from '~/model/flight-logs';
@@ -24,7 +25,7 @@ const UAVLogList = listOf<FlightLogMetadata, UAVLogListProps>(
   (item, { uavId }) => <UAVLogListItem key={item.id} uavId={uavId} {...item} />,
   {
     dataProvider: 'items',
-    backgroundHint: 'No logs found',
+    backgroundHint: i18n.t('localizedWorkflow.noLogsFound'),
   }
 );
 
@@ -43,28 +44,41 @@ const UAVLogsPanel = memo(({ uavId }: UAVLogsPanelProps) => {
   );
 
   if (uavId === undefined) {
-    return <BackgroundHint text='No UAV selected' />;
+    return <BackgroundHint text={i18n.t('localizedWorkflow.noUAVSelected')} />;
   }
 
   if (state.error && !state.loading) {
     return (
       <BackgroundHint
         icon={<Error />}
-        text='Error while loading log list'
-        button={<Button onClick={state.retry}>Try again</Button>}
+        text={i18n.t('localizedWorkflow.errorWhileLoadingLogList')}
+        button={
+          <Button onClick={state.retry}>
+            {i18n.t('localizedWorkflow.tryAgain')}
+          </Button>
+        }
       />
     );
   }
 
   if (state.loading) {
-    return <LargeProgressIndicator fullHeight label='Retrieving log list...' />;
+    return (
+      <LargeProgressIndicator
+        fullHeight
+        label={i18n.t('localizedWorkflow.retrievingLogList')}
+      />
+    );
   }
 
   if (!Array.isArray(state.value)) {
     return (
       <BackgroundHint
-        text='Log list not loaded yet'
-        button={<Button onClick={state.retry}>Try again</Button>}
+        text={i18n.t('localizedWorkflow.logListNotLoadedYet')}
+        button={
+          <Button onClick={state.retry}>
+            {i18n.t('localizedWorkflow.tryAgain')}
+          </Button>
+        }
       />
     );
   }

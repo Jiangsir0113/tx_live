@@ -9,6 +9,7 @@ import { connect } from 'react-redux';
 import { Feature, Geolocation, geom, layer, source } from '@collmot/ol-react';
 import { toRadians } from '@skybrush/math';
 
+import i18n from '~/i18n';
 import { setLayerParametersById } from '~/features/map/layers';
 import useDeviceOrientation from '~/hooks/useDeviceOrientation';
 import createLogger from '~/utils/logging';
@@ -36,7 +37,7 @@ const OwnLocationLayerSettingsPresentation = ({
             onChange={handleChange('showAccuracy')}
           />
         }
-        label='Show accuracy'
+        label={i18n.t('localizedWorkflow.showAccuracy')}
       />
       <FormControlLabel
         control={
@@ -46,7 +47,7 @@ const OwnLocationLayerSettingsPresentation = ({
             onChange={handleChange('showOrientation')}
           />
         }
-        label='Show orientation'
+        label={i18n.t('localizedWorkflow.showOrientation')}
       />
     </FormGroup>
   );

@@ -311,7 +311,7 @@ type ShowLoaderDataSource<T> = (
  *        to the `dispatch()` and `getState()` functions of the Redux store, as well as
  *        a callback that can be used to report progress of the loading process.
  * @param options - options that modify certain aspects of the behaviour of the action
- *        factory. Currently it allows the caller to specify a custom error message that
+ *        factory. Currently it allows the caller to specify a custom error message key that
  *        will be shown to the user if an error occurs during the loading process.
  *
  * @returns a function that takes the data source (of type `TArg`) and returns a Redux
@@ -319,9 +319,9 @@ type ShowLoaderDataSource<T> = (
  */
 const createShowLoaderThunkFactory = <T>(
   dataSourceToShowSpecification: ShowLoaderDataSource<T>,
-  options: { errorMessage?: string } = {}
+  options: { errorMessageKey?: string } = {}
 ) => {
-  const { errorMessage } = options;
+  const { errorMessageKey = 'localizedWorkflow.failedToLoadShow' } = options;
 
   /**
    * First, format-specific step of the show loading process that takes a show
@@ -350,7 +350,7 @@ const createShowLoaderThunkFactory = <T>(
         ) as unknown as Promise<{ value: ShowLoadResult }>);
         processShowInJSONFormatAndDispatchActions(result.value.spec, dispatch);
       } catch (error) {
-        showError(errorMessage || 'Failed to load show.', { permanent: true });
+        showError(i18n.t(errorMessageKey), { permanent: true });
         dispatch(setLastLoadingAttemptFailed(true));
         console.error(error);
       }
@@ -383,7 +383,7 @@ export const loadShowFromFile = createShowLoaderThunkFactory(
     return { spec: Object.freeze(spec), url, base64Blob };
   },
   {
-    errorMessage: 'Failed to load show from the given file.',
+    errorMessageKey: 'localizedWorkflow.failedToLoadShowFromTheGivenFile',
   }
 );
 
@@ -407,7 +407,8 @@ export const loadBase64EncodedShow = createShowLoaderThunkFactory(
     return { spec: Object.freeze(spec), base64Blob };
   },
   {
-    errorMessage: 'Failed to load show from the given base64-encoded data.',
+    errorMessageKey:
+      'localizedWorkflow.failedToLoadShowFromTheGivenBase64EncodedData',
   }
 );
 
@@ -436,7 +437,7 @@ export const loadShowFromUrl = createShowLoaderThunkFactory(
     return { spec: freeze(showSpec), url, base64Blob };
   },
   {
-    errorMessage: 'Failed to load show from the given URL.',
+    errorMessageKey: 'localizedWorkflow.failedToLoadShowFromTheGivenURL',
   }
 );
 

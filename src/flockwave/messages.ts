@@ -2,6 +2,12 @@
  * @file Functions and classes related to dealing with Flockwave messages.
  */
 
+import has from 'lodash-es/has';
+import { nanoid } from 'nanoid';
+import pDefer, { type DeferredPromise } from 'p-defer';
+import pProps from 'p-props';
+import pTimeout from 'p-timeout';
+
 import type {
   Notification_ASYNCRESP,
   Notification_ASYNCST,
@@ -14,12 +20,8 @@ import type {
   Response_DEVSUB,
   Response_DEVUNSUB,
 } from '@skybrush/flockwave-spec';
-import has from 'lodash-es/has';
-import { nanoid } from 'nanoid';
-import pDefer, { type DeferredPromise } from 'p-defer';
-import pProps from 'p-props';
-import pTimeout from 'p-timeout';
 
+import i18n from '~/i18n';
 import { isRecord } from '~/utils/types';
 
 import {
@@ -105,9 +107,7 @@ function createMessage(body = {}) {
  */
 export class EmitterChangedError extends Error {
   constructor(message?: string) {
-    super(
-      message ?? 'Message hub emitter changed while waiting for a response'
-    );
+    super(message ?? i18n.t('localizedCore.protocol.connectionChanged'));
   }
 }
 
@@ -117,7 +117,7 @@ export class EmitterChangedError extends Error {
  */
 export class ConnectionLostError extends Error {
   constructor(message?: string) {
-    super(message ?? 'Connection to the server was lost');
+    super(message ?? i18n.t('localizedCore.protocol.connectionLost'));
   }
 }
 
@@ -127,7 +127,7 @@ export class ConnectionLostError extends Error {
  */
 export class NoEmitterError extends Error {
   constructor(message?: string) {
-    super(message ?? 'No emitter was associated to the message hub');
+    super(message ?? i18n.t('localizedCore.protocol.notConnected'));
   }
 }
 
@@ -143,9 +143,9 @@ export class MessageTimeout extends Error {
   public isTimeout: boolean;
 
   constructor(messageId: string) {
-    super(`Response to message ${messageId} timed out`);
+    super(i18n.t('localizedCore.protocol.messageTimeout', { messageId }));
     this.messageId = messageId;
-    this.userMessage = 'Response timed out';
+    this.userMessage = i18n.t('localizedCore.protocol.timeout');
     this.hideStackTrace = true;
     this.isTimeout = true;
   }
@@ -164,8 +164,8 @@ export class CommandExecutionTimeout extends Error {
   constructor(receipt: string) {
     super();
     this.receipt = receipt;
-    this.message = `Response to command ${receipt} timed out`;
-    this.userMessage = 'Response timed out';
+    this.message = i18n.t('localizedCore.protocol.commandTimeout', { receipt });
+    this.userMessage = i18n.t('localizedCore.protocol.timeout');
     this.hideStackTrace = true;
   }
 }
@@ -177,8 +177,10 @@ export class CommandExecutionTimeout extends Error {
 export class ServerSideCommandExecutionTimeout extends CommandExecutionTimeout {
   constructor(receipt: string) {
     super(receipt);
-    this.message += ' (no response from target)';
-    this.userMessage += ' (no response from target)';
+    this.message = i18n.t('localizedCore.protocol.targetCommandTimeout', {
+      receipt,
+    });
+    this.userMessage = i18n.t('localizedCore.protocol.targetTimeout');
     this.hideStackTrace = true;
   }
 }
@@ -190,8 +192,10 @@ export class ServerSideCommandExecutionTimeout extends CommandExecutionTimeout {
 export class ClientSideCommandExecutionTimeout extends CommandExecutionTimeout {
   constructor(receipt: string) {
     super(receipt);
-    this.message += ' (no response from server)';
-    this.userMessage += ' (no response from server)';
+    this.message = i18n.t('localizedCore.protocol.serverCommandTimeout', {
+      receipt,
+    });
+    this.userMessage = i18n.t('localizedCore.protocol.serverTimeout');
     this.hideStackTrace = true;
   }
 }
@@ -204,7 +208,9 @@ export class CancellationFailedError extends Error {
   public receipt: string;
 
   constructor(receipt: string, message?: string) {
-    super(message ?? `Cancellation of operation ${receipt} failed`);
+    super(
+      message ?? i18n.t('localizedCore.protocol.cancelFailed', { receipt })
+    );
     this.receipt = receipt;
   }
 }
@@ -482,7 +488,7 @@ class PendingCommandExecution<T = unknown> {
       this._deferred.resolve(result as T);
     } else {
       this._deferred.reject(
-        new Error('Malformed response was provided by the server')
+        new Error(i18n.t('localizedCore.protocol.malformedResponse'))
       );
     }
   };
@@ -1727,7 +1733,7 @@ export default class MessageHub {
         return responseForSingleId as T;
       }
     } else {
-      throw new Error(`Server did not return a response for ID ${id}`);
+      throw new Error(i18n.t('localizedCore.protocol.noResponseForId', { id }));
     }
   }
 
@@ -1806,18 +1812,24 @@ export default class MessageHub {
     }: TimeoutOptions & MultiObjectAsyncOperationOptions = {}
   ): Promise<Record<string, T | Error>> {
     if (!response) {
-      throw new Error('Response should not be empty');
+      throw new Error(i18n.t('localizedCore.protocol.emptyResponse'));
     } else if (!response.body) {
-      throw new Error('Response has no body');
+      throw new Error(i18n.t('localizedCore.protocol.malformedResponse'));
     } else if (response.body.type === 'ACK-NAK') {
+      const { reason } = response.body as Response_ACKNAK;
       throw new Error(
-        `Execution rejected by server; reason: ${
-          (response.body as Response_ACKNAK).reason || 'unknown'
-        }`
+        reason
+          ? i18n.t('localizedCore.protocol.requestRejectedWithReason', {
+              reason,
+            })
+          : i18n.t('localizedCore.protocol.requestRejected')
       );
     } else if (response.body.type !== expectedType) {
       throw new Error(
-        `Response has an unexpected type: ${response.body.type}, expected ${expectedType}`
+        i18n.t('localizedCore.protocol.unexpectedResponseType', {
+          type: response.body.type,
+          expectedType,
+        })
       );
     } else {
       const { body } = response;
@@ -1863,18 +1875,24 @@ export default class MessageHub {
     { timeout, onProgress }: TimeoutOptions & AsyncOperationOptions = {}
   ): Promise<T> {
     if (!response) {
-      throw new Error('Response should not be empty');
+      throw new Error(i18n.t('localizedCore.protocol.emptyResponse'));
     } else if (!response.body) {
-      throw new Error('Response has no body');
+      throw new Error(i18n.t('localizedCore.protocol.malformedResponse'));
     } else if (response.body.type === 'ACK-NAK') {
+      const { reason } = response.body as Response_ACKNAK;
       throw new Error(
-        `Execution rejected by server; reason: ${
-          (response.body as Response_ACKNAK).reason || 'unknown'
-        }`
+        reason
+          ? i18n.t('localizedCore.protocol.requestRejectedWithReason', {
+              reason,
+            })
+          : i18n.t('localizedCore.protocol.requestRejected')
       );
     } else if (response.body.type !== expectedType) {
       throw new Error(
-        `Response has an unexpected type: ${response.body.type}, expected ${expectedType}`
+        i18n.t('localizedCore.protocol.unexpectedResponseType', {
+          type: response.body.type,
+          expectedType,
+        })
       );
     } else {
       const { body } = response;

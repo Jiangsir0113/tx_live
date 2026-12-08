@@ -11,6 +11,7 @@ import ChangeHeadingIcon from '@mui/icons-material/RotateLeft';
 import UpdateSafetyIcon from '@mui/icons-material/Security';
 import SetParameterIcon from '@mui/icons-material/Settings';
 import ChangeSpeedIcon from '@mui/icons-material/Speed';
+import i18n from '~/i18n';
 import UpdateGeofenceIcon from '~/icons/PlacesFence';
 
 import {
@@ -232,7 +233,7 @@ export const iconForMissionItemType: Record<MissionItemType, React.ReactNode> =
     [MissionItemType.UPDATE_SAFETY]: <UpdateSafetyIcon />,
   };
 
-export const titleForMissionItemType: Record<MissionItemType, string> = {
+const missionItemTitles: Record<MissionItemType, string> = {
   [MissionItemType.CHANGE_ALTITUDE]: 'Change altitude',
   [MissionItemType.CHANGE_FLIGHT_MODE]: 'Change flight mode',
   [MissionItemType.CHANGE_HEADING]: 'Change heading',
@@ -251,20 +252,25 @@ export const titleForMissionItemType: Record<MissionItemType, string> = {
   [MissionItemType.UPDATE_SAFETY]: 'Update safety parameters',
 };
 
+export const titleForMissionItemType = (type: MissionItemType) =>
+  i18n.t(`localizedWorkflow.missionItem-${type || 'unknown'}`, {
+    defaultValue: missionItemTitles[type],
+  });
+
 const altitudeSchema = {
-  title: 'Altitude',
+  title: i18n.t('localizedWorkflow.altitude'),
   type: 'object',
   properties: {
     value: {
-      title: 'Value',
-      description: 'The altitude to reach in [m]',
+      title: i18n.t('localizedWorkflow.value'),
+      description: i18n.t('localizedWorkflow.targetAltitude'),
       type: 'number',
       minimum: 0,
       exclusiveMinimum: 0,
     },
     reference: {
-      title: 'Reference',
-      description: 'The altitude reference to use',
+      title: i18n.t('localizedWorkflow.reference'),
+      description: i18n.t('localizedWorkflow.altitudeReference'),
       type: 'string',
       enum: Object.values(AltitudeReference),
       default: AltitudeReference.HOME,
@@ -288,17 +294,17 @@ export const schemaForMissionItemType: Record<
   [MissionItemType.CHANGE_HEADING]: {
     properties: {
       heading: {
-        title: 'Heading',
+        title: i18n.t('localizedWorkflow.heading'),
         type: 'object',
         properties: {
           value: {
-            title: 'Value',
-            description: 'The absolute heading to turn to in [deg]',
+            title: i18n.t('localizedWorkflow.value'),
+            description: i18n.t('localizedWorkflow.absoluteHeading'),
             type: 'number',
           },
           mode: {
-            title: 'Mode',
-            description: 'The heading mode to use',
+            title: i18n.t('localizedWorkflow.mode'),
+            description: i18n.t('localizedWorkflow.appliedHeadingMode'),
             type: 'string',
             enum: Object.values(HeadingMode),
             default: HeadingMode.ABSOLUTE,
@@ -311,15 +317,15 @@ export const schemaForMissionItemType: Record<
   [MissionItemType.CHANGE_SPEED]: {
     properties: {
       velocityXY: {
-        title: 'Horizontal speed',
-        description: 'The horizontal velocity to use in [m/s]',
+        title: i18n.t('localizedWorkflow.horizontalSpeed'),
+        description: i18n.t('localizedWorkflow.appliedHorizontalSpeed'),
         type: 'number',
         minimum: 0,
         exclusiveMinimum: 0,
       },
       velocityZ: {
-        title: 'Vertical speed',
-        description: 'The vertical velocity to use in [m/s]',
+        title: i18n.t('localizedWorkflow.verticalSpeed'),
+        description: i18n.t('localizedWorkflow.appliedVerticalSpeed'),
         type: 'number',
         minimum: 0,
         exclusiveMinimum: 0,
@@ -330,15 +336,15 @@ export const schemaForMissionItemType: Record<
   [MissionItemType.GO_TO]: {
     properties: {
       lat: {
-        title: 'Latitude',
-        description: 'The latitude to go to in [deg]',
+        title: i18n.t('localizedWorkflow.missionLatitude'),
+        description: i18n.t('localizedWorkflow.targetLatitude'),
         type: 'number',
         minimum: -90,
         maximum: 90,
       },
       lon: {
-        title: 'Longitude',
-        description: 'The longitude to go to in [deg]',
+        title: i18n.t('localizedWorkflow.missionLongitude'),
+        description: i18n.t('localizedWorkflow.targetLongitude'),
         type: 'number',
         minimum: -180,
         maximum: 180,
@@ -349,8 +355,8 @@ export const schemaForMissionItemType: Record<
   [MissionItemType.HOVER]: {
     properties: {
       duration: {
-        title: 'Duration',
-        description: 'Duration of the hover in [s]',
+        title: i18n.t('localizedWorkflow.duration'),
+        description: i18n.t('localizedWorkflow.hoverDuration'),
         type: 'number',
         minimum: 0,
       },

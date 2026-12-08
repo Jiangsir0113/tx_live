@@ -17,6 +17,7 @@ import {
   StatusLight,
 } from '@skybrush/mui-components';
 
+import i18n from '~/i18n';
 import { errorCodeToSemantics } from '~/flockwave/errors';
 import UAVErrorCode, { describeUAVErrorCode } from '~/flockwave/UAVErrorCode';
 import useMessageHub from '~/hooks/useMessageHub';
@@ -81,7 +82,7 @@ const PreflightStatusResults = ({
       {items && items.length > 0 ? (
         <>
           <Divider />
-          <Header ml={2}>Details</Header>
+          <Header ml={2}>{t('localizedWorkflow.details')}</Header>
           <List dense>
             {items.map((item) => (
               <ListItem key={item.id}>
@@ -161,8 +162,14 @@ const PreflightStatusPanelLowerSegment = memo(
       return (
         <BackgroundHint
           icon={<Error />}
-          text='Error while loading preflight status report'
-          button={<Button onClick={state.retry}>Try again</Button>}
+          text={i18n.t(
+            'localizedWorkflow.errorWhileLoadingPreflightStatusReport'
+          )}
+          button={
+            <Button onClick={state.retry}>
+              {i18n.t('localizedWorkflow.tryAgain')}
+            </Button>
+          }
         />
       );
     }
@@ -181,15 +188,19 @@ const PreflightStatusPanelLowerSegment = memo(
       return (
         <LargeProgressIndicator
           fullHeight
-          label='Retrieving status report...'
+          label={i18n.t('localizedWorkflow.retrievingStatusReport')}
         />
       );
     }
 
     return (
       <BackgroundHint
-        text='Preflight status report not loaded yet'
-        button={<Button onClick={state.retry}>Try again</Button>}
+        text={i18n.t('localizedWorkflow.preflightStatusReportNotLoadedYet')}
+        button={
+          <Button onClick={state.retry}>
+            {i18n.t('localizedWorkflow.tryAgain')}
+          </Button>
+        }
       />
     );
   }

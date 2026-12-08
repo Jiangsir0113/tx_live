@@ -1,6 +1,7 @@
 import { layer as olLayer } from '@collmot/ol-react';
 import type React from 'react';
 import { useCallback } from 'react';
+import { useTranslation } from 'react-i18next';
 
 import Slider from '@mui/material/Slider';
 import { FormHeader as Header } from '@skybrush/mui-components';
@@ -37,6 +38,7 @@ export const UAVsLayerSettings = ({
   layer,
   setLayerParameters,
 }: UAVsLayerSettingsProps) => {
+  const { t } = useTranslation();
   const { parameters } = layer;
   const { labelColor: labelColorParam, scale: scaleParam } = parameters || {};
   const labelColor =
@@ -59,12 +61,12 @@ export const UAVsLayerSettings = ({
 
   return (
     <>
-      <Header>Label color</Header>
+      <Header>{t('localizedShell.labelColor')}</Header>
       <SwatchesColorPicker
         color={labelColor}
         onChangeComplete={onColorChanged}
       />
-      <Header>Icon size</Header>
+      <Header>{t('localizedShell.iconSize')}</Header>
       <Slider
         value={scale}
         min={0.2}

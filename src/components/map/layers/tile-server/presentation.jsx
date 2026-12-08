@@ -8,8 +8,10 @@ import Select from '@mui/material/Select';
 import TextField from '@mui/material/TextField';
 import PropTypes from 'prop-types';
 import React from 'react';
+import { Trans } from 'react-i18next';
 
 import { showNotification } from '~/features/snackbar/actions';
+import i18n from '~/i18n';
 import { TileServerType, TileServerTypes } from '~/model/layers';
 
 // === Settings for this particular layer type ===
@@ -33,6 +35,7 @@ export class TileServerLayerSettings extends React.Component {
   }
 
   render() {
+    const t = i18n.t.bind(i18n);
     const serverTypeMenuItems = TileServerTypes.map((type) => (
       <MenuItem key={type} value={type}>
         {type.toUpperCase()}
@@ -45,7 +48,9 @@ export class TileServerLayerSettings extends React.Component {
     return (
       <div>
         <FormControl fullWidth variant='filled'>
-          <InputLabel htmlFor='tile-server-type'>Tile server type</InputLabel>
+          <InputLabel htmlFor='tile-server-type'>
+            {t('localizedShell.tileServerType')}
+          </InputLabel>
           <Select
             value={parameters.type}
             input={<Input id='tile-server-type' />}
@@ -57,7 +62,7 @@ export class TileServerLayerSettings extends React.Component {
 
         <TextField
           fullWidth
-          label='Tile server URL'
+          label={t('localizedShell.tileServerURL')}
           variant='filled'
           margin='normal'
           value={url}
@@ -67,20 +72,25 @@ export class TileServerLayerSettings extends React.Component {
         {parameters.type === TileServerType.XYZ ? (
           <div>
             <small>
-              Use <code>{'{x}'}</code>, <code>{'{y}'}</code>,
-              <code>{'{-y}'}</code> and <code>{'{z}'}</code> in the server URL
-              template for the x and y coordinates and the zoom level. Use
-              tokens like
-              <code>{'{a-c}'}</code> to denote multiple servers handling the
-              same tileset.
+              <Trans
+                i18nKey='localizedShell.tileServerURLInfo'
+                values={{
+                  x: '{x}',
+                  y: '{y}',
+                  negativeY: '{-y}',
+                  z: '{z}',
+                  servers: '{a-c}',
+                }}
+                components={{ code: <code /> }}
+              />
             </small>
           </div>
         ) : (
           <TextField
             fullWidth
-            label='Layers'
+            label={t('localizedShell.layers')}
             margin='normal'
-            placeholder='Layers to show (comma-separated)'
+            placeholder={t('localizedShell.tileServerLayersPlaceholder')}
             value={layers}
             variant='filled'
             onChange={this._onLayersChanged}
@@ -88,7 +98,9 @@ export class TileServerLayerSettings extends React.Component {
         )}
 
         <div style={{ textAlign: 'center', paddingTop: '1em' }}>
-          <Button onClick={this._handleClick}>Save settings</Button>
+          <Button onClick={this._handleClick}>
+            {t('localizedShell.saveSettings')}
+          </Button>
         </div>
       </div>
     );
@@ -105,7 +117,7 @@ export class TileServerLayerSettings extends React.Component {
   _handleClick = () => {
     const { layers, url } = this.state;
     this.props.setLayerParameters({ layers, url });
-    showNotification('Layer settings saved successfully.');
+    showNotification(i18n.t('localizedShell.layerSettingsSaved'));
   };
 }
 

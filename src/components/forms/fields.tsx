@@ -27,6 +27,7 @@ import {
 import { useTranslation } from 'react-i18next';
 import { useToggle } from 'react-use';
 
+import i18n from '~/i18n';
 import { formatDurationHMS } from '~/utils/formatting';
 import {
   formatCoordinate,
@@ -142,7 +143,8 @@ const PasswordFieldFormBinding = ({
   input,
   meta,
   ...rest
-}: PasswordFieldFormBindingProps): React.JSX.Element => {
+}: PasswordFieldFormBindingProps) => {
+  const { t } = useTranslation();
   const [passwordIsMasked, togglePasswordMask] = useToggle(true);
 
   const { name, onChange, value, ...restInput } = input;
@@ -171,7 +173,7 @@ const PasswordFieldFormBinding = ({
           endAdornment: (
             <InputAdornment position='end'>
               <IconButton
-                aria-label='toggle password visibility'
+                aria-label={t('localizedShell.togglePasswordVisibility')}
                 size='large'
                 onClick={togglePasswordMask}
                 onMouseDown={preventDefault}
@@ -305,7 +307,7 @@ const createCoordinateFieldProps = (
   validate(value: string): string | undefined {
     const parsedValue = parseCoordinate(value);
     if (!parsedValue) {
-      return 'Invalid coordinate';
+      return i18n.t('localizedShell.invalidCoordinate');
     }
   },
 });
@@ -411,15 +413,17 @@ const createHMSDurationFieldProps = ({
   validate(value: string): string | undefined {
     const parsedValue = parseDurationHMS(value);
     if (!Number.isFinite(parsedValue)) {
-      return 'Invalid duration';
+      return i18n.t('localizedShell.invalidDuration');
     }
 
     if (typeof min === 'number' && parsedValue < min) {
-      return min === 0 ? 'Duration must be non-negative' : 'Duration too short';
+      return min === 0
+        ? i18n.t('localizedShell.nonNegativeDuration')
+        : i18n.t('localizedShell.durationTooShort');
     }
 
     if (typeof max === 'number' && parsedValue > max) {
-      return 'Duration too long';
+      return i18n.t('localizedShell.durationTooLong');
     }
   },
 });

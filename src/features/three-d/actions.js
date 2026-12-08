@@ -1,4 +1,5 @@
 import AFrame from '@skybrush/aframe-components';
+import i18n from '~/i18n';
 import { showError } from '~/features/snackbar/actions';
 import { getActiveUAVIds } from '~/features/uavs/selectors';
 
@@ -16,7 +17,7 @@ export const rotateViewToDrones = () => (dispatch, getState) => {
   // See discussion in https://github.com/skybrush-io/live/issues/80
   const activeUAVIds = getActiveUAVIds(state);
   if (activeUAVIds.length === 0) {
-    showError('No active UAVs to focus the view on.');
+    showError(i18n.t('localizedWorkflow.noActiveUAVsToFocusTheViewOn'));
     return;
   }
 

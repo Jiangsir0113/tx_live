@@ -8,6 +8,8 @@
  * Adapted from {@link https://github.com/erikras/react-redux-universal-hot-example/blob/master/src/utils/validation.js | this file}.
  */
 
+import i18n from '~/i18n';
+
 type Value = string | undefined;
 type Error = string | undefined;
 type Rule = (value: Value) => Error;
@@ -25,7 +27,7 @@ export const isEmpty = (value: Value): boolean =>
  */
 export const required: Rule = (value: Value) => {
   if (isEmpty(value)) {
-    return 'Value is required';
+    return i18n.t('localizedCore.validation.required');
   }
 };
 
@@ -58,7 +60,7 @@ export const optional =
  */
 export const number: Rule = (value) => {
   if (!Number(value)) {
-    return 'Value must be a number or infinity';
+    return i18n.t('localizedCore.validation.numberOrInfinity');
   }
 };
 
@@ -72,7 +74,7 @@ export const number: Rule = (value) => {
  */
 export const finite: Rule = (value: Value) => {
   if (!Number.isFinite(Number(value))) {
-    return 'Value must be a number';
+    return i18n.t('localizedCore.validation.number');
   }
 };
 
@@ -85,7 +87,7 @@ export const finite: Rule = (value: Value) => {
  */
 export const integer: Rule = (value: Value) => {
   if (!Number.isInteger(Number(value))) {
-    return 'Value must be an integer';
+    return i18n.t('localizedCore.validation.integer');
   }
 };
 
@@ -98,7 +100,7 @@ export const integer: Rule = (value: Value) => {
  */
 export const positive: Rule = (value: Value) => {
   if (Math.sign(Number(value)) !== 1) {
-    return 'Value must be positive';
+    return i18n.t('localizedCore.validation.positive');
   }
 };
 
@@ -116,7 +118,7 @@ export const positive: Rule = (value: Value) => {
 export function atLeast(min: number): Rule {
   return (value) => {
     if (Number(value) < min) {
-      return `Minimum allowed value is ${min}`;
+      return i18n.t('localizedCore.validation.minimum', { min });
     }
   };
 }
@@ -135,7 +137,7 @@ export function atLeast(min: number): Rule {
 export function atMost(max: number): Rule {
   return (value) => {
     if (Number(value) > max) {
-      return `Maximum allowed value is ${max}`;
+      return i18n.t('localizedCore.validation.maximum', { max });
     }
   };
 }
@@ -159,7 +161,7 @@ export function between(min: number, max: number): Rule {
 
   return (value) => {
     if (Number(value) < min || Number(value) > max) {
-      return `Value must be between ${min} and ${max}`;
+      return i18n.t('localizedCore.validation.between', { min, max });
     }
   };
 }

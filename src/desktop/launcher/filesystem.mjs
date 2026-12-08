@@ -2,6 +2,7 @@ import { dialog, shell } from 'electron';
 import { readFile, stat, unlink, writeFile } from 'fs/promises';
 import { temporaryWrite } from 'tempy';
 
+import desktopI18n from './localization.mjs';
 import { getMainWindow } from './main-window.mjs';
 
 // Object listing temporary files that were created by the main process.
@@ -13,7 +14,9 @@ const temporaryFiles = [];
 export async function openPath(filename) {
   const error = await shell.openPath(filename);
   if (error && error.length > 0) {
-    throw new Error(`Failed to open ${filename}: ${error}`);
+    throw new Error(
+      desktopI18n.t('localizedShell.failedToOpenFile', { filename, error })
+    );
   }
 }
 
@@ -28,7 +31,7 @@ export async function readBufferFromFile(options = {}) {
     const fileStat = await stat(filePaths[0]);
     if (fileStat.size > maxSize) {
       throw new Error(
-        `File too large; maximum allowed size is ${maxSize} bytes`
+        desktopI18n.t('localizedShell.fileTooLarge', { maxSize })
       );
     }
 
@@ -40,7 +43,7 @@ export async function removeTemporaryFile(filename) {
   const index = temporaryFiles.indexOf(filename);
   if (index === -1) {
     throw new Error(
-      `Cannot remove temporary file ${filename}; it was not created by the main process`
+      desktopI18n.t('localizedShell.cannotRemoveTemporaryFile', { filename })
     );
   }
 
