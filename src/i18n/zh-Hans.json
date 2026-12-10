@@ -491,6 +491,7 @@
     "lock": "锁定地图",
     "lockedRemovalWarning": "地图已锁定。请解锁地图后再删除所选要素。",
     "resetRotation": "重置旋转",
+    "sourceAmapSatellite": "高德卫星地图",
     "unlock": "解锁地图"
   },
   "mapCachingDialog": {

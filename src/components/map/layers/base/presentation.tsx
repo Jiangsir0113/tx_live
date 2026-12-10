@@ -21,6 +21,8 @@ import {
 
 import type { BaseLayerSettingsProps as CommonLayerSettingsProps } from '../types';
 
+import { amapTileProjection } from './amap-projection';
+
 // === Types ===
 
 export type LoadImageTileFunction = (tile: ImageTile, url: string) => void;
@@ -69,6 +71,9 @@ type LayerTypeProps = {
 
 export const LayerType = ({ children, type, zIndex }: LayerTypeProps) => {
   switch (type) {
+    case Source.AMAP_SATELLITE:
+      return <olLayer.Tile zIndex={zIndex}>{children}</olLayer.Tile>;
+
     case Source.MAPBOX.VECTOR:
     case Source.NEXTZEN:
       return (
@@ -113,6 +118,19 @@ export const LayerSource = ({
   const attributions = attributionsForSource(type);
 
   switch (type) {
+    case Source.AMAP_SATELLITE:
+      return (
+        <source.XYZ
+          attributions={attributions}
+          attributionsCollapsible={false}
+          crossOrigin='anonymous'
+          maxZoom={18}
+          projection={amapTileProjection}
+          reprojectionErrorThreshold={0.25}
+          url='https://webst02.is.autonavi.com/appmaptile?style=6&x={x}&y={y}&z={z}'
+        />
+      );
+
     case Source.OFFLINE:
       return <OfflineTileSource />;
 

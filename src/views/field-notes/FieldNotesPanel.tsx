@@ -1,16 +1,13 @@
 /**
- * @file Component for viewing, editing and exporting markdown notes.
+ * @file Component for editing and exporting Markdown notes.
  */
 
 import Save from '@mui/icons-material/Save';
 import IconButton from '@mui/material/IconButton';
 import formatDate from 'date-fns/format';
-import 'easymde/dist/easymde.min.css';
-import debounce from 'lodash-es/debounce';
-import { useCallback } from 'react';
+import type { KeyboardEvent } from 'react';
 import { useTranslation } from 'react-i18next';
 import { connect } from 'react-redux';
-import SimpleMDE from 'react-simplemde-editor';
 
 import { makeStyles } from '@skybrush/app-theme-mui';
 
@@ -19,119 +16,116 @@ import { updateFieldNotes } from '~/features/field-notes/slice';
 import type { RootState } from '~/store/reducers';
 import { writeTextToFile } from '~/utils/filesystem';
 
-const SIMPLE_MDE_OPTIONS = {
-  autoDownloadFontAwesome: false,
-  spellChecker: false,
-  toolbar: false,
-  status: false,
-  // Disable all the default hotkeys except for toggling bold and italic styles.
-  shortcuts: {
-    cleanBlock: null,
-    drawImage: null,
-    drawLink: null,
-    toggleBlockquote: null,
-    // toggleBold: null,
-    toggleCodeBlock: null,
-    toggleFullScreen: null,
-    toggleHeading1: null,
-    toggleHeading2: null,
-    toggleHeading3: null,
-    toggleHeading4: null,
-    toggleHeading5: null,
-    toggleHeading6: null,
-    toggleHeadingBigger: null,
-    toggleHeadingSmaller: null,
-    // toggleItalic: null,
-    toggleOrderedList: null,
-    togglePreview: null,
-    toggleSideBySide: null,
-    toggleUnorderedList: null,
-  },
-};
-
 const useStyles = makeStyles((theme) => ({
   editorWrapper: {
     height: '100%',
-    overflow: 'overlay',
-
-    '&:hover': {
-      '& + $saveIcon': {
-        opacity: 1,
-      },
-    },
-
-    '& .cm-s-easymde .cm-header-1': {
-      fontSize: 'calc(1.2rem + 0.4vw)',
-    },
-
-    '& .cm-s-easymde .cm-header-2': {
-      fontSize: 'calc(1.2rem + 0.3vw)',
-    },
-
-    '& .cm-s-easymde .cm-header-3': {
-      fontSize: 'calc(1.2rem + 0.2vw)',
-    },
-
-    '& .cm-s-easymde .cm-header-4': {
-      fontSize: 'calc(1.2rem + 0.1vw)',
-    },
-
-    '& .cm-s-easymde .cm-header-5': {
-      fontSize: '1.2rem',
-    },
-
-    '& .cm-s-easymde .cm-header-6': {
-      fontSize: '1.1rem',
+    position: 'relative',
+  },
+  editor: {
+    backgroundColor: theme.palette.background.paper,
+    border: 0,
+    boxSizing: 'border-box',
+    color: theme.palette.text.primary,
+    display: 'block',
+    font: 'inherit',
+    height: '100%',
+    padding: theme.spacing(1, 6, 1, 1),
+    resize: 'none',
+    width: '100%',
+    '&:focus-visible': {
+      outlineOffset: -2,
     },
   },
-
   saveIcon: {
     position: 'absolute',
     top: 0,
     right: 0,
-
-    opacity: 0,
-
-    '&:hover': {
-      opacity: 1,
-    },
-
-    transition: theme.transitions.create(['opacity'], {
-      duration: theme.transitions.duration.short,
-    }),
   },
 }));
 
 type Props = {
-  contents?: string;
+  contents: string;
   updateFieldNotes: (value: string) => void;
 };
 
 const FieldNotesPanel = ({ contents, updateFieldNotes }: Props) => {
   const { t } = useTranslation();
   const classes = useStyles();
+  const notes = typeof contents === 'string' ? contents : '';
 
-  const exportNotes = useCallback(() => {
+  const exportNotes = () => {
     void writeTextToFile(
-      contents ?? '',
+      notes,
       `notes_${formatDate(new Date(), 'yyyy-MM-dd_HH-mm-ss')}.md`,
       { title: t('localizedWorkflow.exportNotes') }
     );
-  }, [contents]);
+  };
+
+  const handleFormattingShortcut = (
+    event: KeyboardEvent<HTMLTextAreaElement>
+  ) => {
+    if (
+      event.nativeEvent.isComposing ||
+      !(event.ctrlKey || event.metaKey) ||
+      event.altKey ||
+      event.shiftKey
+    ) {
+      return;
+    }
+
+    const key = event.key.toLowerCase();
+    const marker = key === 'b' ? '**' : key === 'i' ? '_' : undefined;
+    if (!marker) {
+      return;
+    }
+
+    event.preventDefault();
+    event.stopPropagation();
+    const input = event.currentTarget;
+    const { value, selectionStart, selectionEnd } = input;
+    const selected = value.slice(selectionStart, selectionEnd);
+    const start = selectionStart - marker.length;
+    if (
+      start >= 0 &&
+      value.startsWith(marker, start) &&
+      value.startsWith(marker, selectionEnd)
+    ) {
+      input.setRangeText(
+        selected,
+        start,
+        selectionEnd + marker.length,
+        'select'
+      );
+    } else {
+      input.setRangeText(
+        `${marker}${selected}${marker}`,
+        selectionStart,
+        selectionEnd
+      );
+      input.setSelectionRange(
+        selectionStart + marker.length,
+        selectionEnd + marker.length
+      );
+    }
+
+    updateFieldNotes(input.value);
+  };
 
   return (
-    <>
-      <SimpleMDE
-        className={classes.editorWrapper}
-        options={SIMPLE_MDE_OPTIONS}
-        value={contents}
-        onChange={debounce(updateFieldNotes, 1000)}
+    <div className={classes.editorWrapper}>
+      <textarea
+        aria-label={t('view.field-notes')}
+        className={classes.editor}
+        value={notes}
+        onChange={(event) => updateFieldNotes(event.currentTarget.value)}
+        onKeyDown={handleFormattingShortcut}
       />
       <Tooltip
         content={t('fieldNotesPanel.exportNotesAsFile')}
         placement='left'
       >
         <IconButton
+          aria-label={t('fieldNotesPanel.exportNotesAsFile')}
           className={classes.saveIcon}
           size='large'
           onClick={exportNotes}
@@ -139,7 +133,7 @@ const FieldNotesPanel = ({ contents, updateFieldNotes }: Props) => {
           <Save />
         </IconButton>
       </Tooltip>
-    </>
+    </div>
   );
 };
 

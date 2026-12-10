@@ -7,10 +7,11 @@ import { getMapViewCenterPosition } from '~/selectors/map';
 import type { LonLat } from '~/utils/geography';
 
 import { updateWeatherData } from './actions';
-import { getWeatherDataLastUpdateTimestamp } from './selectors';
 import { setLastUpdateTimestamp, setLastUpdateAttemptTimestamp } from './slice';
 
-const MINUTES = 60 * 1000;
+const MAP_REFRESH_INTERVAL = 5 * 1000;
+const PERIODIC_REFRESH_INTERVAL = 30 * 60 * 1000;
+const RETRY_INTERVAL = 60 * 1000;
 
 /**
  * Saga related to the background update of the weather information from the
@@ -18,46 +19,54 @@ const MINUTES = 60 * 1000;
  */
 export default function* weatherSaga(): Generator {
   while (true) {
-    let successful: boolean | undefined;
-    const connected: boolean = yield select(isConnected);
-
-    if (connected) {
-      successful = false;
-      try {
-        yield put(setLastUpdateAttemptTimestamp(Date.now()));
-        const center: LonLat = yield select(getMapViewCenterPosition);
-        yield putResolve(updateWeatherData(center));
-        successful = true;
-      } catch {
-        /* do nothing, it was handled already by an error action in redux-promise-middleware */
-      }
-
-      if (successful) {
-        yield put(setLastUpdateTimestamp(Date.now()));
-      }
+    if (!(yield select(isConnected))) {
+      yield take(setCurrentServerConnectionState.type);
+      continue;
     }
 
-    // Calculate how much time we need to wait until the next update. We aim to
-    // update the weather info every 30 minutes; however, if 30 minutes has
-    // elapsed and there are still errors while querying, we try again once
-    // every minute only
-    const lastUpdatedAt: number | undefined = yield select(
-      getWeatherDataLastUpdateTimestamp
-    );
-    const timeUntilNextRefresh = lastUpdatedAt
-      ? lastUpdatedAt + 30 * MINUTES - Date.now()
-      : 0;
+    let lastCenter: LonLat | undefined;
+    let nextPeriodicRefreshAt = 0;
+    let nextMapRefreshAt = 0;
 
-    // TODO(ntamas): we must also update the weather display if the user scrolls
-    // to a new area on the map
-    yield race({
-      action: take([
-        // Trigger an update if the state of the server connection changes
-        setCurrentServerConnectionState.type,
-        // Also trigger an update if the user scrolls to a new position
-        updateMapViewSettings.type,
-      ]),
-      refresh: delay(Math.max(timeUntilNextRefresh, MINUTES)),
-    });
+    while (yield select(isConnected)) {
+      const center: LonLat = yield select(getMapViewCenterPosition);
+      const centerChanged =
+        lastCenter?.[0] !== center[0] || lastCenter?.[1] !== center[1];
+      const nextRefreshAt = centerChanged
+        ? Math.min(nextMapRefreshAt, nextPeriodicRefreshAt)
+        : nextPeriodicRefreshAt;
+      const wait = nextRefreshAt - Date.now();
+
+      if (wait > 0) {
+        const {
+          connectionChanged,
+        }: {
+          connectionChanged?: ReturnType<
+            typeof setCurrentServerConnectionState
+          >;
+        } = yield race({
+          connectionChanged: take(setCurrentServerConnectionState.type),
+          mapMoved: take(updateMapViewSettings.type),
+          refresh: delay(wait),
+        });
+        if (connectionChanged) {
+          break;
+        }
+        continue;
+      }
+
+      lastCenter = center;
+      yield put(setLastUpdateAttemptTimestamp(Date.now()));
+      try {
+        yield putResolve(updateWeatherData(center));
+        const updatedAt = Date.now();
+        nextPeriodicRefreshAt = updatedAt + PERIODIC_REFRESH_INTERVAL;
+        nextMapRefreshAt = updatedAt + MAP_REFRESH_INTERVAL;
+        yield put(setLastUpdateTimestamp(updatedAt));
+      } catch {
+        // The rejected action already records the error in the weather slice.
+        nextPeriodicRefreshAt = nextMapRefreshAt = Date.now() + RETRY_INTERVAL;
+      }
+    }
   }
 }

@@ -483,7 +483,8 @@
     "allOn": "全部開啟"
   },
   "map": {
-    "resetRotation": "重設旋轉"
+    "resetRotation": "重設旋轉",
+    "sourceAmapSatellite": "高德衛星地圖"
   },
   "mapCachingDialog": {
     "offlineMaps": "離線地圖"

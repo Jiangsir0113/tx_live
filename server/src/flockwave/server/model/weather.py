@@ -1,5 +1,6 @@
 from collections.abc import Awaitable, Callable
 from time import time
+from typing import TYPE_CHECKING
 
 from flockwave.gps.vectors import GPSCoordinate
 from flockwave.spec.schema import get_complex_object_schema
@@ -21,6 +22,9 @@ class Weather(metaclass=ModelMeta):
 
     class __meta__:
         schema = get_complex_object_schema("weather")
+
+    if TYPE_CHECKING:
+        json: dict[str, object]  # Defined by ModelMeta.
 
     def __init__(
         self, position: GPSCoordinate | None = None, timestamp: int | None = None

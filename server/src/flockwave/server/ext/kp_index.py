@@ -2,10 +2,9 @@
 values from a chosen data source.
 """
 
-from bisect import bisect
-from collections.abc import Awaitable, Callable, Iterable, Sequence
+from bisect import bisect_right
+from collections.abc import Awaitable, Callable, Sequence
 from datetime import datetime, timedelta, timezone
-from math import ceil, floor
 from time import monotonic
 from typing import ClassVar, Literal
 
@@ -13,6 +12,14 @@ import httpx
 from flockwave.gps.vectors import GPSCoordinate
 from pydantic import BaseModel, Field
 from trio import Lock, TooSlowError, fail_after, sleep_forever
+
+from flockwave.server.model.weather import Weather, WeatherProviderError
+
+_KP_INTERVAL = 3 * 60 * 60
+_NOAA_SAMPLE_MAX_AGE = 10 * 60
+_SOURCE_TIMEOUT = 1.75
+_CACHE_DURATION = 30 * 60
+_RETRY_DELAY = 60
 
 
 class KpIndexConfig(BaseModel):
@@ -32,9 +39,6 @@ class KpIndexConfig(BaseModel):
     )
 
 
-from flockwave.server.model.weather import Weather
-
-
 class KpIndexData:
     """Object representing the last Kp-index data downloaded from a data source.
     A single download typically yields Kp-index values for several dates; this
@@ -44,16 +48,8 @@ class KpIndexData:
 
     INVALID: ClassVar["KpIndexData"]
 
-    min_timestamp: int
-    """Smallest UNIX timestamp for which we have a valid Kp-index estimate."""
-
-    max_timestamp: int
-    """Largest UNIX timestamp for which we have a valid Kp-index estimate."""
-
     _timestamps: Sequence[int]
-    """Sorted list of timestamps; each timestamp refers to
-    the midpoint of an interval for which we have a Kp-index estimate.
-    """
+    """Sorted start times of the Kp-index estimates."""
 
     _values: Sequence[float]
     """List of Kp-index values, one value for each timestamp in the timestamp
@@ -61,123 +57,84 @@ class KpIndexData:
     """
 
     @classmethod
-    def from_midpoints_and_values(
-        cls, midpoints_and_values: Sequence[tuple[int, float]]
-    ):
-        """Creates a new dataset from a list of timestamps at interval midpoints,
-        and the corresponding Kp-index estimates.
-        """
-        result = cls()
-        timestamps, values = tuple(zip(*sorted(midpoints_and_values)))
-        result._timestamps = timestamps
-        result._values = values
-        result._update_min_max_timestamps()
+    def from_samples(cls, samples: Sequence[tuple[int, float]], *, valid_for: int):
+        """Creates a dataset from estimate timestamps, values and validity."""
+        result = cls(valid_for=valid_for)
+        if samples:
+            result._timestamps, result._values = zip(*sorted(samples))
         return result
 
-    def __init__(self):
+    def __init__(self, *, valid_for: int = 0):
         """Constructor.
 
         Creates an empty object that does not contain a Kp-index for any of the
         dates.
         """
-        self.min_timestamp = self.max_timestamp = 0
         self._timestamps = []
         self._values = []
+        self._valid_for = valid_for
 
-    def get_kp_index_for(self, timestamp: int) -> float | None:
-        """Returns an (estimated or definite) Kp-index for the given timestamp,
-        measured in seconds from the UNIX epoch, or `None` if there is no data
-        for the given timestamp.
-        """
-        if not self._timestamps:
-            return None
-
-        if timestamp < self.min_timestamp or timestamp > self.max_timestamp:
-            return None
-
-        index = bisect(self._timestamps, timestamp)
-
-        if index >= len(self._timestamps):
-            return self._values[-1]
-
-        if index <= 0:
-            return self._values[0]
-
-        diff_before = timestamp - self._timestamps[index - 1]
-        diff_after = self._timestamps[index] - timestamp
-        if diff_before <= diff_after:
-            return self._values[index - 1]
-        else:
-            return self._values[index]
-
-    def _update_min_max_timestamps(self) -> None:
-        """Updates the minimum and maximum timestamps of the object based on the
-        stored midpoints, assuming that the intervals are sorted and
-        non-overlapping but they touch each other at the boundaries.
-        """
-        ts = self._timestamps
-        if not ts:
-            self.min_timestamp = self.max_timestamp = 0
-        else:
-            self.min_timestamp = int(floor(ts[0] - (ts[1] - ts[0]) / 2))
-            self.max_timestamp = int(ceil(ts[-1] + (ts[-1] - ts[-2]) / 2))
-
-        # Make the max timestamp at least 24 hours larger than the end of the
-        # last interval; this is to allow forecasting into the future for a
-        # few more hours.
-        self.max_timestamp += 24 * 60 * 60
+    def get_sample(self, timestamp: int) -> tuple[float, int] | None:
+        """Returns the Kp-index value and its expiry if valid at the given time."""
+        index = bisect_right(self._timestamps, timestamp) - 1
+        if index >= 0:
+            expires_at = self._timestamps[index] + self._valid_for
+            if timestamp < expires_at:
+                return self._values[index], expires_at
+        return None
 
 
 KpIndexData.INVALID = KpIndexData()
 
 data_lock: Lock = Lock()
 last_data: KpIndexData = KpIndexData.INVALID
-data_valid_until: float = monotonic() - 1
+next_fetch_at: float = monotonic() - 1
 selected_data_provider: str = ""
 
 data_providers: dict[str, Callable[[], Awaitable[KpIndexData]]] = {}
-"""Mapping from data source names to callables that can be called with a
-single timestamp and return the corresponding Kp-index data."""
+"""Mapping from data source names to callables returning Kp-index data."""
 
 
-async def fetch_kp_index_now() -> None:
-    """Fetches and stores an up-to-date Kp-index data from the configured data
-    source, updating the validity timestamp.
-    """
-    global \
-        data_lock, \
-        data_providers, \
-        data_valid_until, \
-        last_data, \
-        selected_data_provider
+async def fetch_kp_index_now(timestamp: int) -> None:
+    """Refreshes the Kp-index data, trying the configured source first."""
+    global next_fetch_at, last_data
 
-    # if another task is already updating the Kp-index, exit now and do not
-    # do anything
-    if data_lock.locked():
+    selected = selected_data_provider
+    if not selected:
         return
 
     async with data_lock:
-        try:
-            func = data_providers[selected_data_provider]
-            last_data = await func()
-            data_valid_until = monotonic() + 3600  # cache for 30 minutes
-        except Exception:
-            # There was an error; we cache it for 10 seconds and then try again
-            # if the user asks again
-            last_data = KpIndexData.INVALID
-            data_valid_until = monotonic() + 10
+        if selected != selected_data_provider or monotonic() < next_fetch_at:
+            return
+
+        alternate = "noaa" if selected == "potsdam" else "potsdam"
+        for source in (selected, alternate):
+            try:
+                with fail_after(_SOURCE_TIMEOUT):
+                    data = await data_providers[source]()
+            except (httpx.HTTPError, TooSlowError, ValueError):
+                continue
+
+            sample = data.get_sample(timestamp)
+            if sample is not None:
+                if selected_data_provider == selected:
+                    _, expires_at = sample
+                    last_data = data
+                    next_fetch_at = monotonic() + min(
+                        _CACHE_DURATION, expires_at - timestamp
+                    )
+                return
+
+        if selected_data_provider == selected:
+            next_fetch_at = monotonic() + _RETRY_DELAY
 
 
-async def _fetch_text_file_from_http(url: str) -> Iterable[str]:
-    """Fetches a text file from an HTTP URL, following redirects appropriately
-    and raising exceptions as needed.
-
-    Returns the lines in the text file as an iterable.
-    """
+async def _fetch_from_http(url: str) -> httpx.Response:
+    """Fetches the Kp-index feed and raises on errors."""
     async with httpx.AsyncClient() as client:
         response = await client.get(url, follow_redirects=True)
         response.raise_for_status()
-        return response.text.split("\n")
+        return response
 
 
 async def _fetch_kp_index_from_noaa() -> KpIndexData:
@@ -186,33 +143,29 @@ async def _fetch_kp_index_from_noaa() -> KpIndexData:
     """
     entries: list[tuple[int, float]] = []
 
-    url = "https://services.swpc.noaa.gov/text/daily-geomagnetic-indices.txt"
-    lines = await _fetch_text_file_from_http(url)
+    url = "https://services.swpc.noaa.gov/json/planetary_k_index_1m.json"
+    rows = (await _fetch_from_http(url)).json()
+    if not isinstance(rows, list):
+        raise ValueError("Invalid NOAA Kp-index response")
 
-    for line in lines:
-        # Ignore empty, header and comment lines. Basically we only need
-        # lines starting with "2" because that's the first digit of the date.
-        line = line.strip()
-        if not line or not line.startswith("2"):
+    for entry in rows:
+        if not isinstance(entry, dict):
             continue
 
-        # Parse date, skip invalid lines
+        time_tag, kp_index = entry.get("time_tag"), entry.get("estimated_kp")
+        if not isinstance(time_tag, str) or not isinstance(kp_index, (int, float)):
+            continue
         try:
-            date = datetime.strptime(line[:10], "%Y %m %d").replace(tzinfo=timezone.utc)
-        except Exception:
+            date = datetime.fromisoformat(time_tag)
+        except ValueError:
             continue
 
-        # Kp-index values are from char 63, 2 character per Kp-index
-        values = [int(line[x : (x + 2)]) for x in range(63, 79, 2)]
-        date += timedelta(hours=1.5)
-        dt = timedelta(hours=3)
+        if 0 <= kp_index <= 9:
+            if date.tzinfo is None:
+                date = date.replace(tzinfo=timezone.utc)
+            entries.append((int(date.timestamp()), kp_index))
 
-        for value in values:
-            if value >= 0:
-                entries.append((int(date.timestamp()), value))
-            date += dt
-
-    return KpIndexData.from_midpoints_and_values(entries)
+    return KpIndexData.from_samples(entries, valid_for=_NOAA_SAMPLE_MAX_AGE)
 
 
 async def _fetch_kp_index_from_potsdam() -> KpIndexData:
@@ -221,8 +174,9 @@ async def _fetch_kp_index_from_potsdam() -> KpIndexData:
     """
     entries: list[tuple[int, float]] = []
 
-    url = "http://www-app3.gfz-potsdam.de/kp_index/Kp_ap_nowcast.txt"
-    lines = await _fetch_text_file_from_http(url)
+    url = "https://kp.gfz.de/fileadmin/files_for_gfz_cms/Kp_ap_nowcast.txt"
+    lines = (await _fetch_from_http(url)).text.splitlines()
+    epoch = datetime(1932, 1, 1, tzinfo=timezone.utc)
 
     for line in lines:
         # Ignore empty and comment lines
@@ -236,60 +190,41 @@ async def _fetch_kp_index_from_potsdam() -> KpIndexData:
         if len(parts) < 8:
             continue
 
-        # Parse days since 1932-01-01 00:00 UTC to midpoint of interval, skip
-        # invalid lines
-        try:
-            days_to_midpoint = float(parts[6])
-        except ValueError:
-            continue
-
-        # Parse Kp index, skip invalid lines
+        # The seventh column gives the midpoint in days since 1932-01-01 UTC.
         try:
             kp_index = float(parts[7])
-        except ValueError:
+            dt = epoch + timedelta(days=float(parts[6]))
+        except (OverflowError, ValueError):
             continue
-        if kp_index < 0 or kp_index >= 200:
-            continue
+        if 0 <= kp_index <= 9:
+            entries.append((int(dt.timestamp()) - _KP_INTERVAL // 2, kp_index))
 
-        dt = datetime(1932, 1, 1) + timedelta(days=days_to_midpoint)
-        entries.append((int(dt.replace(tzinfo=timezone.utc).timestamp()), kp_index))
-
-    return KpIndexData.from_midpoints_and_values(entries)
+    return KpIndexData.from_samples(entries, valid_for=_KP_INTERVAL)
 
 
 async def provide_kp_index(weather: Weather, position: GPSCoordinate | None) -> None:
     """Extends the given weather object with the planetary Kp index estimate
     at the timestamp corresponding to the weather object.
     """
-    global data_valid_until, last_data
-
     if getattr(weather, "kpIndex", None) is not None:
         return
 
-    now = monotonic()
-    if now > data_valid_until:
-        try:
-            with fail_after(1):
-                await fetch_kp_index_now()
-        except TooSlowError:
-            # Thread was not cancelled, it is still running in the background.
-            # Eventually it will also set last_data and update the timestamp,
-            # but we want to return something fast
-            now = monotonic()
-            if now > data_valid_until:
-                last_data = KpIndexData.INVALID
-                data_valid_until = monotonic() + 10
+    timestamp = int(weather.timestamp)
+    if monotonic() >= next_fetch_at:
+        await fetch_kp_index_now(timestamp)
 
-    kp_index = last_data.get_kp_index_for(int(weather.timestamp))
-    if kp_index is not None:
-        weather.kpIndex = kp_index  # type: ignore
+    sample = last_data.get_sample(timestamp)
+    if sample is None:
+        raise WeatherProviderError("Current Kp index unavailable")
+    kp_index, _ = sample
+    weather.kpIndex = kp_index  # type: ignore
 
 
 def set_selected_data_provider(value: str | None) -> None:
     """Sets the data provider that we use to retrieve the Kp index estimate from.
     Invalidates data fetched earlier if the data provider changes.
     """
-    global selected_data_provider, last_data, data_valid_until
+    global selected_data_provider, last_data, next_fetch_at
 
     value = value or ""
 
@@ -297,13 +232,11 @@ def set_selected_data_provider(value: str | None) -> None:
         return
 
     last_data = KpIndexData.INVALID
-    data_valid_until = monotonic() - 1
+    next_fetch_at = monotonic() - 1
     selected_data_provider = value
 
 
 async def run(app, configuration: KpIndexConfig):
-    global selected_data_provider
-
     set_selected_data_provider(configuration.source)
 
     id = f"kpIndex:{selected_data_provider}"

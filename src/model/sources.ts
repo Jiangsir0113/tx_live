@@ -16,6 +16,8 @@ import APIKeys from '~/APIKeys';
  */
 // eslint-disable-next-line @typescript-eslint/no-namespace
 export namespace Source {
+  export const AMAP_SATELLITE = 'amap.satellite';
+
   export enum BING {
     AERIAL_WITH_LABELS = 'bingMaps.aerialWithLabels',
     ROAD = 'bingMaps.road',
@@ -55,6 +57,7 @@ export namespace Source {
     | GOOGLE
     | MAPBOX
     | MAPTILER
+    | typeof AMAP_SATELLITE
     | typeof NEXTZEN
     | typeof OFFLINE
     | typeof OSM
@@ -65,6 +68,7 @@ export namespace Source {
  * Constant containing all the sources in the order preferred on the UI.
  */
 export const Sources: Source.Source[] = [
+  Source.AMAP_SATELLITE,
   Source.OSM,
   Source.STAMEN.TERRAIN,
   Source.OFFLINE,
@@ -135,6 +139,11 @@ const visualRepresentationsForSources: Record<
   Source.Source,
   { label: string; attributions?: string | string[] }
 > = {
+  [Source.AMAP_SATELLITE]: {
+    label: 'map.sourceAmapSatellite',
+    attributions:
+      '© <a href="https://a.amap.com/pc/static/page/info.html">AutoNavi</a> · GS(2025)1807',
+  },
   [Source.BING.AERIAL_WITH_LABELS]: {
     label: 'localizedWorkflow.sourceBingMapsAerialWithLabels',
   },

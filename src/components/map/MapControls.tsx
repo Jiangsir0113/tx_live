@@ -32,7 +32,7 @@ const MapControlsPresentation = ({
   <>
     {(showZoom ?? true) && <control.Zoom />}
     {(showAttribution ?? true) && (
-      <control.Attribution collapsed collapsible collapseLabel='&laquo;' />
+      <control.Attribution collapsed collapseLabel='&laquo;' />
     )}
     {(showMouseCoordinates ?? defaultDisplaySettings.showMouseCoordinates) && (
       <control.MousePosition

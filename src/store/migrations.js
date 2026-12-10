@@ -8,6 +8,8 @@ import {
   LIPO_FULL_CHARGE_VOLTAGE,
   LIPO_LOW_VOLTAGE_THRESHOLD,
 } from '~/model/constants';
+import { LayerType } from '~/model/layers';
+import { Source } from '~/model/sources';
 
 const migrations = {
   2: createNextState((state) => {
@@ -25,6 +27,15 @@ const migrations = {
         type: BatteryThresholdType.VOLTAGE,
         value: state.safety.settings.lowBatteryVoltage,
       };
+    }
+  }),
+  4: createNextState((state) => {
+    const baseLayer = state.map?.layers?.byId?.base;
+    if (
+      baseLayer?.type === LayerType.BASE &&
+      baseLayer.parameters?.source === Source.OSM
+    ) {
+      baseLayer.parameters.source = Source.AMAP_SATELLITE;
     }
   }),
 };

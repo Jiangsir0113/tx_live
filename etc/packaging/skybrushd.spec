@@ -17,11 +17,16 @@ brand_webui_data = run_path(str(packaging_root / "webui_branding.py"))["brand_we
 
 datas, extension_imports = collect_entry_point("skybrush.server.ext")
 binaries = []
-hiddenimports = ["flockwave.server.config", *extension_imports]
+hiddenimports = ["flockwave.server.config", "igrf_model.data", *extension_imports]
 hiddenimports.extend(collect_submodules("flockwave.server.ext"))
 datas.extend(copy_metadata("flockwave-server", recursive=True))
 datas.extend(collect_data_files("flockwave.server"))
 datas.extend(collect_data_files("flockwave.spec"))
+
+igrf_data = collect_data_files("igrf_model", includes=["data/igrf13.txt"])
+if not igrf_data:
+    raise FileNotFoundError("IGRF13 coefficients missing from igrf-model")
+datas.extend(igrf_data)
 
 python_license = Path(sys.base_prefix) / "LICENSE.txt"
 if python_license.is_file():

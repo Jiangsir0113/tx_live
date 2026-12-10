@@ -136,9 +136,9 @@ const baseline: Config = {
     },
 
     view: {
-      position: [19 as Longitude, 47.5 as Latitude],
+      position: [105 as Longitude, 35 as Latitude],
       angle: '0',
-      zoom: 11,
+      zoom: 4,
     },
   },
 

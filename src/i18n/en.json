@@ -492,6 +492,7 @@
     "lock": "Lock the map",
     "lockedRemovalWarning": "The map is locked; unlock it to remove the selected features.",
     "resetRotation": "Reset rotation",
+    "sourceAmapSatellite": "AMap satellite",
     "unlock": "Unlock the map"
   },
   "mapCachingDialog": {

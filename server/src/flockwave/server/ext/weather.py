@@ -58,15 +58,19 @@ async def handle_WTH_AT(message: FlockwaveMessage, sender: Client, hub: MessageH
     if registry.num_entries > 0:
         gps_coordinate = GPSCoordinate.from_json(position)
         weather = Weather(position=gps_coordinate)
+        initial_fields = set(weather.json)
+        error = None
         for provider in registry.iter_providers_by_priority():
             try:
                 await _call_provider(provider, weather, gps_coordinate)
             except PositionNotSupportedError:
                 continue
             except Exception as ex:
-                return hub.acknowledge(
-                    message, outcome=False, reason=str(ex) or type(ex).__name__
-                )
+                if error is None:
+                    error = str(ex) or type(ex).__name__
+
+        if error is not None and weather.json.keys() <= initial_fields:
+            return hub.acknowledge(message, outcome=False, reason=error)
         body["weather"] = weather
 
     return body

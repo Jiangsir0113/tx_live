@@ -1,6 +1,6 @@
 {
   "name": "@skybrush/live",
-  "version": "2.16.2",
+  "version": "2.16.3",
   "productName": "天璇航宇编队表演地面站",
   "description": "无人机编队表演地面站",
   "main": "launcher.bundle.js",
@@ -89,6 +89,7 @@
     "final-form": "^5.0.1",
     "final-form-calculate": "^2.0.0",
     "formatcoords": "^1.1.3",
+    "gcoord": "1.0.7",
     "golden-layout": "^1.5.9",
     "http-headers": "^3.0.2",
     "https-browserify": "^1.0.0",
