@@ -623,7 +623,7 @@
     "fileToShowTooltip": "需要包含位置数据的表演文件",
     "fitCoordinateSysToCurrentDrone": "根据无人机当前位置调整坐标系",
     "mapToShow": "地图 ➜ 表演",
-    "preTakeoffAltitudeWarning": "配置的海拔高度参考值为 {{amslReference}}，但 {{sampleCount}} 架地面无人机的平均海拔高度为 {{averageGroundAMSL}}。差值：{{difference}} < {{threshold}}。",
+    "preTakeoffAltitudeWarning": "配置的海拔高度参考值为 {{amslReference}}，但 {{sampleCount}} 架地面无人机的平均海拔高度为 {{averageGroundAMSL}}。差值：{{difference}} > {{threshold}}。",
     "setToAverageAMSL": "设置为活跃无人机的平均海拔高度",
     "showCoordinateSystemAppliedToMap": "已将表演坐标系应用于地图。",
     "showCoordinateSystemUpdatedFromFile": "已使用表演文件更新表演坐标系。",
@@ -834,7 +834,7 @@
     "updateFailed": "更新预设失败"
   },
   "rtkSetupDialog": {
-    "startNewSurvey": "更新预设失败"
+    "startNewSurvey": "开始新测量"
   },
   "rtkStatus": {
     "long": {
@@ -1769,7 +1769,7 @@
     "onlyMultiple": "当操作可能影响多架无人机时，进行二次确认"
   },
   "uavToolbar": {
-    "fitAllFeaturesIntoView": "参数检查",
+    "fitAllFeaturesIntoView": "缩放至所有无人机",
     "fitSelectionIntoView": "调整视图以完整显示所选对象"
   },
   "unit": {

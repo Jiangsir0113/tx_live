@@ -12,6 +12,7 @@ import {
   setColorAndUpdateServerIfActive,
 } from '~/features/light-control/actions';
 import { getCurrentColorInLightControlPanel } from '~/features/light-control/selectors';
+import { isConnected } from '~/features/servers/selectors';
 import type { RootState } from '~/store/reducers';
 
 type LightButtonProps = Omit<
@@ -46,6 +47,10 @@ const useStyles = makeStyles((theme) => ({
     flexDirection: 'column',
     height: '100%',
     padding: theme.spacing(1),
+
+    '&[inert]': {
+      opacity: theme.palette.action.disabledOpacity,
+    },
 
     '& .react-colorful': {
       borderRadius: theme.shape.borderRadius,
@@ -89,6 +94,7 @@ const useStyles = makeStyles((theme) => ({
 
 type Props = {
   color: string;
+  connected: boolean;
   onSetColor: (color: string) => void;
   onSetColorAndActivate: (color: string) => void;
 };
@@ -99,13 +105,20 @@ type Props = {
  */
 const LightControlGrid = ({
   color,
+  connected,
   onSetColor,
   onSetColorAndActivate,
 }: Props) => {
   const { t } = useTranslation();
   const classes = useStyles();
+  const onColorChange = (newColor: string) => {
+    if (connected) {
+      onSetColor(newColor);
+    }
+  };
+
   return (
-    <Box className={classes.root}>
+    <Box className={classes.root} inert={!connected}>
       <Box className={classes.grid}>
         <LightButton
           color='#000000'
@@ -126,7 +139,7 @@ const LightControlGrid = ({
         <LightButton
           color='#ffffff'
           label={t('lightControlGrid.allOn')}
-          style={{ gridColumn: '5 / span 3' }}
+          style={{ gridColumn: '5 / -1' }}
           onClick={onSetColorAndActivate}
         />
         <LightButton color='#ff0000' onClick={onSetColorAndActivate} />
@@ -139,13 +152,13 @@ const LightControlGrid = ({
       <HexColorPicker
         className={classes.picker}
         color={color}
-        onChange={onSetColor}
+        onChange={onColorChange}
       />
       <HexColorInput
         prefixed
         className={classes.textField}
         color={color}
-        onChange={onSetColor}
+        onChange={onColorChange}
       />
     </Box>
   );
@@ -155,6 +168,7 @@ export default connect(
   // mapStateToProps
   (state: RootState) => ({
     color: getCurrentColorInLightControlPanel(state),
+    connected: isConnected(state),
   }),
   // mapDispatchToProps
   {

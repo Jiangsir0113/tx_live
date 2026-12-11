@@ -90,14 +90,12 @@ const PreflightStatusResults = ({
                   status={getSemanticsForPreflightCheckResult(item.result)}
                 />
                 <ListItemText
-                  primary={
-                    message ||
+                  primary={item.label || item.id}
+                  secondary={
+                    item.message ||
                     (item.result === 'pass'
-                      ? item.label
-                      : `${item.label} — ${describePreflightCheckResult(
-                          item.result,
-                          t
-                        )}`)
+                      ? undefined
+                      : describePreflightCheckResult(item.result, t))
                   }
                 />
               </ListItem>

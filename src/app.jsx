@@ -166,7 +166,7 @@ const App = ({ onFirstRender }) => (
 
       <LanguageWatcher />
       <UIScaleWatcher />
-      <MissionProgressObserver />
+      {hasFeature('missionEditor') && <MissionProgressObserver />}
       <ShowFileWatcher />
 
       <dialogs.AppSettingsDialog />
