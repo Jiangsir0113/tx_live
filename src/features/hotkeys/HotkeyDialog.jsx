@@ -104,7 +104,15 @@ const HotkeyDialog = ({ onClose, open }) => {
             {Object.keys(hotkeys || {}).map(
               (hotkey) =>
                 hotkeys[hotkey].group !== HotkeyGroup.HIDDEN && (
-                  <HotkeyRow key={hotkey} {...hotkeys[hotkey]} />
+                  <HotkeyRow
+                    key={hotkey}
+                    {...hotkeys[hotkey]}
+                    name={
+                      hotkey === 'SEND_TAKEOFF_COMMAND'
+                        ? i18n.t('singleUAVControl.takeoff')
+                        : hotkeys[hotkey].name
+                    }
+                  />
                 )
             )}
           </TableBody>

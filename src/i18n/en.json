@@ -1460,6 +1460,36 @@
   "sidebar": {
     "missionType": "Mission type: ({{missionType}})"
   },
+  "singleUAVControl": {
+    "altitudePreset": "{{altitude}} m",
+    "changeMode": "Change flight mode",
+    "commandFailed": "The command failed. {{reason}}",
+    "commandSent": "Command sent",
+    "commandUnsupported": "The connected server does not support {{command}}.",
+    "connection": "Server {{address}} ({{profile}})",
+    "connectionChanged": "The server connection changed. Open the command again.",
+    "connectionRequired": "Connect to a server before issuing this command.",
+    "currentMode": "Current flight mode {{mode}}",
+    "invalidAltitude": "Enter a height from {{min}} to {{max}} m.",
+    "managedConnection": "Server {{address}} ({{profile}}, PID {{pid}})",
+    "modes": {
+      "althold": "Altitude hold (AltHold)",
+      "guided": "Guided",
+      "land": "Land",
+      "loiter": "Loiter",
+      "poshold": "Position hold (PosHold)",
+      "rtl": "Return to launch (RTL)",
+      "stabilize": "Stabilize"
+    },
+    "noModeTelemetry": "No flight mode telemetry",
+    "relativeAltitude": "Relative takeoff height (m)",
+    "requestedMode": "Requested flight mode {{mode}}",
+    "selectionRequired": "Select one online UAV. This command is unavailable in broadcast mode.",
+    "takeoff": "Take off with adjustable height",
+    "targetOffline": "The target UAV is offline.",
+    "unknownAddress": "Unknown address",
+    "virtualModeUnsupported": "Simulation does not support this flight mode."
+  },
   "sorting": {
     "ascending": "Ascending",
     "descending": "Descending",

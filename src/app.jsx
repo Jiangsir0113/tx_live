@@ -41,6 +41,7 @@ import ServerManagementConnection from './features/server-management/ServerManag
 import ShowConfiguratorDialog from './features/show-configurator/ShowConfiguratorDialog';
 import Sidebar from './features/sidebar/Sidebar';
 import Notifications from './features/snackbar/Notifications';
+import SingleUAVCommandDialog from './features/uav-control/SingleUAVCommandDialog';
 import SwapDronesDialog from './features/uavs/swapping/SwapDronesDialog';
 import UAVDetailsDialog from './features/uavs/UAVDetailsDialog';
 import UploadDialog from './features/upload/UploadDialog';
@@ -174,6 +175,7 @@ const App = ({ onFirstRender }) => (
       <dialogs.DeauthenticationDialog />
       {hasFeature('mapFeatures') && <dialogs.FeatureEditorDialog />}
       <dialogs.FlyToTargetDialog />
+      <SingleUAVCommandDialog />
       <dialogs.GlobalErrorDialog />
       <dialogs.LayerSettingsDialog />
       <dialogs.ServerSettingsDialog />

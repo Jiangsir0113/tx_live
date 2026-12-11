@@ -13,6 +13,7 @@ import { selectAllUAVs } from '~/features/selection/slice';
 import { toggleDeveloperMode } from '~/features/session/actions';
 import { isBroadcast } from '~/features/session/selectors';
 import { handlers as showConfiguratorHandlers } from '~/features/show-configurator/hotkeys';
+import { requestSingleUAVTakeoff } from '~/features/uav-control/single-uav-commands';
 import { requestRemovalOfSelectedUAVs } from '~/features/uavs/actions';
 import { openUAVDetailsDialog } from '~/features/uavs/details';
 import { getSelectedUAVIds, getUAVIdList } from '~/features/uavs/selectors';
@@ -160,7 +161,7 @@ export default connect(
         SEND_FLASH_LIGHTS_COMMAND: handlePendingUAVIdThenDispatch(
           callUAVActionOnSelection('flashLight')
         ),
-        SEND_TAKEOFF_COMMAND: callUAVActionOnSelection('takeOff'),
+        SEND_TAKEOFF_COMMAND: requestSingleUAVTakeoff,
         SEND_LANDING_COMMAND: callUAVActionOnSelection('land'),
         SEND_POSITION_HOLD_COMMAND: callUAVActionOnSelection('holdPosition'),
         SEND_RTH_COMMAND: callUAVActionOnSelection('returnToHome'),

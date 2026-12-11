@@ -30,7 +30,7 @@ from flockwave.server.command_handlers import (
     create_test_command_handler,
     create_version_command_handler,
 )
-from flockwave.server.errors import NotSupportedError
+from flockwave.server.errors import CommandInvocationError, NotSupportedError
 from flockwave.server.model.commands import (
     Progress,
     ProgressEvents,
@@ -442,7 +442,10 @@ class VirtualUAV(UAVBase):
             self.start_motors()
 
         if self._state is VirtualUAVState.TAKEOFF:
-            if old_state is VirtualUAVState.LANDED:
+            if (
+                old_state is VirtualUAVState.LANDED
+                and self._mission_started_at is not None
+            ):
                 # Start following the trajectory if we have one
                 if self._trajectory is not None:
                     self._trajectory_player = TrajectoryPlayer(
@@ -790,7 +793,12 @@ class VirtualUAV(UAVBase):
             # ourselves as landed.
             eps = 0.2
             if state is VirtualUAVState.TAKEOFF:
-                if self._position_xyz.z > max(eps, self.takeoff_altitude - eps):
+                reached_takeoff_altitude = (
+                    self._position_xyz.z >= self._target_xyz.z - 1e-6
+                    if self._mission_started_at is None
+                    else self._position_xyz.z > max(eps, self.takeoff_altitude - eps)
+                )
+                if reached_takeoff_altitude:
                     self.state = VirtualUAVState.AIRBORNE
             elif state is VirtualUAVState.LANDING:
                 if dist_z < eps * 0.5:
@@ -881,8 +889,8 @@ class VirtualUAV(UAVBase):
             self._trajectory_player = None
             self._trajectory_transformation = None
 
-    def takeoff(self) -> None:
-        """Starts a simulated take-off with the virtual UAV."""
+    def takeoff(self, *, altitude: float | None = None) -> None:
+        """Starts a simulated takeoff, optionally to a manual target height."""
         if self.sleeping:
             return
 
@@ -892,13 +900,21 @@ class VirtualUAV(UAVBase):
         if not self.armed:
             return
 
-        self._mission_started_at = monotonic()
-
-        if self._target_xyz is None:
+        if altitude is not None:
+            # Keep the uploaded show available for the next scheduled launch.
+            self._mission_started_at = None
+            self._trajectory_player = None
             self._target_xyz = self._position_xyz.copy()
-        self._target_xyz.z = self.takeoff_altitude
+            self._target_xyz.z = altitude
+        else:
+            self._mission_started_at = monotonic()
+            if self._target_xyz is None:
+                self._target_xyz = self._position_xyz.copy()
+            self._target_xyz.z = self.takeoff_altitude
 
         self.state = VirtualUAVState.TAKEOFF
+        if altitude is not None:
+            self.update_status(mode="guided")
 
     def _initialize_device_tree_node(self, node: ObjectNode) -> None:
         self.battery = VirtualBattery(
@@ -1098,6 +1114,30 @@ class VirtualUAVDriver(UAVDriver[VirtualUAV]):
         """Throws a synchronous exception."""
         raise RuntimeError("Sync exception raised")
 
+    def handle_command_mode(self, uav: VirtualUAV, mode: str | None = None) -> str:
+        """Returns the mode or starts the corresponding simulated behavior."""
+        if mode is None:
+            return uav.status.mode or "unknown mode"
+        if not isinstance(mode, str):
+            raise CommandInvocationError("Flight mode must be a name")
+
+        mode = mode.strip().lower()
+        if mode not in ("guided", "loiter", "rtl", "land"):
+            raise NotSupportedError(
+                f"Simulation does not support this flight mode: {mode}"
+            )
+        if uav.state is not VirtualUAVState.AIRBORNE:
+            raise CommandInvocationError("The simulated UAV is not airborne")
+
+        if mode == "rtl":
+            self._send_return_to_home_signal_single(uav)
+        elif mode == "land":
+            uav.land()
+        else:
+            uav.hold_position()
+        uav.update_status(mode="rth" if mode == "rtl" else mode)
+        return f"Mode changed to {mode!r}"
+
     async def handle_command_progress(self, uav: VirtualUAV):
         """Dummy command that can be used to test progress reports sent
         during the execution of a command.
@@ -1139,6 +1179,27 @@ class VirtualUAVDriver(UAVDriver[VirtualUAV]):
             yield Progress(percentage=i * 10)
 
         yield "Result."
+
+    def handle_command_takeoff(
+        self, uav: VirtualUAV, altitude: float | str = 2.5
+    ) -> str:
+        """Arms the virtual UAV and starts a manual takeoff to the given height."""
+        try:
+            height = None if isinstance(altitude, bool) else float(altitude)
+        except (TypeError, ValueError, OverflowError):
+            height = None
+        if height is None or not 0.5 <= height <= 120:
+            raise CommandInvocationError(
+                "Takeoff altitude must be between 0.5 and 120 m"
+            )
+
+        if not uav.arm_if_on_ground():
+            raise CommandInvocationError(
+                "The simulated UAV cannot be armed on the ground"
+            )
+
+        uav.takeoff(altitude=height)
+        return f"Takeoff to {height:g} m requested"
 
     handle_command_test = create_test_command_handler(("motor", "led"))
 

@@ -15,12 +15,24 @@ import ActionPowerSettingsNew from '@mui/icons-material/PowerSettingsNew';
 import Refresh from '@mui/icons-material/Refresh';
 import Divider from '@mui/material/Divider';
 import ListItemIcon from '@mui/material/ListItemIcon';
+import ListItemText from '@mui/material/ListItemText';
 import MenuItem from '@mui/material/MenuItem';
 import PropTypes from 'prop-types';
 import { Translation } from 'react-i18next';
 
 import ContextMenu from '~/components/ContextMenu';
 import * as messaging from '~/utils/messaging';
+
+const getTakeoffUnavailableMessage = (t, reason) => {
+  switch (reason) {
+    case 'offline':
+      return t('singleUAVControl.targetOffline');
+    case 'connection':
+      return t('singleUAVControl.connectionRequired');
+    default:
+      return t('singleUAVControl.selectionRequired');
+  }
+};
 
 /**
  * Context menu that shows the menu items that should appear when the
@@ -32,8 +44,11 @@ class MapContextMenu extends React.Component {
     contextProvider: PropTypes.func,
     mapLocked: PropTypes.bool,
     openUAVDetailsDialog: PropTypes.func,
+    requestTakeoff: PropTypes.func,
     setShowCoordinateSystemOrigin: PropTypes.func,
     showFlyToTargetDialog: PropTypes.func,
+    takeoffTarget: PropTypes.string,
+    takeoffUnavailableReason: PropTypes.string,
   };
 
   constructor() {
@@ -58,7 +73,7 @@ class MapContextMenu extends React.Component {
   };
 
   render() {
-    const { mapLocked } = this.props;
+    const { mapLocked, takeoffTarget, takeoffUnavailableReason } = this.props;
 
     return (
       <Translation>
@@ -71,6 +86,10 @@ class MapContextMenu extends React.Component {
               const result = [];
               const hasSelectedUAVs = selectedUAVIds?.length > 0;
               const hasSingleSelectedUAV = selectedUAVIds?.length === 1;
+              const canTakeoff =
+                hasSingleSelectedUAV &&
+                takeoffTarget !== undefined &&
+                selectedUAVIds[0] === takeoffTarget;
 
               if (hasSelectedUAVs) {
                 result.push(
@@ -98,12 +117,25 @@ class MapContextMenu extends React.Component {
                   <MenuItem
                     key='takeoff'
                     dense
-                    onClick={this._takeoffSelectedUAVs}
+                    disabled={!canTakeoff}
+                    onClick={this._requestTakeoff}
                   >
                     <ListItemIcon>
                       <FlightTakeoff />
                     </ListItemIcon>
-                    {t('general.commands.takeoff')}
+                    <ListItemText
+                      primary={t('singleUAVControl.takeoff')}
+                      secondary={
+                        canTakeoff
+                          ? undefined
+                          : getTakeoffUnavailableMessage(
+                              t,
+                              hasSingleSelectedUAV
+                                ? takeoffUnavailableReason
+                                : 'selection'
+                            )
+                      }
+                    />
                   </MenuItem>,
                   <MenuItem
                     key='poshold'
@@ -224,9 +256,11 @@ class MapContextMenu extends React.Component {
     this.props.showFlyToTargetDialog({ coords, uavIds: selectedUAVIds });
   };
 
-  _takeoffSelectedUAVs = (_event, context) => {
+  _requestTakeoff = (_event, context) => {
     const { selectedUAVIds } = context;
-    messaging.takeoffUAVs(selectedUAVIds);
+    if (selectedUAVIds.length === 1) {
+      this.props.requestTakeoff(selectedUAVIds[0]);
+    }
   };
 
   _landSelectedUAVs = (_event, context) => {

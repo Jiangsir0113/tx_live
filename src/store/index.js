@@ -129,6 +129,9 @@ const persistConfig = {
 
     // We do not wish to save 3D view tooltips, camera pose or the scene ID
     createBlacklistFilter('threeD', ['camera', 'tooltip', 'sceneId']),
+
+    // A pending command is tied to the current connection and must not reopen.
+    createBlacklistFilter('uavControl', ['singleUAVCommand']),
   ],
 };
 

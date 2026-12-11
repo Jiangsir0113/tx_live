@@ -24,6 +24,7 @@ import Colors from '~/components/colors';
 import ToolbarDivider from '~/components/ToolbarDivider';
 import { TooltipWithContainerFromContext as Tooltip } from '~/containerContext';
 import { getPreferredCommunicationChannelIndex } from '~/features/mission/selectors';
+import { getCurrentServerConnection } from '~/features/servers/selectors';
 import { UAV_SIGNAL_DURATION } from '~/features/settings/constants';
 import {
   createAggregatedTaskStateSelector,
@@ -31,17 +32,25 @@ import {
   TASK_SPECS,
 } from '~/features/tasks';
 import type { AggregatedTaskState } from '~/features/tasks';
+import { getSingleUAVControlUnavailableLabel } from '~/features/uav-control/labels';
+import {
+  getSingleUAVCommandAvailability,
+  requestSingleUAVTakeoff,
+} from '~/features/uav-control/single-uav-commands';
+import SingleUAVFlightModeMenu from '~/features/uav-control/SingleUAVFlightModeMenu';
+import type { SingleUAVCommandSource } from '~/features/uav-control/types';
 import {
   requestRemovalOfUAVsByIds,
   requestRemovalOfUAVsMarkedAsGone,
 } from '~/features/uavs/actions';
 import { openUAVDetailsDialog } from '~/features/uavs/details';
-import { getUAVIdList } from '~/features/uavs/selectors';
+import { getUAVById, getUAVIdList } from '~/features/uavs/selectors';
 import type { AppDispatch, RootState } from '~/store/reducers';
 import { createUAVOperationThunks } from '~/utils/messaging';
 
 type OwnProps = {
   broadcast: boolean;
+  commandSource?: SingleUAVCommandSource;
   hideDetails?: boolean;
   hideSeparators?: boolean;
   selectedUAVIds: string[];
@@ -50,11 +59,14 @@ type OwnProps = {
 
 type Props = OwnProps & {
   compassCalibrationStatus: AggregatedTaskState;
+  connectionId?: string;
+  currentMode?: string;
   dispatch: AppDispatch;
   getTargetedUAVIds: (state: RootState) => string[];
   openUAVDetailsDialog: (id: string) => void;
   requestRemovalOfUAVsByIds: (ids: string[]) => void;
   requestRemovalOfUAVsMarkedAsGone: () => void;
+  singleCommandAvailability: ReturnType<typeof getSingleUAVCommandAvailability>;
 };
 
 /**
@@ -62,7 +74,10 @@ type Props = OwnProps & {
  */
 const UAVOperationsButtonGroup = ({
   broadcast,
+  commandSource = 'selection',
   compassCalibrationStatus,
+  connectionId,
+  currentMode,
   dispatch,
   getTargetedUAVIds,
   hideDetails,
@@ -71,6 +86,7 @@ const UAVOperationsButtonGroup = ({
   requestRemovalOfUAVsByIds,
   requestRemovalOfUAVsMarkedAsGone,
   selectedUAVIds,
+  singleCommandAvailability,
   size,
 }: Props) => {
   const { t } = useTranslation();
@@ -97,6 +113,14 @@ const UAVOperationsButtonGroup = ({
   const removalLabel = hasSelection
     ? t('UAVOpButtonGrp.removeSelectedItems')
     : t('UAVOpButtonGrp.removeItemsMarkedGone');
+  const takeoffLabel = t('singleUAVControl.takeoff');
+  const takeoffUnavailable = getSingleUAVControlUnavailableLabel(
+    t,
+    singleCommandAvailability
+  );
+  const singleCommandId = singleCommandAvailability.eligible
+    ? singleCommandAvailability.uavId
+    : undefined;
 
   const {
     flashLight,
@@ -105,7 +129,6 @@ const UAVOperationsButtonGroup = ({
     reset,
     returnToHome,
     shutdown,
-    takeOff,
     turnMotorsOff,
     turnMotorsOn,
   } = bindActionCreators(
@@ -174,14 +197,23 @@ const UAVOperationsButtonGroup = ({
         </Typography>
       </Tooltip>
 
-      <Tooltip content={t('general.commands.takeoff')}>
-        <IconButton
-          disabled={isSelectionEmpty}
-          size={iconSize}
-          onClick={takeOff}
-        >
-          <FlightTakeoff fontSize={fontSize} />
-        </IconButton>
+      <Tooltip content={takeoffUnavailable ?? takeoffLabel}>
+        <span tabIndex={takeoffUnavailable ? 0 : undefined}>
+          <IconButton
+            aria-label={takeoffLabel}
+            disabled={!singleCommandAvailability.eligible}
+            size={iconSize}
+            onClick={() => {
+              if (singleCommandId !== undefined) {
+                dispatch(
+                  requestSingleUAVTakeoff(commandSource, singleCommandId)
+                );
+              }
+            }}
+          >
+            <FlightTakeoff fontSize={fontSize} />
+          </IconButton>
+        </span>
       </Tooltip>
 
       <Tooltip content={holdLabel}>
@@ -216,6 +248,14 @@ const UAVOperationsButtonGroup = ({
           <FlightLand fontSize={fontSize} />
         </IconButton>
       </Tooltip>
+
+      <SingleUAVFlightModeMenu
+        key={JSON.stringify([connectionId, singleCommandId])}
+        availability={singleCommandAvailability}
+        currentMode={currentMode}
+        size={size}
+        source={commandSource}
+      />
 
       {!hideSeparators && <ToolbarDivider orientation='vertical' />}
 
@@ -350,12 +390,21 @@ export default connect(
 
     return (state: RootState, ownProps: OwnProps) => {
       current = ownProps;
+      const singleCommandAvailability = getSingleUAVCommandAvailability(
+        state,
+        ownProps.commandSource ?? 'selection'
+      );
       return {
         getTargetedUAVIds,
+        connectionId: getCurrentServerConnection(state)?.id,
+        currentMode: singleCommandAvailability.eligible
+          ? getUAVById(state, singleCommandAvailability.uavId)?.mode
+          : undefined,
         compassCalibrationStatus: getCompassCalibrationStatus(
           state,
           ownProps.selectedUAVIds
         ),
+        singleCommandAvailability,
       };
     };
   },

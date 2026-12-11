@@ -31,7 +31,7 @@ const useStyles = makeStyles((theme) => ({
     flexWrap: 'wrap',
     justifyContent: 'center',
     maxWidth: 144 /* 20px for the icon, 8px for the padding around the icons, four icons per row */,
-    '& > button': {
+    '& > button, & > span > button': {
       padding: 8,
     },
   },
@@ -66,6 +66,7 @@ const UAVDetailsDialogSidebar = ({
       <Toolbar disableGutters variant='dense' className={classes.toolbar}>
         <Box className={classes.toolbarInner}>
           <UAVOperationsButtonGroup
+            commandSource='details'
             hideDetails
             hideSeparators
             broadcast={false}

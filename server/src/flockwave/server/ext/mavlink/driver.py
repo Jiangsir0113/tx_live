@@ -29,7 +29,7 @@ from flockwave.server.command_handlers import (
     create_test_command_handler,
     create_version_command_handler,
 )
-from flockwave.server.errors import NotSupportedError
+from flockwave.server.errors import CommandInvocationError, NotSupportedError
 from flockwave.server.ext.rc import RCExtensionAPI
 from flockwave.server.ext.show.config import AuthorizationScope
 from flockwave.server.ext.show.types import ShowExtensionAPI
@@ -65,6 +65,7 @@ from flockwave.server.utils.generic import nop
 
 from .accelerometer import AccelerometerCalibration
 from .autopilots import (
+    ArduCopter,
     ArduPilot,
     Autopilot,
     UnknownAutopilot,
@@ -415,6 +416,27 @@ class MAVLinkDriver(UAVDriver["MAVLinkUAV"]):
             return "Show removed."
         else:
             raise RuntimeError(f"Unknown subcommand: {command!r}")
+
+    async def handle_command_takeoff(
+        self, uav: "MAVLinkUAV", altitude: float | str = 2.5
+    ) -> str:
+        """Requests an ArduCopter takeoff to the given relative altitude."""
+        try:
+            height = None if isinstance(altitude, bool) else float(altitude)
+        except (TypeError, ValueError, OverflowError):
+            height = None
+        if height is None or not 0.5 <= height <= 120:
+            raise CommandInvocationError(
+                "Takeoff altitude must be between 0.5 and 120 m"
+            )
+
+        if not isinstance(uav._autopilot, ArduCopter):
+            raise NotSupportedError("Takeoff altitude is only supported by ArduCopter")
+
+        await self._send_motor_start_stop_signal_single(uav, start=True)
+        await sleep(0.1)
+        await uav.takeoff_to_relative_altitude(height)
+        return f"Takeoff to {height:g} m requested"
 
     async def handle_command___file_upload(
         self, uav: "MAVLinkUAV", *, path: str, data: str

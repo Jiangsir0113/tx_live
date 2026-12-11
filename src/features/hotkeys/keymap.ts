@@ -124,7 +124,7 @@ const sendCommandKeyMap: KeyMap = {
   },
 
   SEND_TAKEOFF_COMMAND: {
-    name: 'Send takeoff command to selection',
+    name: 'Take off with a specified altitude',
     sequence: 'mod+alt+t',
     scopes: [HotkeyScope.GLOBAL],
   },

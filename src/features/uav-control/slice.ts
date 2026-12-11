@@ -8,13 +8,15 @@ import { type SetOptional } from 'type-fest';
 
 import { noPayload } from '~/utils/redux';
 
-import { type FlyToTargetParameters } from './types';
+import type { FlyToTargetParameters, SingleUAVCommand } from './types';
 
 type UAVControlSliceState = {
   flyToTargetDialog: {
     open: boolean;
     initialValues: FlyToTargetParameters;
   };
+  lastSingleUAVTakeoffAltitude: number;
+  singleUAVCommand?: SingleUAVCommand;
 };
 
 const initialState: UAVControlSliceState = {
@@ -26,6 +28,7 @@ const initialState: UAVControlSliceState = {
       altitude: 0,
     },
   },
+  lastSingleUAVTakeoffAltitude: 2.5,
 };
 
 const { actions, reducer } = createSlice({
@@ -45,9 +48,32 @@ const { actions, reducer } = createSlice({
       state.flyToTargetDialog.initialValues = { coords, mode, altitude };
       state.flyToTargetDialog.open = true;
     },
+
+    openSingleUAVCommand(state, { payload }: PayloadAction<SingleUAVCommand>) {
+      state.singleUAVCommand = payload;
+    },
+
+    closeSingleUAVCommand(state, { payload }: PayloadAction<string>) {
+      if (state.singleUAVCommand?.id === payload) {
+        delete state.singleUAVCommand;
+      }
+    },
+
+    rememberSingleUAVTakeoffAltitude(
+      state,
+      { payload }: PayloadAction<number>
+    ) {
+      state.lastSingleUAVTakeoffAltitude = payload;
+    },
   },
 });
 
-export const { closeFlyToTargetDialog, openFlyToTargetDialog } = actions;
+export const {
+  closeFlyToTargetDialog,
+  closeSingleUAVCommand,
+  openFlyToTargetDialog,
+  openSingleUAVCommand,
+  rememberSingleUAVTakeoffAltitude,
+} = actions;
 
 export default reducer;

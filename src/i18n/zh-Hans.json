@@ -1475,6 +1475,36 @@
   "sidebar": {
     "missionType": "任务类型：（{{missionType}}）"
   },
+  "singleUAVControl": {
+    "altitudePreset": "{{altitude}} 米",
+    "changeMode": "切换飞行模式",
+    "commandFailed": "指令执行失败。{{reason}}",
+    "commandSent": "指令已发送",
+    "commandUnsupported": "当前服务器不支持 {{command}} 指令。",
+    "connection": "连接实例 {{address}}（{{profile}}）",
+    "connectionChanged": "服务器连接已变更，请重新打开操作窗口。",
+    "connectionRequired": "请先连接服务器，再执行此操作。",
+    "currentMode": "当前飞行模式 {{mode}}",
+    "invalidAltitude": "请输入 {{min}} 至 {{max}} 米之间的高度。",
+    "managedConnection": "连接实例 {{address}}（{{profile}}，进程 {{pid}}）",
+    "modes": {
+      "althold": "定高 AltHold",
+      "guided": "引导 Guided",
+      "land": "降落 Land",
+      "loiter": "定点悬停 Loiter",
+      "poshold": "位置保持 PosHold",
+      "rtl": "返航 RTL",
+      "stabilize": "自稳 Stabilize"
+    },
+    "noModeTelemetry": "暂无飞行模式遥测",
+    "relativeAltitude": "目标相对起飞高度（米）",
+    "requestedMode": "目标飞行模式 {{mode}}",
+    "selectionRequired": "请选择一台在线无人机。广播状态下无法执行此操作。",
+    "takeoff": "起飞（可设置高度）",
+    "targetOffline": "目标无人机已离线。",
+    "unknownAddress": "未知地址",
+    "virtualModeUnsupported": "仿真模式不支持该飞行模式"
+  },
   "sorting": {
     "ascending": "升序",
     "descending": "降序",
