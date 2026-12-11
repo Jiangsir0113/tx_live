@@ -10,10 +10,7 @@ import { connect } from 'react-redux';
 import { getPreferredCommunicationChannelIndex } from '~/features/mission/selectors';
 import { togglePreferredChannel } from '~/features/mission/slice';
 import { selectAllUAVs } from '~/features/selection/slice';
-import {
-  toggleBroadcast,
-  toggleDeveloperMode,
-} from '~/features/session/actions';
+import { toggleDeveloperMode } from '~/features/session/actions';
 import { isBroadcast } from '~/features/session/selectors';
 import { handlers as showConfiguratorHandlers } from '~/features/show-configurator/hotkeys';
 import { requestRemovalOfSelectedUAVs } from '~/features/uavs/actions';
@@ -169,8 +166,6 @@ export default connect(
         SEND_POSITION_HOLD_COMMAND: callUAVActionOnSelection('holdPosition'),
         SEND_RTH_COMMAND: callUAVActionOnSelection('returnToHome'),
         SHOW_HOTKEY_DIALOG: showHotkeyDialog,
-        TOGGLE_BROADCAST_MODE: toggleBroadcast,
-        TOGGLE_BROADCAST_MODE_LEGACY: toggleBroadcast,
         TOGGLE_PREFERRED_CHANNEL: togglePreferredChannel,
         TOGGLE_DEVELOPER_MODE: toggleDeveloperMode,
         TYPE_0: () => appendToPendingUAVId(0),

@@ -3,15 +3,46 @@ import type {
   PerspectiveName,
   PerspectiveObject,
 } from 'perspective';
-import {
-  PerspectiveBuilder as PerspectiveBuilder_,
-  type Workbench,
+import { PerspectiveBuilder as PerspectiveBuilder_ } from 'react-flexible-workbench';
+import type {
+  IWorkbenchState,
+  ItemConfigType,
+  Workbench,
 } from 'react-flexible-workbench';
 
 import type { ComponentRegistry } from '~/features/workbench/types';
+import { hasFeature } from '~/utils/configuration';
 
 import commonLayouts from './common';
 import type { Perspective } from './types';
+
+const preventClosing = (item: ItemConfigType): ItemConfigType => ({
+  ...item,
+  isClosable: false,
+  ...(item.content && { content: item.content.map(preventClosing) }),
+});
+
+export const getWorkbenchStateForRestore = (
+  state: IWorkbenchState
+): IWorkbenchState => {
+  if (hasFeature('sidebar')) {
+    return state;
+  }
+
+  return {
+    ...state,
+    // GoldenLayout reads tab closability from the item configuration.
+    content: state.content.map(preventClosing),
+    settings: {
+      ...state.settings,
+      hasHeaders: true,
+      reorderEnabled: false,
+      showCloseIcon: false,
+      showMaximiseIcon: true,
+      showPopoutIcon: false,
+    },
+  };
+};
 
 type AddLayoutContext = {
   perspectiveBuilder: PerspectiveBuilder_;

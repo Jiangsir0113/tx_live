@@ -921,6 +921,7 @@
     "connecting": "正在连接…",
     "disconnected": "与服务器断开连接",
     "disconnecting": "正在断开连接…",
+    "external": "外部",
     "roundTripTime": "往返时间",
     "unknownState": "未知状态",
     "version": "服务器版本"

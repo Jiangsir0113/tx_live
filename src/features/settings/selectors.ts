@@ -28,7 +28,7 @@ type UAVAgingThresholds = {
 type UAVSettings = RootState['settings']['uavs'];
 
 export const getAltitudeSummaryType = (state: RootState): AltitudeSummaryType =>
-  state.settings.display?.altitudeSummaryType || AltitudeSummaryType.AMSL;
+  state.settings.display?.altitudeSummaryType || AltitudeSummaryType.AHL;
 
 export const getBatterySettings = createSelector(
   (state: RootState) => state.settings.uavs,

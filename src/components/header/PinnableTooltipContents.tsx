@@ -1,12 +1,15 @@
 import Box from '@mui/material/Box';
 import IconButton from '@mui/material/IconButton';
-import Stack, { type StackProps } from '@mui/material/Stack';
-import { createSecondaryAreaStyle, makeStyles } from '@skybrush/app-theme-mui';
+import Stack from '@mui/material/Stack';
+import type { StackProps } from '@mui/material/Stack';
 import { use } from 'react';
 import type { ItemConfigType, Workbench } from 'react-flexible-workbench';
 import { useTranslation } from 'react-i18next';
 
+import { createSecondaryAreaStyle, makeStyles } from '@skybrush/app-theme-mui';
+
 import Keep from '~/icons/Keep';
+import { hasFeature } from '~/utils/configuration';
 import { WorkbenchContext } from '~/workbench';
 
 type Props = Omit<StackProps, 'component'> & {
@@ -68,24 +71,26 @@ const PinnableTooltipContents = ({
       {...rest}
     >
       <Box sx={{ my: 0.5 }}>{children}</Box>
-      <Box className={classes.sidebar}>
-        <Stack direction='column' sx={{ alignSelf: 'flex-start', p: 0.5 }}>
-          <IconButton
-            size='small'
-            edge='end'
-            onClick={() => {
-              pinToWorkbenchOrBringToFront(
-                workbench,
-                component,
-                /* i18next-extract-disable-next-line */
-                title ?? t(`view.${component}`)
-              );
-            }}
-          >
-            <Keep fontSize='inherit' />
-          </IconButton>
-        </Stack>
-      </Box>
+      {hasFeature('sidebar') && (
+        <Box className={classes.sidebar}>
+          <Stack direction='column' sx={{ alignSelf: 'flex-start', p: 0.5 }}>
+            <IconButton
+              size='small'
+              edge='end'
+              onClick={() => {
+                pinToWorkbenchOrBringToFront(
+                  workbench,
+                  component,
+                  /* i18next-extract-disable-next-line */
+                  title ?? t(`view.${component}`)
+                );
+              }}
+            >
+              <Keep fontSize='inherit' />
+            </IconButton>
+          </Stack>
+        </Box>
+      )}
     </Stack>
   );
 };

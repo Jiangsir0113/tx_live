@@ -16,7 +16,6 @@ import sessionSaga from '~/features/session/saga';
 import threeDViewSaga from '~/features/three-d/saga';
 import uavManagementSaga from '~/features/uavs/saga';
 import uploadSaga from '~/features/upload/saga';
-import weatherSaga from '~/features/weather/saga';
 import flock from '~/flock';
 import { hasFeature, hasTimeLimitedSession } from '~/utils/configuration';
 
@@ -36,7 +35,6 @@ export default function* rootSaga() {
     threeDViewSaga(),
     uavManagementSaga(flock),
     uploadSaga(),
-    weatherSaga(),
   ];
 
   if (localServer && localServer.search) {

@@ -46,6 +46,56 @@ const commonLayouts: Record<PerspectiveName, PerspectiveObject> = {
       ],
     },
   },
+  'outdoor-show': {
+    label: 'Default',
+    layout: {
+      type: 'columns',
+      contents: [
+        {
+          type: 'rows',
+          width: 73,
+          contents: [
+            {
+              type: 'stack',
+              height: 62,
+              contents: [
+                { type: 'panel', component: 'map', id: 'map' },
+                { type: 'panel', component: 'three-d-view', id: 'threeDView' },
+              ],
+            },
+            {
+              type: 'stack',
+              height: 38,
+              contents: [
+                { type: 'panel', component: 'uav-list', id: 'uavList' },
+              ],
+            },
+          ],
+        },
+        {
+          type: 'rows',
+          width: 27,
+          contents: [
+            {
+              type: 'stack',
+              height: 18,
+              contents: [
+                { type: 'panel', component: 'lcd-clock-panel', id: 'clocks' },
+              ],
+            },
+            {
+              type: 'stack',
+              height: 82,
+              contents: [
+                { type: 'panel', component: 'show-control', id: 'show' },
+                { type: 'panel', component: 'light-control', id: 'lights' },
+              ],
+            },
+          ],
+        },
+      ],
+    },
+  },
 };
 
 export default commonLayouts;

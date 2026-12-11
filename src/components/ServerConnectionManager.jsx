@@ -32,6 +32,7 @@ import {
 import { subscribeToServerEvents } from '~/features/servers/subscriptions';
 import {
   getClockSkewInMilliseconds,
+  getServerConnectionRequestKey,
   getServerPort,
   getServerProtocolWithDefaultWS,
   getServerUrl,
@@ -385,6 +386,7 @@ class ServerConnectionManagerPresentation extends React.Component {
     onLocalServerError: PropTypes.func,
     onLogMessageReceivedFromLocalServer: PropTypes.func,
     onMessage: PropTypes.func,
+    requestKey: PropTypes.string,
     url: PropTypes.string,
   };
 
@@ -449,6 +451,7 @@ class ServerConnectionManagerPresentation extends React.Component {
       onLocalServerError,
       onLogMessageReceivedFromLocalServer,
       onMessage,
+      requestKey,
       url,
     } = this.props;
 
@@ -466,12 +469,11 @@ class ServerConnectionManagerPresentation extends React.Component {
       [Protocol.WS]: WebSocketConnection,
     }[protocol];
 
-    const requestKey = needsLocalServer
-      ? JSON.stringify([url, cliArguments, localServerSearchPaths])
-      : url;
     const { localEndpoint } = this.state;
     const managedStatus =
-      localEndpoint?.requestKey === requestKey ? localEndpoint.status : null;
+      localEndpoint && localEndpoint.requestKey === requestKey
+        ? localEndpoint.status
+        : null;
     let socketUrl = url;
     if (needsLocalServer) {
       socketUrl =
@@ -482,23 +484,41 @@ class ServerConnectionManagerPresentation extends React.Component {
           : null;
     }
 
+    const isCurrentManagedEndpoint = () => {
+      const endpoint = this.state.localEndpoint;
+      return (
+        this.props.active &&
+        this.props.url === url &&
+        endpoint &&
+        endpoint.requestKey === requestKey &&
+        endpoint.status.state === 'running' &&
+        endpoint.status.pid === managedStatus?.pid
+      );
+    };
+
     // Report transport errors against the selected connection even if a
     // managed server supplied a different actual host or port.
     const forSelectedConnection = (handler) =>
       handler &&
       ((event) => {
-        const endpoint = this.state.localEndpoint;
-        if (
-          !needsLocalServer ||
-          (this.props.active &&
-            this.props.url === url &&
-            endpoint?.requestKey === requestKey &&
-            endpoint.status.state === 'running' &&
-            endpoint.status.pid === managedStatus?.pid)
-        ) {
+        if (!needsLocalServer || isCurrentManagedEndpoint()) {
           handler({ ...event, url });
         }
       });
+
+    const onSocketConnected = ({ url: connectedUrl }) => {
+      if (
+        this.props.active &&
+        this.props.requestKey === requestKey &&
+        connectedUrl === socketUrl &&
+        (!needsLocalServer || isCurrentManagedEndpoint())
+      ) {
+        const managedInstance = managedStatus?.pid
+          ? { pid: managedStatus.pid, profile: managedStatus.profile }
+          : undefined;
+        onConnected({ url: connectedUrl, requestKey, managedInstance });
+      }
+    };
 
     return url && active ? (
       <div key={requestKey}>
@@ -520,7 +540,7 @@ class ServerConnectionManagerPresentation extends React.Component {
             key={JSON.stringify([socketUrl, managedStatus?.pid])}
             bindSocketToHub={this._bindSocketToHub}
             url={socketUrl}
-            onConnected={onConnected}
+            onConnected={onSocketConnected}
             onConnecting={onConnecting}
             onConnectionError={forSelectedConnection(onConnectionError)}
             onConnectionTimeout={forSelectedConnection(onConnectionTimeout)}
@@ -814,6 +834,7 @@ const ServerConnectionManager = connect(
     needsLocalServer: shouldManageLocalServer(state),
     port: getServerPort(state),
     protocol: getServerProtocolWithDefaultWS(state),
+    requestKey: getServerConnectionRequestKey(state),
     url: getServerUrl(state),
   }),
   // mapDispatchToProps
@@ -822,13 +843,15 @@ const ServerConnectionManager = connect(
       dispatch(setCurrentServerConnectionState(ConnectionState.CONNECTING));
     },
 
-    onConnected() {
+    onConnected(connection) {
       // Let the user know that we are connected
       showNotification({
         message: i18n.t('notifications.connectedToSkybrushServer'),
         semantics: 'info',
       });
-      dispatch(setCurrentServerConnectionState(ConnectionState.CONNECTED));
+      dispatch(
+        setCurrentServerConnectionState(ConnectionState.CONNECTED, connection)
+      );
 
       // Execute all the tasks that should be executed after establishing a
       // connection to the server

@@ -31,7 +31,7 @@ type SettingsSliceState = SettingsState;
 
 const initialState: SettingsSliceState = {
   display: {
-    altitudeSummaryType: AltitudeSummaryType.AMSL,
+    altitudeSummaryType: AltitudeSummaryType.AHL,
     coordinateFormat: CoordinateFormat.SIGNED_DEGREES,
     experimentalFeaturesEnabled: false,
     hideEmptyMissionSlots: false,

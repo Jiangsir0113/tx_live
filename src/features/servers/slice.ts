@@ -8,7 +8,7 @@ import {
   type Response_AUTHINF,
   type Response_AUTHWHOAMI,
 } from '@skybrush/flockwave-spec';
-import { createSlice, type PayloadAction } from '@reduxjs/toolkit';
+import { createSlice, nanoid, type PayloadAction } from '@reduxjs/toolkit';
 
 import { ConnectionState } from '~/model/enums';
 import { getAuthenticationTokenFromUrl } from '~/utils/authentication';
@@ -21,6 +21,7 @@ import { noPayload } from '~/utils/redux';
 
 import {
   type ServerAuthenticationInformation,
+  type ServerConnection,
   type ServerParameters,
 } from './types';
 import { addServer } from './utils';
@@ -28,6 +29,7 @@ import { addServer } from './utils';
 export type ServersSliceState = {
   current: {
     authentication: ServerAuthenticationInformation;
+    connection?: ServerConnection;
     features: Record<string, boolean>;
     license?: License;
     ports: Record<string, number>;
@@ -304,19 +306,35 @@ const { actions, reducer } = createSlice({
      * Action factory that creates an action that sets whether we are connected
      * to the current server that the user is trying to communicate with or not.
      */
-    setCurrentServerConnectionState(
-      state,
-      action: PayloadAction<ConnectionState>
-    ) {
-      const newState = action.payload;
+    setCurrentServerConnectionState: {
+      prepare(
+        state: ConnectionState,
+        connection?: Omit<ServerConnection, 'id'>
+      ) {
+        return {
+          payload: state,
+          meta: connection ? { ...connection, id: nanoid() } : undefined,
+        };
+      },
+      reducer(
+        state,
+        action: PayloadAction<
+          ConnectionState,
+          string,
+          ServerConnection | undefined
+        >
+      ) {
+        const newState = action.payload;
+        state.current.state = newState;
+        state.current.connection =
+          newState === ConnectionState.CONNECTED ? action.meta : undefined;
 
-      state.current.state = newState;
-
-      // If we have disconnected just now, clear the authentication
-      // information as we don't know yet what the server provides
-      if (newState === ConnectionState.DISCONNECTED) {
-        state.current.authentication = INVALID;
-      }
+        // If we have disconnected just now, clear the authentication
+        // information as we don't know yet what the server provides
+        if (newState === ConnectionState.DISCONNECTED) {
+          state.current.authentication = INVALID;
+        }
+      },
     },
 
     /**

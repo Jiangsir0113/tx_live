@@ -920,6 +920,7 @@
     "connecting": "Connection in progress…",
     "disconnected": "Disconnected from server",
     "disconnecting": "Disconnection in progress…",
+    "external": "External",
     "roundTripTime": "Round-trip time",
     "unknownState": "Unknown state",
     "version": "Server version"

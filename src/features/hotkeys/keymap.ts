@@ -97,19 +97,6 @@ const selectionKeyMap: KeyMap = {
 };
 
 const toggleOptionKeyMap: KeyMap = {
-  TOGGLE_BROADCAST_MODE_LEGACY: {
-    name: 'Toggle the broadcast mode switch (legacy version)',
-    sequence: 'mod+b',
-    group: HotkeyGroup.HIDDEN,
-    scopes: [HotkeyScope.GLOBAL],
-  },
-
-  TOGGLE_BROADCAST_MODE: {
-    name: 'Toggle the broadcast mode switch',
-    sequence: 'b',
-    scopes: [HotkeyScope.GLOBAL],
-  },
-
   // disabled because it interferes with Ctrl-C in the Messages tab where the user
   // can select text and copy it to the clipboard. `react-hotkeys` prevents the copy
   // event from firing because it catches the C keypress earlier.

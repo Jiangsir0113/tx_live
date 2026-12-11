@@ -17,7 +17,10 @@ import { WorkbenchBuilder } from 'react-flexible-workbench';
 import { BackgroundHint } from '@skybrush/mui-components';
 
 import { makeDetachable } from './features/detachable-panels/DetachablePanel';
-import { createPerspectiveBuilder } from './features/perspectives/utils';
+import {
+  createPerspectiveBuilder,
+  getWorkbenchStateForRestore,
+} from './features/perspectives/utils';
 import {
   saveWorkbenchState,
   setWorkbenchHasHeaders,
@@ -203,7 +206,9 @@ function constructDefaultWorkbench(store: Store) {
     const featureModifier = (c: ComponentType) =>
       entry.feature ? onlyWithFeature(entry.feature, c) : c;
     const detachModifier = (c: ComponentType) =>
-      entry.detachable ? makeDetachable(name, entry.label, c) : c;
+      hasFeature('sidebar') && entry.detachable
+        ? makeDetachable(name, entry.label, c)
+        : c;
     workbenchBuilder.registerComponent(
       name,
       featureModifier(detachModifier(entry.component))
@@ -217,7 +222,7 @@ function constructDefaultWorkbench(store: Store) {
     workbench
   )(getDefaultWorkbenchPerspectiveSpecification());
 
-  workbench.restoreState(state);
+  workbench.restoreState(getWorkbenchStateForRestore(state));
   store.dispatch(setWorkbenchHasHeaders(state.settings.hasHeaders));
   store.dispatch(setWorkbenchIsFixed(isFixed));
 

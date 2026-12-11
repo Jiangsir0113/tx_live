@@ -29,6 +29,7 @@ import CoordinateAveragingDialog from './features/measurement/CoordinateAveragin
 import MissionPlannerDialog from './features/mission/MissionPlannerDialog';
 import MissionProgressObserver from './features/mission/MissionProgressObserver';
 import ParameterUploadSetupDialog from './features/parameters/ParameterUploadSetupDialog';
+import { getWorkbenchStateForRestore } from './features/perspectives/utils';
 import PromptDialog from './features/prompt/PromptDialog';
 import RTKCoordinateRestorationDialog from './features/rtk/RTKCoordinateRestorationDialog';
 import RTKPresetEditorDialog from './features/rtk/RTKPresetEditorDialog';
@@ -63,7 +64,7 @@ import store, {
 } from './store';
 import ThemeProvider, { DarkModeExtraCSSProvider } from './theme';
 import registerUploadJobTypes from './upload-jobs';
-import { hasTimeLimitedSession } from './utils/configuration';
+import { hasFeature, hasTimeLimitedSession } from './utils/configuration';
 import workbench from './workbench';
 
 import 'tippy.js/dist/tippy.css';
@@ -96,7 +97,7 @@ const restoreWorkbench = (whenDone) => async () => {
   const state = store.getState();
 
   if (state && state.workbench && state.workbench.state) {
-    workbench.restoreState(state.workbench.state);
+    workbench.restoreState(getWorkbenchStateForRestore(state.workbench.state));
   }
 
   if (whenDone) {
@@ -157,7 +158,7 @@ const App = ({ onFirstRender }) => (
         <PendingUAVIdOverlay />
       </div>
 
-      <DetachedPanelManager />
+      {hasFeature('sidebar') && <DetachedPanelManager />}
 
       <ServerConnectionManager />
       <ServerManagementConnection />

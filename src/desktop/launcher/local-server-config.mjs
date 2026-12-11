@@ -29,7 +29,7 @@ const configForProfile = (profile) => ({
       count: 1,
       delay: 0.2,
       id_format: '{0:03}',
-      origin: [18.915125, 47.486305, 215],
+      origin: [108.9402, 34.3416, 400],
       orientation: 59,
       takeoff_area: { type: 'grid', spacing: 5 },
     },

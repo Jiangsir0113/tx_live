@@ -2,6 +2,10 @@ import { createSelector } from '@reduxjs/toolkit';
 import isNil from 'lodash-es/isNil';
 import * as semver from 'semver';
 
+import {
+  getLocalServerSearchPath,
+  shouldManageLocalServer,
+} from '~/features/local-server/selectors';
 import { ConnectionState } from '~/model/enums';
 import { type AppSelector, type RootState } from '~/store/reducers';
 import { selectOrdered } from '~/utils/collections';
@@ -11,6 +15,7 @@ import { INVALID, type ServersSliceState } from './slice';
 import {
   Protocol,
   type ServerAuthenticationInformation,
+  type ServerConnection,
   type ServerParameters,
 } from './types';
 
@@ -106,6 +111,28 @@ export const getServerUrl: AppSelector<string | undefined> = createSelector(
       protocol === Protocol.WS ? (isSecure ? 'https' : 'http') : protocol;
     return hostName ? `${schema}://${hostName}:${port}` : undefined;
   }
+);
+
+export const getServerConnectionRequestKey: AppSelector<string | undefined> =
+  createSelector(
+    getServerUrl,
+    shouldManageLocalServer,
+    (state: RootState) => state.settings.localServer.cliArguments,
+    getLocalServerSearchPath,
+    (url, managed, cliArguments, searchPaths) =>
+      managed ? JSON.stringify([url, cliArguments, searchPaths]) : url
+  );
+
+/** Returns the actual socket endpoint for the current connection session. */
+export const getCurrentServerConnection: AppSelector<
+  ServerConnection | undefined
+> = createSelector(
+  (state: RootState) => state.servers.current.connection,
+  getServerConnectionRequestKey,
+  (state: RootState) =>
+    state.dialogs.serverSettings.active && !state.session.isExpired,
+  (connection, requestKey, active) =>
+    active && connection?.requestKey === requestKey ? connection : undefined
 );
 
 /**

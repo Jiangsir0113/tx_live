@@ -122,6 +122,7 @@ declare module 'config' {
         | 'perspectives'
         | 'safetySettings'
         | 'showControl'
+        | 'sidebar'
         | 'threeDView'
         | 'toolboxMenu',
         boolean

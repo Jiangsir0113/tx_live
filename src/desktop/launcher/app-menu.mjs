@@ -1,20 +1,13 @@
 import { app, dialog, Menu, shell } from 'electron';
-import { is, openUrlMenuItem } from 'electron-util';
+import { is } from 'electron-util';
 import { aboutMenuItem, appMenu } from 'electron-util/main';
 
 import { showAppSettingsDialog } from './dispatcher.mjs';
 import desktopI18n from './localization.mjs';
 
-const upstreamCopyright = 'Copyright © CollMot Robotics';
-
 const createAppMenu = () => {
   const t = desktopI18n.getFixedT(null, null, 'localizedShell.nativeMenu');
-  const helpSubmenu = [
-    openUrlMenuItem({
-      label: t('website'),
-      url: 'https://skybrush.io',
-    }),
-  ];
+  const helpSubmenu = [];
 
   const preferencesItem = {
     label: t('preferences'),
@@ -24,7 +17,6 @@ const createAppMenu = () => {
 
   if (!is.macos) {
     helpSubmenu.push(
-      { type: 'separator' },
       is.windows
         ? {
             label: t('aboutApp', { name: app.name }),
@@ -32,13 +24,11 @@ const createAppMenu = () => {
               void dialog.showMessageBox({
                 title: t('aboutApp', { name: app.name }),
                 message: t('version', { version: app.getVersion() }),
-                detail: upstreamCopyright,
                 buttons: [desktopI18n.t('general.action.confirm')],
               });
             },
           }
         : aboutMenuItem({
-            copyright: upstreamCopyright,
             title: t('about'),
           })
     );

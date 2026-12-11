@@ -2,10 +2,10 @@
  * @file Baseline values for the configuration options of the application.
  */
 
-import { type Config } from 'config';
+import type { Config } from 'config';
 
-import { LayerType } from '~/model/layers';
-import { type Latitude, type Longitude } from '~/utils/geography';
+import { defaultParametersForLayerType, LayerType } from '~/model/layers';
+import type { Latitude, Longitude } from '~/utils/geography';
 
 import splashIcon from '../assets/icons/splash.png';
 import appPackage from '../package.json';
@@ -30,50 +30,27 @@ const baseline: Config = {
   },
 
   features: {
+    beacons: false,
     docks: false,
     loadShowFromCloud: false,
+    mapFeatures: false,
     missionEditor: false,
+    perspectives: false,
     safetySettings: false,
+    sidebar: false,
   },
 
   headerComponents: [
     ['uav-status-summary'],
-    ['groups-button'],
-    [
-      'battery-status-header-button',
-      'distance-summary-header-button',
-      'altitude-summary-header-button',
-      'velocity-summary-header-button',
-    ],
-    ['rtk-status-header-button', 'weather-header-button'],
-    ['connection-status-button'],
-    [
-      'server-connection-settings-button',
-      'safety-button',
-      'authentication-button',
-    ],
-    [
-      'broadcast-button',
-      'toolbox-button',
-      'app-settings-button',
-      'alert-button',
-      'session-expiry-box',
-    ],
+    ['battery-status-header-button', 'altitude-summary-header-button'],
+    ['rtk-status-header-button'],
+    ['server-connection-settings-button'],
+    ['toolbox-button', 'app-settings-button', 'alert-button'],
   ],
 
   language: {
     default: 'zh-Hans',
-    enabled: new Set([
-      'de',
-      'en',
-      'fr',
-      'hu',
-      'it',
-      'ja',
-      'pl',
-      'zh-Hans',
-      'zh-Hant',
-    ]),
+    enabled: new Set(['zh-Hans', 'en']),
     fallback: 'en',
   },
 
@@ -99,34 +76,24 @@ const baseline: Config = {
 
     layers: [
       { id: 'base', type: LayerType.BASE, label: 'Base map' },
-      { id: 'graticule', type: LayerType.GRATICULE, label: 'Graticule' },
-      { id: 'beacons', type: LayerType.BEACONS, label: 'Beacons' },
       { id: 'features', type: LayerType.FEATURES, label: 'Features' },
-      { id: 'home', type: LayerType.MISSION_INFO, label: 'Mission info' },
+      {
+        id: 'home',
+        type: LayerType.MISSION_INFO,
+        label: 'Mission info',
+        parameters: {
+          ...defaultParametersForLayerType(LayerType.MISSION_INFO),
+          showMissionOrigin: true,
+          showOrigin: false,
+        },
+      },
       { id: 'uavs', type: LayerType.UAVS, label: 'UAVs' },
     ],
 
-    locations: [
-      {
-        id: 'budapest',
-        name: 'Budapest',
-        center: { lon: 19 as Longitude, lat: 47.5 as Latitude },
-        rotation: 0,
-        zoom: 11,
-        notes: 'The capital of Hungary',
-      },
-      {
-        id: 'elte',
-        name: 'ELTE Garden',
-        center: { lon: 19.0622 as Longitude, lat: 47.4733 as Latitude },
-        rotation: 348,
-        zoom: 17,
-        notes: '',
-      },
-    ],
+    locations: [],
 
     origin: {
-      position: [19.0622 as Longitude, 47.4733 as Latitude],
+      position: [108.9402 as Longitude, 34.3416 as Latitude],
       angle: '0',
     },
 
@@ -136,9 +103,9 @@ const baseline: Config = {
     },
 
     view: {
-      position: [105 as Longitude, 35 as Latitude],
+      position: [108.9402 as Longitude, 34.3416 as Latitude],
       angle: '0',
-      zoom: 4,
+      zoom: 12,
     },
   },
 
@@ -152,7 +119,7 @@ const baseline: Config = {
     force: false,
   },
 
-  perspectives: ['default'],
+  perspectives: ['outdoor-show'],
 
   ribbon: {
     label: null,

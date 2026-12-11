@@ -3,6 +3,7 @@ import type {
   Response_AUTHRESP_SingleStep,
 } from '@skybrush/flockwave-spec';
 
+import type { LocalServerStatus } from '~/desktop/bridge';
 import type MessageHub from '~/flockwave/messages';
 import { type Identifier } from '~/utils/collections';
 
@@ -10,6 +11,16 @@ export enum Protocol {
   TCP = 'tcp',
   WS = 'ws',
 }
+
+export type ServerConnection = {
+  id: string;
+  url: string;
+  requestKey: string;
+  managedInstance?: {
+    pid: number;
+    profile: LocalServerStatus['profile'];
+  };
+};
 
 export type ServerAuthenticationInformation = {
   methods: string[];
