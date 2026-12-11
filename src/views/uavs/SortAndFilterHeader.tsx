@@ -102,7 +102,6 @@ const useStyles = makeStyles((theme: Theme) => ({
       ? 'rgba(36, 36, 36, 0.54)'
       : 'rgba(255, 255, 255, 0.8)',
     borderBottom: `1px solid ${theme.palette.divider}`,
-    minWidth: 800,
     overflow: 'hidden',
     zIndex: 10,
     minHeight: HEADER_HEIGHT + 1 /* 1px for the border */,
@@ -211,7 +210,6 @@ const LIST_HEADER_PARTS: readonly HeaderPart[] = Object.freeze([
   },
   {
     label: tt('sorting.shortLabel.flightMode'),
-    sortKey: UAVSortKey.FLIGHT_MODE,
     style: {
       textAlign: 'center',
       width: 62,
@@ -257,7 +255,6 @@ const LIST_HEADER_PARTS: readonly HeaderPart[] = Object.freeze([
   },
   {
     label: 'AMSL',
-    sortKey: UAVSortKey.ALTITUDE_MSL,
     style: {
       textAlign: 'right',
       width: 58,
@@ -265,7 +262,6 @@ const LIST_HEADER_PARTS: readonly HeaderPart[] = Object.freeze([
   },
   {
     label: 'AHL',
-    sortKey: UAVSortKey.ALTITUDE_HOME,
     style: {
       textAlign: 'right',
       width: 56,
@@ -273,7 +269,6 @@ const LIST_HEADER_PARTS: readonly HeaderPart[] = Object.freeze([
   },
   {
     label: 'AGL',
-    sortKey: UAVSortKey.ALTITUDE_GROUND,
     style: {
       textAlign: 'right',
       width: 48,
@@ -281,7 +276,6 @@ const LIST_HEADER_PARTS: readonly HeaderPart[] = Object.freeze([
   },
   {
     label: tt('localizedWorkflow.hdg'),
-    sortKey: UAVSortKey.HEADING,
     style: {
       textAlign: 'center',
       width: 40,
@@ -329,8 +323,9 @@ const CheckableMenuItem = ({
   selected,
   ...rest
 }: CheckableMenuItemProps) => (
-  <MenuItem ref={ref} dense {...rest}>
+  <MenuItem ref={ref} dense selected={selected} {...rest}>
     {label}
+    {selected && check}
   </MenuItem>
 );
 
@@ -431,7 +426,7 @@ const SortAndFilterHeader = ({
   onToggleSortDirection,
   sortBy,
   sortOverrideActive,
-}: SortAndFilterHeaderProps): React.JSX.Element => {
+}: SortAndFilterHeaderProps) => {
   const { t } = useTranslation();
   const classes = useStyles();
   const sortChipRef = useRef<HTMLDivElement>(null);
@@ -584,6 +579,11 @@ const SortAndFilterHeader = ({
             <CheckableMenuItem
               key={filter}
               label={labelsForUAVFilter[filter](t)}
+              title={
+                filter === UAVFilter.ONLINE_ONLY
+                  ? t('filtering.onlineOnlyHint')
+                  : undefined
+              }
               selected={
                 (filters.length === 1 && filters[0] === filter) ||
                 (filter === UAVFilter.DEFAULT && filters.length === 0)

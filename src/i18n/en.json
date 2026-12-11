@@ -109,11 +109,15 @@
   },
   "UAVOpButtonGrp": {
     "armMotors": "Arm motors",
+    "commandWithScope": "{{command}} · {{scope}}",
     "details": "Details…",
     "disarmMotors": "Disarm motors",
     "flashLights": "Flash lights",
-    "removeItemsMarkedGone": "Remove items marked as gone",
-    "removeSelectedItems": "Remove selected items"
+    "removeItemsMarkedGone": "Remove offline records from the list and map, including their last known positions.",
+    "removeSelectedItems": "Remove selected items",
+    "scopeBroadcast": "All UAVs (broadcast)",
+    "scopeNone": "No UAV selected",
+    "scopeSelection": "Target UAVs: {{ids}}"
   },
   "UAVSelector": {
     "noMatchingUAVs": "No matches found for: \"{{filter}}\""
@@ -277,6 +281,8 @@
     "composite": "Composite",
     "filter": "Filter",
     "filterBy": "Filter by",
+    "onlineOnly": "Online only",
+    "onlineOnlyHint": "Hide offline UAVs in this list. Their last positions still appear on the map.",
     "label": {
       "all": "All",
       "errors": "Errors only",
@@ -1466,6 +1472,7 @@
       "flightMode": "Flight mode",
       "gpsFix": "GPS fix",
       "heading": "Heading",
+      "missionSlot": "Mission slot (sID)",
       "rssi": "Signal strength (RSSI)",
       "status": "Status"
     },
@@ -2395,10 +2402,12 @@
       "wakeUp": "Exit low-power mode"
     },
     "commandConfirmation": {
-      "broadcast": "Broadcast “{{command}}” to all UAVs?",
+      "broadcast": "Execute “{{command}}” on all UAVs (broadcast)?",
+      "connectionUnavailable": "The server connection changed or became unavailable. The command was not sent.",
       "multipleTargets": "Execute “{{command}}” on {{count}} UAVs?",
       "noTarget": "Execute “{{command}}”?",
-      "singleTarget": "Execute “{{command}}” on UAV {{uavId}}?"
+      "singleTarget": "Execute “{{command}}” on UAV {{uavId}}?",
+      "targetIds": "Execute “{{command}}” on UAVs {{ids}}?"
     },
     "commandResult": {
       "failure": "“{{commandName}}” failed",

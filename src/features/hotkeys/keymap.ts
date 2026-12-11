@@ -149,13 +149,6 @@ const sendCommandKeyMap: KeyMap = {
 };
 
 const uavIdOverlayKeyMap: KeyMap = {
-  TYPE_G: {
-    name: 'Prepend G to the pending UAV ID for group selection',
-    sequence: 'g',
-    group: HotkeyGroup.HIDDEN,
-    scopes: [HotkeyScope.GLOBAL],
-  },
-
   TYPE_S: {
     name: 'Prepend S to the pending UAV ID',
     sequence: 's',
@@ -196,12 +189,6 @@ const keyMap: KeyMap = {
   ...sendCommandKeyMap,
   ...uavIdOverlayKeyMap,
   ...showConfiguratorKeyMap,
-
-  CLEAR_STORED_SETTINGS: {
-    name: 'Clear stored settings and reload',
-    sequence: 'mod+alt+c',
-    scopes: [HotkeyScope.GLOBAL],
-  },
 
   COPY_COORDINATES: {
     name: 'Copy coordinates to clipboard',

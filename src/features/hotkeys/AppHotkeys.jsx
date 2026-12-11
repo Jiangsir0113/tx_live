@@ -16,7 +16,6 @@ import { handlers as showConfiguratorHandlers } from '~/features/show-configurat
 import { requestRemovalOfSelectedUAVs } from '~/features/uavs/actions';
 import { openUAVDetailsDialog } from '~/features/uavs/details';
 import { getSelectedUAVIds, getUAVIdList } from '~/features/uavs/selectors';
-import { clearStoreAfterConfirmation } from '~/store';
 import { createUAVOperationThunks } from '~/utils/messaging';
 
 import { toggleFullScreen } from '~/utils/full-screen';
@@ -178,14 +177,12 @@ export default connect(
         TYPE_7: () => appendToPendingUAVId(7),
         TYPE_8: () => appendToPendingUAVId(8),
         TYPE_9: () => appendToPendingUAVId(9),
-        TYPE_G: () => appendToPendingUAVId('g'),
         TYPE_S: () => appendToPendingUAVId('s'),
         TYPE_MINUS: () => appendToPendingUAVId('-'),
         ...showConfiguratorHandlers,
       },
       // Plain callable functions bound to hotkeys
       {
-        CLEAR_STORED_SETTINGS: clearStoreAfterConfirmation,
         PAGE_DOWN: sendKeyboardNavigationSignal('PAGE_DOWN'),
         PAGE_UP: sendKeyboardNavigationSignal('PAGE_UP'),
         SELECT_FIRST: sendKeyboardNavigationSignal('SELECT_FIRST'),

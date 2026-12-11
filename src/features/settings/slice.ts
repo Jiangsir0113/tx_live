@@ -54,7 +54,7 @@ const initialState: SettingsSliceState = {
   },
 
   threeD: {
-    scenery: 'auto',
+    scenery: 'outdoor',
     lighting: 'dark',
     grid: 'none',
     quality: 'medium',

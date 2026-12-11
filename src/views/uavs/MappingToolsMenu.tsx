@@ -13,17 +13,12 @@ import { connect } from 'react-redux';
 import { TooltipWithContainerFromContext as Tooltip } from '~/containerContext';
 import {
   augmentMappingAutomaticallyFromSpareDrones,
-  clearMapping,
-  exportMapping,
-  generateRandomMapping,
-  importMapping,
   removeMissingUAVsFromMapping,
 } from '~/features/mission/actions';
 import {
   canAugmentMappingAutomaticallyFromSpareDrones,
   isMappingEditable,
 } from '~/features/mission/selectors';
-import { isDeveloperModeEnabled } from '~/features/session/selectors';
 import { isShowingEmptyMissionSlots } from '~/features/settings/selectors';
 import { updateAppSettings } from '~/features/settings/slice';
 import { showSwapDronesDialog } from '~/features/uavs/swapping/slice';
@@ -33,11 +28,6 @@ import type { AppThunk, RootState } from '~/store/reducers';
 type MappingToolsMenuProps = Readonly<{
   augmentMapping: () => void;
   canAugmentMapping: boolean;
-  clearMapping: () => void;
-  devMode: boolean;
-  exportMapping: () => void;
-  generateRandomMapping: () => void;
-  importMapping: () => void;
   mappingEditable: boolean;
   onShowSwapDronesDialog: () => void;
   onToggleShowingEmptyMissionSlots: () => void;
@@ -52,11 +42,6 @@ type MappingToolsMenuProps = Readonly<{
 const MappingToolsMenu = ({
   augmentMapping,
   canAugmentMapping,
-  clearMapping,
-  devMode,
-  exportMapping,
-  generateRandomMapping,
-  importMapping,
   mappingEditable,
   onShowSwapDronesDialog,
   onToggleShowingEmptyMissionSlots,
@@ -115,47 +100,6 @@ const MappingToolsMenu = ({
             {t('mappingEditorToolbar.assignSpares')}
           </ListItemText>
         </MenuItem>
-        <Divider />
-        <MenuItem
-          onClick={closeMenuWith(() => {
-            importMapping();
-          })}
-        >
-          <ListItemText inset>
-            {t('mappingEditorToolbar.importMapping')}
-          </ListItemText>
-        </MenuItem>
-        <MenuItem
-          onClick={closeMenuWith(() => {
-            exportMapping();
-          })}
-        >
-          <ListItemText inset>
-            {t('mappingEditorToolbar.exportMapping')}
-          </ListItemText>
-        </MenuItem>
-        <Divider />
-        {devMode && (
-          <MenuItem
-            onClick={closeMenuWith(() => {
-              generateRandomMapping();
-            })}
-          >
-            <ListItemText inset>
-              {t('mappingEditorToolbar.generateRandomMapping')}
-            </ListItemText>
-          </MenuItem>
-        )}
-        {devMode && <Divider />}
-        <MenuItem
-          onClick={closeMenuWith(() => {
-            clearMapping();
-          })}
-        >
-          <ListItemText inset>
-            {t('mappingEditorToolbar.clearMapping')}
-          </ListItemText>
-        </MenuItem>
         <MenuItem
           onClick={closeMenuWith(() => {
             removeMissingUAVsFromMapping();
@@ -174,7 +118,6 @@ export default connect(
   // mapStateToProps
   (state: RootState) => ({
     canAugmentMapping: canAugmentMappingAutomaticallyFromSpareDrones(state),
-    devMode: isDeveloperModeEnabled(state),
     mappingEditable: isMappingEditable(state),
     showEmptyMissionSlots:
       isShowingEmptyMissionSlots(state) || isMappingEditable(state),
@@ -182,10 +125,6 @@ export default connect(
   // mapDispatchToProps
   {
     augmentMapping: augmentMappingAutomaticallyFromSpareDrones,
-    clearMapping,
-    exportMapping,
-    generateRandomMapping,
-    importMapping,
     onShowSwapDronesDialog: showSwapDronesDialog,
     onToggleShowingEmptyMissionSlots: (): AppThunk => (dispatch, getState) => {
       const isShowing = isShowingEmptyMissionSlots(getState());

@@ -14,7 +14,6 @@ import {
 import { AppSettingsDialogTab } from '~/features/settings/types';
 import type { RootState } from '~/store/reducers';
 
-import APIKeysTab from './APIKeysTab';
 import DisplayTab from './DisplayTab';
 import ServerTab from './ServerTab';
 import ThreeDViewTab from './ThreeDViewTab';
@@ -23,7 +22,6 @@ import UAVsTab from './UAVsTab';
 /* ===================================================================== */
 
 const tabNameToComponent = {
-  apiKeys: <APIKeysTab />,
   display: <DisplayTab />,
   server: <ServerTab />,
   threeD: <ThreeDViewTab />,
@@ -49,7 +47,8 @@ const AppSettingsDialogPresentation = ({
 }: Props) => {
   const { t } = useTranslation();
   const activeTab =
-    selectedTab === AppSettingsDialogTab.PREFLIGHT
+    selectedTab === AppSettingsDialogTab.PREFLIGHT ||
+    selectedTab === AppSettingsDialogTab.API_KEYS
       ? AppSettingsDialogTab.DISPLAY
       : selectedTab;
 
@@ -62,7 +61,6 @@ const AppSettingsDialogPresentation = ({
         {window.bridge && window.bridge.isElectron ? (
           <Tab value='server' label={t('settings.tabs.server')} />
         ) : null}
-        <Tab value='apiKeys' label={t('settings.tabs.apiKeys')} />
       </DialogTabs>
       <DialogContent style={{ minHeight: 200 }}>
         {tabNameToComponent[activeTab]}

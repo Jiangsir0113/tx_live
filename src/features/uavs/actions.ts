@@ -14,8 +14,10 @@ import type { AppThunk } from '~/store/reducers';
 import { setColorOnUAVs, turnOffColorOverrideOnUAVs } from '~/utils/messaging';
 
 import {
+  getInactiveUAVIds,
   getSelectedUAVIds,
   getUAVIdList,
+  getUAVIdToStateMapping,
   getUAVIdsMarkedAsGone,
   getUAVIdsWithColorOverride,
 } from './selectors';
@@ -80,15 +82,26 @@ export const requestRemovalOfUAVsByIds = (selection: string[]) => (): void => {
 };
 
 /**
- * Action factory that returns a thunk that removes the UAVs that are marked
- * as gone from the list of known UAVs.
+ * Removes known UAVs whose telemetry has gone stale.
  */
 export const requestRemovalOfUAVsMarkedAsGone =
   (): AppThunk => (dispatch, getState) => {
-    const selection = getUAVIdsMarkedAsGone(getState());
-    if (selection.length > 0) {
-      dispatch(requestRemovalOfUAVsByIds(selection));
-    }
+    const state = getState();
+    const uavsById = getUAVIdToStateMapping(state);
+    const offlineIds = [
+      ...getInactiveUAVIds(state),
+      ...getUAVIdsMarkedAsGone(state),
+    ];
+
+    // Live reports can reach the flock before the batched Redux update.
+    dispatch(
+      requestRemovalOfUAVsByIds(
+        offlineIds.filter(
+          (id) =>
+            flock.getUAVById(id)?.lastUpdated === uavsById[id]?.lastUpdated
+        )
+      )
+    );
   };
 
 /**

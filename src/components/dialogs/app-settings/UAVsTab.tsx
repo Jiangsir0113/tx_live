@@ -26,8 +26,6 @@ import {
   getAltitudeWarningThresholdInMeters,
   getDesiredPlacementAccuracyInMeters,
   getDesiredTakeoffHeadingAccuracy,
-  getMaximumConcurrentUploadTaskCount,
-  getMinimumIndoorTakeoffSpacing,
   getMinimumOutdoorTakeoffSpacing,
 } from '~/features/settings/selectors';
 import { updateAppSettings } from '~/features/settings/slice';
@@ -76,8 +74,6 @@ type Props = {
   goneThreshold: number;
   altitudeWarningThreshold: number;
   lowVoltageThreshold: number;
-  maxUploadConcurrency: number;
-  minIndoorTakeoffSpacing: number;
   minOutdoorTakeoffSpacing: number;
   onCheckboxToggled: ChangeEventHandler;
   onDistanceFieldUpdated: ChangeEventHandler;
@@ -100,8 +96,6 @@ const UAVsTabPresentation = ({
   goneThreshold,
   altitudeWarningThreshold,
   lowVoltageThreshold,
-  maxUploadConcurrency,
-  minIndoorTakeoffSpacing,
   minOutdoorTakeoffSpacing,
   onCheckboxToggled,
   onDistanceFieldUpdated,
@@ -197,19 +191,6 @@ const UAVsTabPresentation = ({
             </Select>
           </FormControl>
         </Box>
-
-        <Box sx={{ display: 'flex', flexDirection: 'row', mb: 1 }}>
-          <SimpleNumericField
-            fullWidth
-            label={t('settings.uavs.maxUploadConcurrency')}
-            name='maxUploadConcurrency'
-            min={1}
-            max={250}
-            step={1}
-            value={maxUploadConcurrency}
-            onChange={onIntegerFieldUpdated}
-          />
-        </Box>
       </Box>
 
       <Box sx={{ my: 2 }}>
@@ -299,17 +280,6 @@ const UAVsTabPresentation = ({
             value={minOutdoorTakeoffSpacing}
             onChange={onDistanceFieldUpdated}
           />
-          <Box className={styles.horizontalSpacer} />
-          <SimpleDistanceField
-            fullWidth
-            name='minIndoorTakeoffSpacing'
-            label={t('settings.uavs.minIndoorTakeoffSpacing')}
-            min={0.1}
-            max={10}
-            step={0.1}
-            value={minIndoorTakeoffSpacing}
-            onChange={onDistanceFieldUpdated}
-          />
         </Box>
 
         <Box sx={{ display: 'flex', flexDirection: 'row', mb: 1 }}>
@@ -364,8 +334,6 @@ export default connect(
     altitudeWarningThreshold: getAltitudeWarningThresholdInMeters(state),
     placementAccuracy: getDesiredPlacementAccuracyInMeters(state),
     takeoffHeadingAccuracy: getDesiredTakeoffHeadingAccuracy(state),
-    maxUploadConcurrency: getMaximumConcurrentUploadTaskCount(state),
-    minIndoorTakeoffSpacing: getMinimumIndoorTakeoffSpacing(state),
     minOutdoorTakeoffSpacing: getMinimumOutdoorTakeoffSpacing(state),
   }),
   // mapDispatchToProps

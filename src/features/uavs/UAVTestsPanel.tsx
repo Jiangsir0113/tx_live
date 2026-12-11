@@ -67,12 +67,6 @@ const tests: UAVTestItem[] = [
     type: 'test',
   },
   {
-    component: 'pyro',
-    label: 'localizedWorkflow.executePyroTest',
-    needsConfirmation: true,
-    type: 'test',
-  },
-  {
     component: 'motor',
     label: 'localizedWorkflow.executeMotorTest',
     needsConfirmation: true,

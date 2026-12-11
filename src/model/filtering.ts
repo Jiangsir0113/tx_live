@@ -15,6 +15,7 @@ import { UAVAge } from './uav';
  */
 export enum UAVFilter {
   DEFAULT = 'default',
+  ONLINE_ONLY = 'onlineOnly',
   WITH_WARNINGS = 'withWarnings',
   WITH_ERRORS = 'withErrors',
   INACTIVE_ONLY = 'inactiveOnly',
@@ -31,6 +32,7 @@ export enum UAVFilter {
  */
 export const UAVFilters: readonly UAVFilter[] = [
   UAVFilter.DEFAULT,
+  UAVFilter.ONLINE_ONLY,
   UAVFilter.WITH_WARNINGS,
   UAVFilter.WITH_ERRORS,
   UAVFilter.INACTIVE_ONLY,
@@ -42,6 +44,7 @@ export const UAVFilters: readonly UAVFilter[] = [
  */
 export const labelsForUAVFilter: Record<UAVFilter, PreparedI18nKey> = {
   [UAVFilter.DEFAULT]: tt('filtering.label.all'),
+  [UAVFilter.ONLINE_ONLY]: tt('filtering.onlineOnly'),
   [UAVFilter.WITH_WARNINGS]: tt('filtering.label.warningsAndErrors'),
   [UAVFilter.WITH_ERRORS]: tt('filtering.label.errors'),
   [UAVFilter.INACTIVE_ONLY]: tt('filtering.label.noTelemetry'),
@@ -53,6 +56,7 @@ export const labelsForUAVFilter: Record<UAVFilter, PreparedI18nKey> = {
  */
 export const shortLabelsForUAVFilter: Record<UAVFilter, PreparedI18nKey> = {
   [UAVFilter.DEFAULT]: tt('filtering.shortLabel.all'),
+  [UAVFilter.ONLINE_ONLY]: tt('filtering.onlineOnly'),
   [UAVFilter.WITH_WARNINGS]: tt('filtering.shortLabel.warningsAndErrors'),
   [UAVFilter.WITH_ERRORS]: tt('filtering.shortLabel.errors'),
   [UAVFilter.INACTIVE_ONLY]: tt('filtering.shortLabel.noTelemetry'),
@@ -64,6 +68,9 @@ export const getFilterFunctionForUAVFilter = memoize(
     filterId: UAVFilter
   ): ((uav: StoredUAV | undefined) => boolean) | undefined => {
     switch (filterId) {
+      case UAVFilter.ONLINE_ONLY:
+        return (uav) => uav?.age === UAVAge.ACTIVE;
+
       case UAVFilter.WITH_ERRORS:
         return (uav) =>
           uav && Array.isArray(uav.errors) && uav.errors.length > 0

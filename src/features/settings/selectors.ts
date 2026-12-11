@@ -11,7 +11,7 @@ import {
   BatteryDisplayStyle,
   UAVOperationConfirmationStyle,
 } from '~/model/settings';
-import { UAVSortKey } from '~/model/sorting';
+import { UAVSortKey, UAVSortKeys } from '~/model/sorting';
 import type { RootState } from '~/store/reducers';
 import {
   UAVListLayout,
@@ -236,8 +236,7 @@ export const getUAVListOrientation = (state: RootState): UAVListOrientation =>
  * a value from the UAVSortKey enum, and <code>reverse</code>, which is
  * true if the UAVs are to be sorted in reverse order.
  *
- * Legacy persisted state that stores <code>"default"</code> is transparently
- * mapped to <code>UAVSortKey.UAV_ID</code>.
+ * Unsupported legacy keys fall back to <code>UAVSortKey.UAV_ID</code>.
  */
 export const getUAVListSortPreference = createSelector(
   (state: RootState) => state.settings.display?.uavListSortPreference,
@@ -246,8 +245,7 @@ export const getUAVListSortPreference = createSelector(
       return DEFAULT_SORT;
     }
 
-    const { key } = sortOrder;
-    if ((key as string) === 'default') {
+    if (!UAVSortKeys.includes(sortOrder.key)) {
       return { ...sortOrder, key: UAVSortKey.UAV_ID };
     }
 

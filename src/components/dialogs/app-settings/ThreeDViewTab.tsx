@@ -12,31 +12,13 @@ import { connect } from 'react-redux';
 
 import { FormHeader as Header } from '@skybrush/mui-components';
 
-import {
-  getLightingConditionsForThreeDView,
-  getSceneryForThreeDView,
-} from '~/features/settings/selectors';
+import { getLightingConditionsForThreeDView } from '~/features/settings/selectors';
 import { updateAppSettings } from '~/features/settings/slice';
 import type { SettingsState } from '~/features/settings/types';
 import { tt, type PreparedI18nKey } from '~/i18n';
 import type { RootState } from '~/store/reducers';
 
 type I18nAwareLabeledOption = { id: string; label: PreparedI18nKey };
-
-const sceneries: I18nAwareLabeledOption[] = [
-  {
-    id: 'auto',
-    label: tt('settings.threeDView.auto'),
-  },
-  {
-    id: 'outdoor',
-    label: tt('settings.threeDView.outdoor'),
-  },
-  {
-    id: 'indoor',
-    label: tt('settings.threeDView.indoor'),
-  },
-];
 
 const lightingConditions: I18nAwareLabeledOption[] = [
   {
@@ -67,12 +49,10 @@ const grids: I18nAwareLabeledOption[] = [
 type Props = {
   grid: string;
   lighting: string;
-  scenery: string;
   showAxes: boolean;
   showHomePositions: boolean;
   showLandingPositions: boolean;
   showTrajectoriesOfSelection: boolean;
-  showStatistics: boolean;
   onCheckboxToggled: ChangeEventHandler;
   onFieldChanged: (event: { target: { name: string; value: string } }) => void;
 };
@@ -84,24 +64,6 @@ const ThreeDViewTab = (props: Props) => (
         <FormGroup>
           <Header disablePadding>{t('settings.threeDView.environment')}</Header>
           <Box sx={{ display: 'flex' }}>
-            <FormControl fullWidth variant='filled'>
-              <InputLabel id='threed-scenery-label'>
-                {t('settings.threeDView.scenery')}
-              </InputLabel>
-              <Select
-                labelId='threed-scenery-label'
-                name='scenery'
-                value={props.scenery}
-                onChange={props.onFieldChanged}
-              >
-                {sceneries.map((item) => (
-                  <MenuItem key={item.id} value={item.id}>
-                    {item.label(t)}
-                  </MenuItem>
-                ))}
-              </Select>
-            </FormControl>
-            <Box sx={{ px: 1 }} />
             <FormControl fullWidth variant='filled'>
               <InputLabel id='threed-lighting-label'>
                 {t('settings.threeDView.lighting')}
@@ -183,20 +145,6 @@ const ThreeDViewTab = (props: Props) => (
             }
           />
         </FormGroup>
-
-        <FormGroup>
-          <Header>{t('settings.threeDView.rendering')}</Header>
-          <FormControlLabel
-            label={t('settings.threeDView.showStatistics')}
-            control={
-              <Checkbox
-                checked={props.showStatistics}
-                name='showStatistics'
-                onChange={props.onCheckboxToggled}
-              />
-            }
-          />
-        </FormGroup>
       </Box>
     )}
   </Translation>
@@ -206,7 +154,6 @@ export default connect(
   // mapStateToProps
   (state: RootState) => ({
     ...state.settings.threeD,
-    scenery: getSceneryForThreeDView(state),
     lighting: getLightingConditionsForThreeDView(state),
   }),
   // mapDispatchToProps

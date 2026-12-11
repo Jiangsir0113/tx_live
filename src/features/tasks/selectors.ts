@@ -47,14 +47,13 @@ export const getDownloadedLog = (
 
 /**
  * Factory that creates a memoized selector returning an aggregation of
- * task states for the UAV IDs produced by `getUAVIds`.
+ * task states for the given UAV IDs.
  */
 export const createAggregatedTaskStateSelector = (
-  getUAVIds: AppSelector<string[]>,
   taskData: Omit<UAVTaskData, 'uavId'>
-): AppSelector<AggregatedTaskState> =>
+): AppSelector<AggregatedTaskState, [uavIds: string[]]> =>
   createSelector(
-    getUAVIds,
+    (_state: RootState, uavIds: string[]) => uavIds,
     (state: RootState) => state.tasks,
     (uavIds, tasks): AggregatedTaskState => {
       let loading = false;

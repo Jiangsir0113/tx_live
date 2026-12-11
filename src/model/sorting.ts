@@ -33,14 +33,9 @@ export const UAVSortKeys = [
   UAVSortKey.UAV_ID,
   UAVSortKey.MISSION_ID,
   UAVSortKey.STATUS,
-  UAVSortKey.FLIGHT_MODE,
   UAVSortKey.BATTERY,
-  UAVSortKey.RSSI,
   UAVSortKey.GPS_FIX,
-  UAVSortKey.ALTITUDE_MSL,
-  UAVSortKey.ALTITUDE_HOME,
-  UAVSortKey.ALTITUDE_GROUND,
-  UAVSortKey.HEADING,
+  UAVSortKey.RSSI,
 ];
 
 /**
@@ -52,7 +47,7 @@ const sidLabel: PreparedI18nKey = () => 'sID';
 
 export const labelsForUAVSortKey: Record<UAVSortKey, PreparedI18nKey> = {
   [UAVSortKey.UAV_ID]: idLabel,
-  [UAVSortKey.MISSION_ID]: sidLabel,
+  [UAVSortKey.MISSION_ID]: tt('sorting.label.missionSlot'),
   [UAVSortKey.STATUS]: tt('sorting.label.status'),
   [UAVSortKey.FLIGHT_MODE]: tt('sorting.label.flightMode'),
   [UAVSortKey.BATTERY]: tt('sorting.label.battery'),

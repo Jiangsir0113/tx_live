@@ -4,10 +4,7 @@ import { orderBy } from 'natural-orderby';
 import type { UAVSortKeyAndOrder } from '~/features/settings/types';
 import type { StoredUAV } from '~/features/uavs/types';
 
-import {
-  getFilterFunctionForUAVFilter,
-  type UAVFilter,
-} from '~/model/filtering';
+import { getFilterFunctionForUAVFilter, UAVFilter } from '~/model/filtering';
 import {
   getKeyFunctionForUAVSortKey,
   UAVSortKey,
@@ -32,8 +29,9 @@ const getFilterFunctionForFilterIdentifier = memoize((filterId: UAVFilter) => {
   const filter = getFilterFunctionForUAVFilter(filterId);
   return filter
     ? (uavsByIds: Record<string, StoredUAV>) =>
-        (uavIdAndMissionId: UAVIdAndMissionIndexPair | Item): boolean =>
-          filter(uavsByIds[uavIdAndMissionId[0]!])
+        ([uavId]: UAVIdAndMissionIndexPair | Item): boolean =>
+          (filterId === UAVFilter.ONLINE_ONLY && uavId === undefined) ||
+          filter(uavId === undefined ? undefined : uavsByIds[uavId])
     : () => alwaysTrue;
 });
 

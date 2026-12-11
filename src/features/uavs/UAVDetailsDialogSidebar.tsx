@@ -66,6 +66,7 @@ const UAVDetailsDialogSidebar = ({
       <Toolbar disableGutters variant='dense' className={classes.toolbar}>
         <Box className={classes.toolbarInner}>
           <UAVOperationsButtonGroup
+            hideDetails
             hideSeparators
             broadcast={false}
             selectedUAVIds={uavId ? [uavId] : []}

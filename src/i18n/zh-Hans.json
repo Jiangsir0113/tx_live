@@ -109,12 +109,16 @@
   },
   "UAVOpButtonGrp": {
     "armMotors": "解锁电机",
+    "commandWithScope": "{{command}} · {{scope}}",
     "details": "详细信息…",
     "disarmMotors": "锁定电机",
     "flashLights": "闪烁灯光",
     "properties": "属性",
-    "removeItemsMarkedGone": "删除标记为“离线”的条目",
-    "removeSelectedItems": "删除选中的条目"
+    "removeItemsMarkedGone": "从列表与地图中彻底移除离线记录（将不再显示其最后位置）",
+    "removeSelectedItems": "删除选中的条目",
+    "scopeBroadcast": "所有无人机（广播）",
+    "scopeNone": "未选择无人机",
+    "scopeSelection": "目标机号 {{ids}}"
   },
   "UAVSelector": {
     "noMatchingUAVs": "未找到与“{{filter}}”匹配的结果"
@@ -278,6 +282,8 @@
     "composite": "复合",
     "filter": "过滤器",
     "filterBy": "筛选条件",
+    "onlineOnly": "仅在线",
+    "onlineOnlyHint": "仅在列表中隐藏离线无人机，地图仍显示其最后位置。",
     "label": {
       "all": "所有",
       "errors": "仅显示有错误的无人机",
@@ -1481,6 +1487,7 @@
       "flightMode": "飞行模式",
       "gpsFix": "GPS 定位",
       "heading": "航向",
+      "missionSlot": "机位号（sID）",
       "rssi": "信号强度（RSSI）",
       "status": "状态"
     },
@@ -2414,10 +2421,12 @@
       "wakeUp": "退出低功耗模式"
     },
     "commandConfirmation": {
-      "broadcast": "确定向所有无人机广播“{{command}}”指令吗？",
+      "broadcast": "确定对所有无人机（广播）执行“{{command}}”指令吗？",
+      "connectionUnavailable": "服务器连接已变更或中断，指令未发送。",
       "multipleTargets": "确定对 {{count}} 架无人机执行“{{command}}”指令吗？",
       "noTarget": "确定执行“{{command}}”指令吗？",
-      "singleTarget": "确定对无人机 {{uavId}} 执行“{{command}}”指令吗？"
+      "singleTarget": "确定对无人机 {{uavId}} 执行“{{command}}”指令吗？",
+      "targetIds": "确定对无人机 {{ids}} 执行“{{command}}”指令吗？"
     },
     "commandResult": {
       "failure": "“{{commandName}}”指令发送失败",

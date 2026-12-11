@@ -81,6 +81,7 @@ type Props = {
     event: ChangeEvent<HTMLInputElement>,
     checked: boolean
   ) => void;
+  selectedUAVIds: string[];
   uavActions: ReturnType<typeof createUAVOperationThunks>;
 };
 
@@ -88,10 +89,19 @@ const LargeControlButtonGroup = ({
   broadcast,
   experimentalFeaturesEnabled,
   onChangeBroadcastMode,
+  selectedUAVIds,
   uavActions,
 }: Props) => {
   const { t } = useTranslation();
   const classes = useStyles();
+  const noTarget = !broadcast && selectedUAVIds.length === 0;
+  const scope = broadcast
+    ? t('UAVOpButtonGrp.scopeBroadcast')
+    : noTarget
+      ? t('UAVOpButtonGrp.scopeNone')
+      : t('UAVOpButtonGrp.scopeSelection', { ids: selectedUAVIds.join(', ') });
+  const scopedLabel = (command: string) =>
+    t('UAVOpButtonGrp.commandWithScope', { command, scope });
 
   return (
     <>
@@ -116,7 +126,13 @@ const LargeControlButtonGroup = ({
               {t('largeControlButtonGroup.selectionOnly')}
             </Typography>
           </Box>
-          <Switch checked={broadcast} onChange={onChangeBroadcastMode} />
+          <Switch
+            checked={broadcast}
+            onChange={onChangeBroadcastMode}
+            slotProps={{
+              input: { 'aria-label': t('largeControlButtonGroup.broadcast') },
+            }}
+          />
           <Box flex='1'>
             <Typography
               variant='body2'
@@ -127,10 +143,21 @@ const LargeControlButtonGroup = ({
           </Box>
         </Stack>
 
+        <Typography
+          noWrap
+          align='center'
+          variant='body2'
+          title={scope}
+          sx={{ px: 1 }}
+        >
+          {scope}
+        </Typography>
+
         <Box display='flex' flexDirection='row' flex={1} px={1}>
           <ColoredButton
             className={classes.button}
             color={Colors.success}
+            disabled={noTarget}
             icon={<PlayArrow fontSize='inherit' />}
             onClick={uavActions.turnMotorsOn}
           >
@@ -141,6 +168,7 @@ const LargeControlButtonGroup = ({
           <ColoredButton
             className={classes.button}
             color={Colors.info}
+            disabled={noTarget}
             icon={<Clear fontSize='inherit' />}
             onClick={uavActions.turnMotorsOff}
           >
@@ -151,8 +179,10 @@ const LargeControlButtonGroup = ({
         </Box>
         <Box display='flex' flexDirection='row' flex={1} px={1}>
           <ColoredButton
+            aria-label={scopedLabel(t('largeControlButtonGroup.hold'))}
             className={classes.button}
             color={Colors.positionHold}
+            disabled={noTarget}
             icon={<PositionHold fontSize='inherit' />}
             onClick={uavActions.holdPosition}
           >
@@ -161,8 +191,10 @@ const LargeControlButtonGroup = ({
               : t('largeControlButtonGroup.hold')}
           </ColoredButton>
           <ColoredButton
+            aria-label={scopedLabel(t('largeControlButtonGroup.RTH'))}
             className={classes.button}
             color={Colors.warning}
+            disabled={noTarget}
             icon={<Home fontSize='inherit' />}
             onClick={uavActions.returnToHome}
           >
@@ -173,8 +205,10 @@ const LargeControlButtonGroup = ({
         </Box>
         <Box display='flex' flexDirection='row' flex={1} px={1} mb={1}>
           <ColoredButton
+            aria-label={scopedLabel(t('largeControlButtonGroup.land'))}
             className={classes.button}
             color={Colors.seriousWarning}
+            disabled={noTarget}
             icon={<FlightLand fontSize='inherit' />}
             onClick={uavActions.land}
           >
@@ -185,6 +219,7 @@ const LargeControlButtonGroup = ({
           <ColoredButton
             className={classes.button}
             color={Colors.error}
+            disabled={noTarget}
             icon={<PowerSettingsNew fontSize='inherit' />}
             onClick={uavActions.shutdown}
           >
@@ -201,9 +236,7 @@ const LargeControlButtonGroup = ({
 export default connect(
   // mapStateToProps
   (state: RootState) => ({
-    allUAVIdsInMission: getUAVIdsParticipatingInMission(state),
     broadcast: areFlightCommandsBroadcast(state),
-    channel: getPreferredCommunicationChannelIndex(state),
     experimentalFeaturesEnabled: areExperimentalFeaturesEnabled(state),
     selectedUAVIds: getSelectedUAVIds(state),
   }),

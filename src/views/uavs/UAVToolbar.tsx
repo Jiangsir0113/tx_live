@@ -23,12 +23,22 @@ const UAVToolbar = ({
   selectedUAVIds,
   ...rest
 }: UAVToolbarProps) => (
-  <Toolbar disableGutters variant='dense' {...rest}>
-    <Box sx={{ width: '4px' }} />
+  <Toolbar
+    disableGutters
+    variant='dense'
+    sx={{
+      height: '100%',
+      overflowX: 'auto',
+      overflowY: 'hidden',
+      scrollbarWidth: 'thin',
+      '& > *': { flexShrink: 0 },
+    }}
+    {...rest}
+  >
     <UAVOperationsButtonGroup
       broadcast={isBroadcast}
       selectedUAVIds={selectedUAVIds}
-      showColorOverrideBadges
+      size='small'
     />
     <Box sx={{ flex: 1 }} />
     <MappingButtonGroup />

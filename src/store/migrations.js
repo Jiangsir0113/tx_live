@@ -6,6 +6,7 @@ import { EnvironmentType } from '@skybrush/show-format';
 
 import { Tool } from '~/components/map/tools';
 import { BatteryThresholdType } from '~/features/safety/model';
+import { AppSettingsDialogTab } from '~/features/settings/types';
 import {
   DEFAULT_BATTERY_CELL_COUNT,
   LIPO_CRITICAL_VOLTAGE_THRESHOLD,
@@ -139,6 +140,20 @@ const migrations = {
     const environment = state.show?.environment;
     if (environment?.type === EnvironmentType.INDOOR) {
       environment.type = EnvironmentType.OUTDOOR;
+    }
+  }),
+  7: createNextState((state) => {
+    const appSettings = state.dialogs?.appSettings;
+    if (
+      appSettings?.selectedTab === AppSettingsDialogTab.PREFLIGHT ||
+      appSettings?.selectedTab === AppSettingsDialogTab.API_KEYS
+    ) {
+      appSettings.selectedTab = AppSettingsDialogTab.DISPLAY;
+    }
+
+    const threeDSettings = state.settings?.threeD;
+    if (threeDSettings?.scenery === 'indoor') {
+      threeDSettings.scenery = 'outdoor';
     }
   }),
 };

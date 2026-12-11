@@ -12,9 +12,10 @@ import type { TransportOptions } from '@skybrush/flockwave-spec';
 
 import handleError from '~/error-handling';
 import { showConfirmationDialog } from '~/features/prompt/actions';
+import { getCurrentServerConnection } from '~/features/servers/selectors';
 import { UAV_SIGNAL_DURATION } from '~/features/settings/constants';
 import { shouldConfirmUAVOperation } from '~/features/settings/selectors';
-import { showNotification } from '~/features/snackbar/actions';
+import { showError, showNotification } from '~/features/snackbar/actions';
 import { MessageSemantics } from '~/features/snackbar/types';
 import type { MultiObjectAsyncOperationOptions } from '~/flockwave/messages';
 import i18n, { type PreparedI18nKey, tt } from '~/i18n';
@@ -98,7 +99,8 @@ export const notifyFromResults = (
 const createConfirmationMessage = (
   operation: string,
   uavs: string[],
-  broadcast: boolean
+  broadcast: boolean,
+  force: boolean
 ) => {
   const command = operation || i18n.t('localizedCore.command.unknown');
 
@@ -115,6 +117,13 @@ const createConfirmationMessage = (
     });
   }
 
+  if (force) {
+    return i18n.t('localizedCore.commandConfirmation.targetIds', {
+      command,
+      ids: uavs.join(', '),
+    });
+  }
+
   return i18n.t('localizedCore.commandConfirmation.multipleTargets', {
     command,
     count: uavs.length,
@@ -126,15 +135,16 @@ export const confirmUAVOperationIfNeeded = async (
   getState: () => RootState,
   name: string,
   uavIds: string[],
-  isBroadcast: boolean
+  isBroadcast: boolean,
+  force = false
 ): Promise<boolean> => {
-  if (!shouldConfirmUAVOperation(getState(), uavIds, isBroadcast)) {
+  if (!force && !shouldConfirmUAVOperation(getState(), uavIds, isBroadcast)) {
     return true;
   }
 
   const confirmation = await dispatch(
     showConfirmationDialog(
-      createConfirmationMessage(name, uavIds, isBroadcast),
+      createConfirmationMessage(name, uavIds, isBroadcast, force),
       {
         title: i18n.t('show.collectiveRTH.confirmation.title'),
       }
@@ -144,13 +154,15 @@ export const confirmUAVOperationIfNeeded = async (
   return confirmation !== undefined;
 };
 
+type Confirmation = 'always' | 'never' | 'preference';
+
 type RunMassOperationOptions = {
   name: string;
   uavIds: string[];
   isBroadcast: boolean;
   reportSuccess?: boolean;
   reportFailure?: boolean;
-  skipConfirmation?: boolean;
+  confirmation?: Confirmation;
   run: (dispatch: AppDispatch, getState: () => RootState) => Promise<Outcomes>;
 };
 
@@ -163,19 +175,33 @@ export const runMassOperation = async (
     isBroadcast,
     reportSuccess = true,
     reportFailure = true,
-    skipConfirmation = false,
+    confirmation = 'preference',
     run,
   }: RunMassOperationOptions
 ): Promise<void> => {
-  if (!skipConfirmation) {
+  if (confirmation !== 'never') {
+    const force = confirmation === 'always';
+    const connection = force
+      ? getCurrentServerConnection(getState())
+      : undefined;
     const confirmed = await confirmUAVOperationIfNeeded(
       dispatch,
       getState,
       name,
       uavIds,
-      isBroadcast
+      isBroadcast,
+      force
     );
     if (!confirmed) {
+      return;
+    }
+    if (
+      force &&
+      (!connection || getCurrentServerConnection(getState()) !== connection)
+    ) {
+      showError(
+        i18n.t('localizedCore.commandConfirmation.connectionUnavailable')
+      );
       return;
     }
   }
@@ -195,7 +221,7 @@ type MassOperationOptions<T = unknown, U = unknown> = {
   mapper?: (args: T) => U;
   reportFailure?: boolean;
   reportSuccess?: boolean;
-  skipConfirmation?: boolean;
+  confirmation?: Confirmation;
 };
 
 function performMassOperation<T, U>(
@@ -205,7 +231,7 @@ function performMassOperation<T, U>(
     mapper = undefined,
     reportFailure = true,
     reportSuccess = true,
-    skipConfirmation = false,
+    confirmation,
   }: MassOperationOptions<T, U>,
   responseHandlerOptions?: MultiObjectAsyncOperationOptions
 ) {
@@ -213,13 +239,13 @@ function performMassOperation<T, U>(
     uavs: string[],
     args: T & { transport?: TransportOptions | undefined }
   ) => {
-    // Do not bail out early if uavs is empty because in the args there might be
-    // an option that intructs the server to do a broadcast to all UAVs.
-
     const finalArgs = mapper ? mapper(args) : args;
     const isBroadcast = Boolean(
       (finalArgs as { transport?: TransportOptions })?.transport?.broadcast
     );
+    if (uavs.length === 0 && !isBroadcast) {
+      return;
+    }
 
     await runMassOperation(
       store.dispatch as AppDispatch,
@@ -230,7 +256,7 @@ function performMassOperation<T, U>(
         isBroadcast,
         reportSuccess,
         reportFailure,
-        skipConfirmation,
+        confirmation,
         run: async () => {
           const responses = await messageHub.startMultiObjectAsyncOperation(
             {
@@ -263,7 +289,7 @@ export const flashLightOnUAVs = performMassOperation({
   reportSuccess: false,
 
   // Light signals are harmless so skip any confirmation dialogs
-  skipConfirmation: true,
+  confirmation: 'never',
 });
 
 export const flashLightOnUAVsAndHideFailures = performMassOperation({
@@ -278,7 +304,7 @@ export const flashLightOnUAVsAndHideFailures = performMassOperation({
   reportFailure: false,
 
   // Light signals are harmless so skip any confirmation dialogs
-  skipConfirmation: true,
+  confirmation: 'never',
 });
 
 export const takeoffUAVs = performMassOperation({
@@ -289,26 +315,31 @@ export const takeoffUAVs = performMassOperation({
 export const landUAVs = performMassOperation({
   type: 'UAV-LAND',
   name: tt('general.commands.land'),
+  confirmation: 'never',
 });
 
 export const positionHoldUAVs = performMassOperation({
   type: 'UAV-HOVER',
   name: tt('general.commands.positionHold'),
+  confirmation: 'never',
 });
 
 export const returnToHomeUAVs = performMassOperation({
   type: 'UAV-RTH',
   name: tt('general.commands.returnToHome'),
+  confirmation: 'never',
 });
 
 export const shutdownUAVs = performMassOperation({
   type: 'UAV-HALT',
   name: tt('general.commands.powerOff'),
+  confirmation: 'always',
 });
 
 export const resetUAVs = performMassOperation({
   type: 'UAV-RST',
   name: tt('localizedCore.command.reset'),
+  confirmation: 'always',
 });
 
 export const sleepUAVs = performMassOperation({
@@ -331,7 +362,7 @@ export const setColorOnUAVs = performMassOperation({
   reportSuccess: false,
 
   // Light signals are harmless so skip any confirmation dialogs
-  skipConfirmation: true,
+  confirmation: 'never',
 });
 
 export const turnOffColorOverrideOnUAVs = performMassOperation({
@@ -344,7 +375,7 @@ export const turnOffColorOverrideOnUAVs = performMassOperation({
   reportSuccess: false,
 
   // Light signals are harmless so skip any confirmation dialogs
-  skipConfirmation: true,
+  confirmation: 'never',
 });
 
 type MoveUAVsLowLevelOptions = {
@@ -365,7 +396,7 @@ const moveUAVsLowLevel = performMassOperation({
   }),
 
   // Moving UAVs is such a common feature that we skip any confirmation dialogs
-  skipConfirmation: true,
+  confirmation: 'never',
 });
 
 export const moveUAVs = (
@@ -400,6 +431,7 @@ export const moveUAVs = (
 export const turnMotorsOffForUAVs = performMassOperation({
   type: 'UAV-MOTOR',
   name: tt('localizedCore.command.motorOff'),
+  confirmation: 'always',
   mapper: (options: { force?: boolean } = {}) => ({
     ...options,
     start: false,
