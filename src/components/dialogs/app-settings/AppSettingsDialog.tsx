@@ -1,7 +1,7 @@
 import Dialog from '@mui/material/Dialog';
 import DialogContent from '@mui/material/DialogContent';
 import Tab from '@mui/material/Tab';
-import type { ReactElement, SyntheticEvent } from 'react';
+import type { SyntheticEvent } from 'react';
 import { useTranslation } from 'react-i18next';
 import { connect } from 'react-redux';
 
@@ -16,17 +16,15 @@ import type { RootState } from '~/store/reducers';
 
 import APIKeysTab from './APIKeysTab';
 import DisplayTab from './DisplayTab';
-import PreflightTab from './PreflightTab';
 import ServerTab from './ServerTab';
 import ThreeDViewTab from './ThreeDViewTab';
 import UAVsTab from './UAVsTab';
 
 /* ===================================================================== */
 
-const tabNameToComponent: Record<AppSettingsDialogTab, ReactElement> = {
+const tabNameToComponent = {
   apiKeys: <APIKeysTab />,
   display: <DisplayTab />,
-  preflight: <PreflightTab />,
   server: <ServerTab />,
   threeD: <ThreeDViewTab />,
   uavs: <UAVsTab />,
@@ -50,25 +48,24 @@ const AppSettingsDialogPresentation = ({
   selectedTab = AppSettingsDialogTab.DISPLAY,
 }: Props) => {
   const { t } = useTranslation();
+  const activeTab =
+    selectedTab === AppSettingsDialogTab.PREFLIGHT
+      ? AppSettingsDialogTab.DISPLAY
+      : selectedTab;
 
   return (
     <Dialog fullWidth open={open} maxWidth='sm' onClose={onClose}>
-      <DialogTabs
-        alignment='center'
-        value={selectedTab}
-        onChange={onTabSelected}
-      >
+      <DialogTabs alignment='center' value={activeTab} onChange={onTabSelected}>
         <Tab value='display' label={t('settings.tabs.display')} />
         <Tab value='threeD' label={t('settings.tabs.threeDView')} />
         <Tab value='uavs' label={t('settings.tabs.uavs')} />
-        <Tab value='preflight' label={t('settings.tabs.preflight')} />
         {window.bridge && window.bridge.isElectron ? (
           <Tab value='server' label={t('settings.tabs.server')} />
         ) : null}
         <Tab value='apiKeys' label={t('settings.tabs.apiKeys')} />
       </DialogTabs>
       <DialogContent style={{ minHeight: 200 }}>
-        {tabNameToComponent[selectedTab]}
+        {tabNameToComponent[activeTab]}
       </DialogContent>
     </Dialog>
   );

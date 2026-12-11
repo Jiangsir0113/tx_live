@@ -48,7 +48,7 @@ import { bindSelectors } from './subscriptions';
 const persistConfig = {
   key: 'flockwave-client',
   storage: window.bridge ? window.bridge.createStateStore() : localForage,
-  version: 5,
+  version: 6,
   migrate: migrations,
   stateReconciler: defaultStateReconciler,
 
@@ -64,6 +64,7 @@ const persistConfig = {
     'localServer',
     'log',
     'messages',
+    'preflight',
     'servers',
     'session',
     'snackbar',
@@ -112,9 +113,6 @@ const persistConfig = {
       'takeoffHeadings',
       'lastClearedMissionData',
     ]),
-
-    // We do not wish to save which preflight checks the user has ticked off
-    createBlacklistFilter('preflight', ['checked']),
 
     // We want to keep only the stored groups from the selection slice
     createFilter('selection', ['groups']),

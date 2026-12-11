@@ -55,18 +55,7 @@ const baseline: Config = {
   },
 
   map: {
-    drawingTools: [
-      ['select', 'zoom'],
-      [
-        'add-marker',
-        'draw-path',
-        'draw-circle',
-        'draw-rectangle',
-        'draw-polygon',
-        'cut-hole',
-        'edit-feature',
-      ],
-    ],
+    drawingTools: [],
 
     features: {
       onCreate() {

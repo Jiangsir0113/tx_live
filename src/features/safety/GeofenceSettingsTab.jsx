@@ -21,19 +21,15 @@ import { connect } from 'react-redux';
 
 import { FormHeader } from '@skybrush/mui-components';
 
-import { removeFeaturesByIds } from '~/features/map-features/slice';
+import { Tool } from '~/components/map/tools';
+import { getSelectedTool, setSelectedTool } from '~/features/map/tools';
 import {
   getGeofenceAction,
-  getGeofencePolygonId,
   getGPSBasedHomePositionsInMission,
   getMissionType,
   hasActiveGeofencePolygon,
 } from '~/features/mission/selectors';
-import {
-  clearGeofencePolygonId,
-  setGeofenceAction,
-} from '~/features/mission/slice';
-import { updateGeofencePolygon } from '~/features/safety/actions';
+import { setGeofenceAction } from '~/features/mission/slice';
 import useSelectorOnce from '~/hooks/useSelectorOnce';
 import { MissionType } from '~/model/missions';
 import { rejectNullish } from '~/utils/arrays';
@@ -42,17 +38,12 @@ import {
   mapViewCoordinateFromLonLat,
   turfDistanceInMeters,
 } from '~/utils/geography';
-import {
-  atLeast,
-  atMost,
-  createValidator,
-  finite,
-  integer,
-  required,
-} from '~/utils/validation';
+import { atLeast, createValidator, finite, required } from '~/utils/validation';
 
+import { removeGeofencePolygon, updateGeofencePolygon } from './actions';
 import { describeGeofenceAction, GeofenceAction } from './model';
 import {
+  areGeofenceChangesBlocked,
   getBoundaryPolygonBasedOnMissionItems,
   getGeofenceSettings,
   getMaximumDistanceBetweenHomePositionsAndGeofence,
@@ -66,20 +57,11 @@ import {
   proposeHeightLimit,
 } from './utils';
 
-const VERTEX_COUNT_REDUCTION_LOWER_LIMIT = 3;
-const VERTEX_COUNT_REDUCTION_UPPER_LIMIT = 50;
-
 const dialogContentStyle = { paddingBottom: 0 };
 
 const validator = createValidator({
   horizontalMargin: [required, finite, atLeast(1)],
   verticalMargin: [required, finite, atLeast(1)],
-  maxVertexCount: [
-    required,
-    integer,
-    atLeast(VERTEX_COUNT_REDUCTION_LOWER_LIMIT),
-    atMost(VERTEX_COUNT_REDUCTION_UPPER_LIMIT),
-  ],
 });
 
 const calculator = createDecorator(
@@ -203,14 +185,7 @@ const GeofenceSettingsFormPresentation = ({ onSubmit }) => {
     >
       {({
         handleSubmit,
-        values: {
-          generate,
-          maxDistance,
-          maxGeofence,
-          maxHeight,
-          missionType,
-          simplify,
-        },
+        values: { maxDistance, maxGeofence, maxHeight, missionType },
       }) => (
         <form id='geofenceSettings' onSubmit={handleSubmit}>
           <FormHeader disablePadding>
@@ -337,39 +312,6 @@ const GeofenceSettingsFormPresentation = ({ onSubmit }) => {
                 label: t('safetyDialog.geofenceTab.generateAutomatically'),
               }}
             />
-            <Box
-              sx={{
-                display: 'flex',
-                flexDirection: 'row',
-                alignItems: 'baseline',
-              }}
-            >
-              <Checkboxes
-                name='simplify'
-                disabled={!generate}
-                data={{
-                  label: t('safetyDialog.geofenceTab.simplifyGeometry'),
-                }}
-                formControlProps={{ style: { flex: 1 } }}
-              />
-              <Box sx={{ p: 1 }} />
-              <TextField
-                size='small'
-                name='maxVertexCount'
-                label={t('safetyDialog.geofenceTab.maxVertexCount')}
-                disabled={!generate || !simplify}
-                type='number'
-                slotProps={{
-                  htmlInput: {
-                    min: VERTEX_COUNT_REDUCTION_LOWER_LIMIT,
-                    max: VERTEX_COUNT_REDUCTION_UPPER_LIMIT,
-                  },
-                }}
-                variant='filled'
-                fieldProps={{ parse: (v) => v.length > 0 && Number(v) }}
-                style={{ flex: 1 }}
-              />
-            </Box>
           </Box>
         </form>
       )}
@@ -390,15 +332,22 @@ const GeofenceSettingsForm = connect(
   null,
   // mapDispatchToProps
   {
-    onSubmit: (data) => (dispatch) => {
+    onSubmit: (data) => (dispatch, getState) => {
+      const state = getState();
+      if (areGeofenceChangesBlocked(state)) {
+        return;
+      }
+
+      if (getSelectedTool(state) === Tool.EDIT_FEATURE) {
+        dispatch(setSelectedTool(Tool.SELECT));
+      }
+
       dispatch(setGeofenceAction(data.action));
       dispatch(
         updateGeofenceSettings({
           horizontalMargin: data.horizontalMargin,
           verticalMargin: data.verticalMargin,
           generate: data.generate,
-          simplify: data.simplify,
-          maxVertexCount: data.maxVertexCount,
         })
       );
       if (data.generate) {
@@ -413,6 +362,7 @@ const GeofenceSettingsForm = connect(
  * can use to edit the geofence settings.
  */
 const GeofenceSettingsTabPresentation = ({
+  changesBlocked,
   hasFence,
   onClose,
   onClearGeofence,
@@ -423,16 +373,24 @@ const GeofenceSettingsTabPresentation = ({
     <>
       <DialogContent sx={dialogContentStyle}>
         <GeofenceSettingsForm />
+        {changesBlocked && (
+          <FormHelperText>{t('map.geofenceChangesBlocked')}</FormHelperText>
+        )}
       </DialogContent>
       <DialogActions>
         <Button
           color='secondary'
-          disabled={!hasFence}
+          disabled={!hasFence || changesBlocked}
           onClick={onClearGeofence}
         >
           {t('safetyDialog.geofenceTab.clear')}
         </Button>
-        <Button form='geofenceSettings' type='submit' color='primary'>
+        <Button
+          form='geofenceSettings'
+          type='submit'
+          color='primary'
+          disabled={changesBlocked}
+        >
           {t('general.action.apply')}
         </Button>
         <Button onClick={onClose}>{t('general.action.close')}</Button>
@@ -442,6 +400,7 @@ const GeofenceSettingsTabPresentation = ({
 };
 
 GeofenceSettingsTabPresentation.propTypes = {
+  changesBlocked: PropTypes.bool,
   hasFence: PropTypes.bool,
   onClearGeofence: PropTypes.func,
   onClose: PropTypes.func,
@@ -454,17 +413,12 @@ GeofenceSettingsTabPresentation.propTypes = {
 const GeofenceSettingsTab = connect(
   // mapStateToProps
   (state) => ({
+    changesBlocked: areGeofenceChangesBlocked(state),
     hasFence: hasActiveGeofencePolygon(state),
   }),
   // mapDispatchToProps
   {
-    onClearGeofence: () => (dispatch, getState) => {
-      const geofencePolygonId = getGeofencePolygonId(getState());
-      if (geofencePolygonId) {
-        dispatch(clearGeofencePolygonId());
-        dispatch(removeFeaturesByIds([geofencePolygonId]));
-      }
-    },
+    onClearGeofence: removeGeofencePolygon,
   }
 )(GeofenceSettingsTabPresentation);
 

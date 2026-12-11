@@ -16,6 +16,7 @@ import {
   isFeatureId,
   isUavId,
 } from '~/model/identifiers';
+import { hasFeature } from '~/utils/configuration';
 
 import {
   getFeatureById,
@@ -138,7 +139,7 @@ export const showDetailsForFeatureById = (featureId) => (dispatch) => {
 
   if (isUavId(featureId)) {
     action = openUAVDetailsDialog(globalIdToUavId(featureId));
-  } else if (isFeatureId(featureId)) {
+  } else if (hasFeature('mapFeatures') && isFeatureId(featureId)) {
     action = showFeatureEditorDialog(globalIdToFeatureId(featureId));
   } else if (isDockId(featureId)) {
     /* TODO(ntamas) */

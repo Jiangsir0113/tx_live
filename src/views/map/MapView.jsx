@@ -1,17 +1,14 @@
 import config from 'config';
-import filter from 'lodash-es/filter';
 import partial from 'lodash-es/partial';
-import Collection from 'ol/Collection';
 import { transform } from 'ol/proj';
 import PropTypes from 'prop-types';
-import React, { useCallback } from 'react';
+import React from 'react';
 import { connect } from 'react-redux';
 
 import { interaction, View, withMap } from '@collmot/ol-react';
 import { toDegrees } from '@skybrush/math';
 
 import { BaseMap, MapControls, MapToolbars } from '~/components/map';
-import FitAllFeaturesButton from '~/components/map/buttons/FitAllFeaturesButton';
 import * as Condition from '~/components/map/conditions';
 import {
   SelectNearestFeature,
@@ -19,26 +16,28 @@ import {
   TrackNearestFeature,
   TransformFeatures,
 } from '~/components/map/interactions';
-import { snapEndToStart } from '~/components/map/interactions/utils';
 import { MapLayers as MapLayersPresentation } from '~/components/map/layers';
 import { styles as mapStyles, toolClasses } from '~/components/map/Map';
-import MapRotationTextBox from '~/components/map/MapRotationTextBox';
 import {
   isDrawingTool,
   Tool,
   toolToDrawInteractionProps,
 } from '~/components/map/tools';
-import ToolbarDivider from '~/components/ToolbarDivider';
 import { handleError } from '~/error-handling';
 import {
   addFeature,
   showDetailsForFeatureInTooltipOrGivenFeature,
 } from '~/features/map-features/actions';
 import { getSelectedFeatureIds } from '~/features/map-features/selectors';
-import { getSelectedTool, isMapLocked } from '~/features/map/tools';
+import {
+  getSelectedTool,
+  isMapLocked,
+  setSelectedTool,
+} from '~/features/map/tools';
 import { updateMapViewSettings } from '~/features/map/view';
 import { addNewMissionItem } from '~/features/mission/actions';
-import { getGeofencePolygonId } from '~/features/mission/selectors';
+import { getGeofencePolygon } from '~/features/mission/selectors';
+import { areGeofenceChangesBlocked } from '~/features/safety/selectors';
 import { getVirtualSelection } from '~/features/selection/selectors';
 import {
   addToSelection,
@@ -50,15 +49,16 @@ import NearestItemTooltip from '~/features/session/NearestItemTooltip';
 import { setFeatureIdForTooltip } from '~/features/session/slice';
 import { getFollowMapSelectionInUAVDetailsPanel } from '~/features/uavs/selectors';
 import mapViewManager from '~/mapViewManager';
+import { FeatureType } from '~/model/features';
 import {
   areaIdToGlobalId,
   featureIdToGlobalId,
   GROSS_CONVEX_HULL_AREA_ID,
   isHomePositionId,
+  isMissionItemId,
 } from '~/model/identifiers';
 import {
   canLayerTriggerTooltip,
-  getVisibleEditableLayers,
   getVisibleSelectableLayers,
   isLayerVisibleAndSelectable,
 } from '~/model/layers';
@@ -66,7 +66,6 @@ import { MissionItemType } from '~/model/missions';
 import {
   createFeaturesFromOpenLayers,
   handleFeatureUpdatesInOpenLayers,
-  isFeatureModifiable,
   isFeatureTransformable,
 } from '~/model/openlayers';
 import {
@@ -75,20 +74,25 @@ import {
   getMapViewZoom,
 } from '~/selectors/map';
 import { getVisibleLayersInOrder } from '~/selectors/ordered';
+import { hasFeature } from '~/utils/configuration';
 import {
   findFeaturesById,
   lonLatFromMapViewCoordinate,
   mapViewCoordinateFromLonLat,
 } from '~/utils/geography';
-import { forwardCollectionChanges } from '~/utils/openlayers';
 
 import DrawingToolbar from './DrawingToolbar';
+import GeofenceVertexEditor from './GeofenceVertexEditor';
 import { Layers } from './layers';
 import MapContextMenu from './MapContextMenu';
-import MapLockButton from './MapLockButton';
 import MapReferenceRequestHandler from './MapReferenceRequestHandler';
+import MapToolbar from './MapToolbar';
 
 import 'ol/ol.css';
+
+const hasMapFeatures = hasFeature('mapFeatures');
+const hasMissionEditor = hasFeature('missionEditor');
+const showHullId = areaIdToGlobalId(GROSS_CONVEX_HULL_AREA_ID);
 
 /* ********************************************************************** */
 
@@ -99,7 +103,7 @@ const MapViewLayers = connect(
   // mapStateToProps
   (state) => ({
     layers: getVisibleLayersInOrder(state),
-    selectedTool: getSelectedTool(state),
+    selectedTool: hasMapFeatures ? getSelectedTool(state) : Tool.SELECT,
     layerComponents: Layers,
   })
 )(MapLayersPresentation);
@@ -114,13 +118,12 @@ const MapViewLayers = connect(
  */
 const MapViewInteractions = withMap((props) => {
   const {
+    geofenceChangesBlocked,
     geofencePolygonId,
     mapLocked,
     onAddFeaturesToSelection,
     onAddWaypoint,
     onDrawEnded,
-    onFeatureModificationStarted,
-    onFeaturesModified,
     onFeaturesTransformed,
     onNearestFeatureChanged,
     onRemoveFeaturesFromSelection,
@@ -129,32 +132,6 @@ const MapViewInteractions = withMap((props) => {
     selectedFeaturesProvider,
     selectedTool,
   } = props;
-
-  const onModifyStart = useCallback(
-    (event) => {
-      event.features
-        .getArray()
-        .find((f) => f.getId() === featureIdToGlobalId(geofencePolygonId))
-        ?.getGeometry()
-        .on('change', snapEndToStart);
-
-      onFeatureModificationStarted?.(event);
-    },
-    [onFeatureModificationStarted, geofencePolygonId]
-  );
-
-  const onModifyEnd = useCallback(
-    (event) => {
-      event.features
-        .getArray()
-        .find((f) => f.getId() === featureIdToGlobalId(geofencePolygonId))
-        ?.getGeometry()
-        .un('change', snapEndToStart);
-
-      onFeaturesModified?.(event);
-    },
-    [onFeaturesModified, geofencePolygonId]
-  );
 
   const interactions = [];
 
@@ -260,7 +237,7 @@ const MapViewInteractions = withMap((props) => {
     );
   }
 
-  if (isDrawingTool(selectedTool)) {
+  if (hasMapFeatures && isDrawingTool(selectedTool)) {
     interactions.push(
       /* DRAW mode | Click --> Draw a new feature | Esc -> Abort drawing */
       <interaction.AbortableDraw
@@ -283,43 +260,30 @@ const MapViewInteractions = withMap((props) => {
     );
   }
 
-  // NOTE:
-  // The `Modify` interaction requires either a source or a feature collection,
-  // but we'd like to have it act on multiple layers, so we create a new merged
-  // (and filtered) collection, into which we forward the modifiable features
-  // from both layers.
-  // Having two separate interactions for the two layers would result in
-  // multiple interaction points showing up simultaneously on the map if
-  // features from different layers are close to each other.
-  const modifiableFeaturesOfVisibleEditableLayers = new Collection();
-  for (const vel of getVisibleEditableLayers(props.map)) {
-    forwardCollectionChanges(
-      vel.getSource().getFeaturesCollection(),
-      modifiableFeaturesOfVisibleEditableLayers,
-      isFeatureModifiable
-    );
-  }
-
-  if (selectedTool === Tool.EDIT_FEATURE) {
+  if (
+    selectedTool === Tool.EDIT_FEATURE &&
+    geofencePolygonId &&
+    !mapLocked &&
+    !geofenceChangesBlocked
+  ) {
     interactions.push(
-      <interaction.Modify
-        key='EditFeature'
-        features={modifiableFeaturesOfVisibleEditableLayers}
-        onModifyStart={onModifyStart}
-        onModifyEnd={onModifyEnd}
+      <GeofenceVertexEditor
+        key={geofencePolygonId}
+        geofencePolygonId={geofencePolygonId}
       />
     );
   }
 
   /*
-   * Tool.CUT_HOLE and Tool.EDIT_FEATURE are
-   * handled in the FeaturesLayer component
+   * Tool.CUT_HOLE is handled in the FeaturesLayer component.
    */
 
   return interactions;
 });
 
 MapViewInteractions.propTypes = {
+  geofenceChangesBlocked: PropTypes.bool,
+  geofencePolygonId: PropTypes.string,
   mapLocked: PropTypes.bool,
   selectedFeaturesProvider: PropTypes.func,
   selectedTool: PropTypes.string.isRequired,
@@ -344,6 +308,7 @@ class MapViewPresentation extends React.Component {
     dispatch: PropTypes.func.isRequired,
 
     angle: PropTypes.number,
+    geofenceChangesBlocked: PropTypes.bool,
     geofencePolygonId: PropTypes.string,
     mapLocked: PropTypes.bool,
     position: PropTypes.arrayOf(PropTypes.number),
@@ -377,9 +342,25 @@ class MapViewPresentation extends React.Component {
     this._disableDefaultContextMenu();
   }
 
+  componentDidUpdate() {
+    const {
+      dispatch,
+      geofenceChangesBlocked,
+      geofencePolygonId,
+      selectedTool,
+    } = this.props;
+    if (
+      selectedTool === Tool.EDIT_FEATURE &&
+      (geofenceChangesBlocked || !geofencePolygonId)
+    ) {
+      dispatch(setSelectedTool(Tool.SELECT));
+    }
+  }
+
   render() {
     const {
       angle,
+      geofenceChangesBlocked,
       geofencePolygonId,
       mapLocked,
       position,
@@ -414,22 +395,20 @@ class MapViewPresentation extends React.Component {
           >
             <MapReferenceRequestHandler />
 
-            <MapToolbars
-              left={<DrawingToolbar drawingTools={config.map.drawingTools} />}
-              top={
-                <>
-                  <MapRotationTextBox resetDuration={500} fieldWidth='75px' />
-                  <ToolbarDivider orientation='vertical' />
-                  {/* NOTE: Margin is calibrated such that the vertical      */}
-                  {/*       drawing toolbar will not cover any of the drones */}
-                  <FitAllFeaturesButton duration={500} margin={80} />
-                  <MapLockButton />
-                </>
+            {config.map.drawingTools.length > 0 && (
+              <MapToolbars
+                left={<DrawingToolbar drawingTools={config.map.drawingTools} />}
+              />
+            )}
+            <MapToolbar />
+            <MapViewLayers
+              onFeaturesModified={
+                hasMapFeatures ? this._onFeaturesModified : undefined
               }
             />
-            <MapViewLayers onFeaturesModified={this._onFeaturesModified} />
             <MapControls />
             <MapViewInteractions
+              geofenceChangesBlocked={geofenceChangesBlocked}
               geofencePolygonId={geofencePolygonId}
               mapLocked={mapLocked}
               selectedTool={selectedTool}
@@ -437,7 +416,6 @@ class MapViewPresentation extends React.Component {
               onAddFeaturesToSelection={this._onAddFeaturesToSelection}
               onAddWaypoint={this._onAddWaypoint}
               onDrawEnded={this._onDrawEnded}
-              onFeaturesModified={this._onFeaturesModified}
               onFeaturesTransformed={this._onFeaturesTransformed}
               onNearestFeatureChanged={this._onNearestFeatureChanged}
               onRemoveFeaturesFromSelection={
@@ -474,10 +452,22 @@ class MapViewPresentation extends React.Component {
    * @return {ol.Feature[]} the selected OpenLayers features
    */
   _getSelectedTransformableFeatures = (map) => {
-    return filter(
-      findFeaturesById(map, this.props.selection),
-      isFeatureTransformable
-    );
+    const geofenceId =
+      this.props.geofencePolygonId &&
+      featureIdToGlobalId(this.props.geofencePolygonId);
+    return findFeaturesById(map, this.props.selection).filter((feature) => {
+      if (!isFeatureTransformable(feature)) {
+        return false;
+      }
+
+      const id = feature.getId();
+      return (
+        id !== geofenceId &&
+        (hasMapFeatures ||
+          id === showHullId ||
+          (hasMissionEditor && isMissionItemId(id)))
+      );
+    });
   };
 
   /**
@@ -716,22 +706,27 @@ class MapViewPresentation extends React.Component {
  */
 const MapView = connect(
   // mapStateToProps
-  (state) => ({
-    angle: getMapViewRotationAngle(state),
-    position: getMapViewCenterPosition(state),
-    zoom: getMapViewZoom(state),
+  (state) => {
+    const geofence = getGeofencePolygon(state);
+    return {
+      angle: getMapViewRotationAngle(state),
+      position: getMapViewCenterPosition(state),
+      zoom: getMapViewZoom(state),
 
-    geofencePolygonId: getGeofencePolygonId(state),
+      geofenceChangesBlocked: areGeofenceChangesBlocked(state),
+      geofencePolygonId:
+        geofence?.type === FeatureType.POLYGON ? geofence.id : undefined,
 
-    mapLocked: isMapLocked(state),
+      mapLocked: isMapLocked(state),
 
-    selectedFeatures: getSelectedFeatureIds(state),
-    selectedTool: getSelectedTool(state),
-    selection: getVirtualSelection(state),
+      selectedFeatures: getSelectedFeatureIds(state),
+      selectedTool: getSelectedTool(state),
+      selection: getVirtualSelection(state),
 
-    uavDetailsPanelFollowsSelection:
-      getFollowMapSelectionInUAVDetailsPanel(state),
-  })
+      uavDetailsPanelFollowsSelection:
+        getFollowMapSelectionInUAVDetailsPanel(state),
+    };
+  }
 )(MapViewPresentation);
 
 export default MapView;

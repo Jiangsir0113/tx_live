@@ -378,6 +378,7 @@ const Feature = connect(
 
 type FeaturesLayerPresentationProps = {
   features: FeatureWithProperties[];
+  geofencePolygonId?: string;
   onFeatureModificationStarted?: (event: ModifyEvent) => void;
   onFeaturesModified?: (event: ModifyEvent) => void;
   selectedTool?: Tool;
@@ -387,6 +388,7 @@ type FeaturesLayerPresentationProps = {
 
 const FeaturesLayerPresentation = ({
   features,
+  geofencePolygonId,
   onFeatureModificationStarted,
   onFeaturesModified,
   selectedTool,
@@ -401,7 +403,9 @@ const FeaturesLayerPresentation = ({
   >
     <source.Vector>
       {features
-        .filter((feature) => feature.visible)
+        .filter(
+          (feature) => feature.visible || feature.id === geofencePolygonId
+        )
         .map((feature) => (
           <Feature key={feature.id} feature={feature} />
         ))}
@@ -423,5 +427,6 @@ export const FeaturesLayer = connect(
   // mapStateToProps
   (state: RootState) => ({
     features: getFeaturesInOrder(state),
+    geofencePolygonId: getGeofencePolygonId(state),
   })
 )(FeaturesLayerPresentation);

@@ -89,7 +89,6 @@ const PreflightCheckListPresentation = ({
         <ListItem>
           <ListItemText
             primary={t('localizedWorkflow.thereAreNoManualPreflightCheckItems')}
-            secondary={t('localizedWorkflow.youCanAddThemInTheSettingsDialog')}
           />
         </ListItem>
       )}

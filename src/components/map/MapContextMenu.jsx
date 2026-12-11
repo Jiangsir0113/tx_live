@@ -5,17 +5,12 @@
 
 import Add from '@mui/icons-material/Add';
 import Assignment from '@mui/icons-material/Assignment';
-import Block from '@mui/icons-material/Block';
-import ActionDelete from '@mui/icons-material/Delete';
-import Edit from '@mui/icons-material/Edit';
 import PositionHold from '@mui/icons-material/Flag';
 import Flight from '@mui/icons-material/Flight';
 import FlightLand from '@mui/icons-material/FlightLand';
 import FlightTakeoff from '@mui/icons-material/FlightTakeoff';
 import Grain from '@mui/icons-material/Grain';
 import Home from '@mui/icons-material/Home';
-import Moon from '@mui/icons-material/NightsStay';
-import PinDrop from '@mui/icons-material/PinDrop';
 import ActionPowerSettingsNew from '@mui/icons-material/PowerSettingsNew';
 import Refresh from '@mui/icons-material/Refresh';
 import Divider from '@mui/material/Divider';
@@ -25,10 +20,6 @@ import PropTypes from 'prop-types';
 import { Translation } from 'react-i18next';
 
 import ContextMenu from '~/components/ContextMenu';
-import Bolt from '~/icons/Bolt';
-import ContentCut from '~/icons/ContentCut';
-import Fence from '~/icons/PlacesFence';
-import { FeatureType } from '~/model/features';
 import * as messaging from '~/utils/messaging';
 
 /**
@@ -38,18 +29,11 @@ import * as messaging from '~/utils/messaging';
 class MapContextMenu extends React.Component {
   static propTypes = {
     addPointToMission: PropTypes.func,
-    clearGeofencePolygonId: PropTypes.func,
     contextProvider: PropTypes.func,
-    cutFeature: PropTypes.func,
-    editFeature: PropTypes.func,
     mapLocked: PropTypes.bool,
     openUAVDetailsDialog: PropTypes.func,
-    removeFeaturesByIds: PropTypes.func,
-    setGeofencePolygonId: PropTypes.func,
-    setMapCoordinateSystemOrigin: PropTypes.func,
     setShowCoordinateSystemOrigin: PropTypes.func,
     showFlyToTargetDialog: PropTypes.func,
-    updateFeatureAttributes: PropTypes.func,
   };
 
   constructor() {
@@ -83,10 +67,8 @@ class MapContextMenu extends React.Component {
             ref={this._contextMenu}
             contextProvider={this.props.contextProvider}
           >
-            {({ selectedFeatures, selectedUAVIds, geofencePolygonId }) => {
+            {({ selectedUAVIds }) => {
               const result = [];
-              const hasSelectedFeatures = selectedFeatures?.length > 0;
-              const hasSingleSelectedFeature = selectedFeatures?.length === 1;
               const hasSelectedUAVs = selectedUAVIds?.length > 0;
               const hasSingleSelectedUAV = selectedUAVIds?.length === 1;
 
@@ -158,22 +140,6 @@ class MapContextMenu extends React.Component {
                     {t('mapContextMenu.details')}
                   </MenuItem>,
                   <Divider key='div3' />,
-                  <MenuItem
-                    key='wakeUp'
-                    dense
-                    onClick={this._wakeUpSelectedUAVs}
-                  >
-                    <ListItemIcon>
-                      <Bolt />
-                    </ListItemIcon>
-                    {t('general.commands.powerOn')}
-                  </MenuItem>,
-                  <MenuItem key='sleep' dense onClick={this._sleepSelectedUAVs}>
-                    <ListItemIcon>
-                      <Moon />
-                    </ListItemIcon>
-                    {t('general.commands.sleep')}
-                  </MenuItem>,
                   <MenuItem key='reset' dense onClick={this._resetUAVs}>
                     <ListItemIcon>
                       <Refresh color='secondary' />
@@ -210,21 +176,6 @@ class MapContextMenu extends React.Component {
                 );
               }
 
-              if (this.props.setMapCoordinateSystemOrigin) {
-                result.push(
-                  <MenuItem
-                    key='setMapCoordinateSystemOrigin'
-                    dense
-                    onClick={this._setMapCoordinateSystemOrigin}
-                  >
-                    <ListItemIcon>
-                      <PinDrop />
-                    </ListItemIcon>
-                    {t('mapContextMenu.setMapOriginHere')}
-                  </MenuItem>
-                );
-              }
-
               if (this.props.setShowCoordinateSystemOrigin) {
                 result.push(
                   <MenuItem
@@ -236,117 +187,6 @@ class MapContextMenu extends React.Component {
                       <Grain />
                     </ListItemIcon>
                     {t('mapContextMenu.setShowOriginHere')}
-                  </MenuItem>
-                );
-              }
-
-              if (hasSingleSelectedFeature) {
-                const featureSuitableForGeofence = [
-                  // FeatureType.CIRCLE,
-                  FeatureType.POLYGON,
-                ].includes(selectedFeatures[0].type);
-                const isCurrentGeofence =
-                  selectedFeatures[0].id === geofencePolygonId;
-                result.push(
-                  <Divider key='div5' />,
-                  <MenuItem
-                    key='geofence'
-                    dense
-                    disabled={mapLocked || !featureSuitableForGeofence}
-                    onClick={
-                      isCurrentGeofence
-                        ? this._unsetSelectedFeatureAsGeofence
-                        : this._setSelectedFeatureAsGeofence
-                    }
-                  >
-                    <ListItemIcon>
-                      <Fence
-                        color={isCurrentGeofence ? 'disabled' : 'action'}
-                      />
-                    </ListItemIcon>
-                    {isCurrentGeofence
-                      ? t('mapContextMenu.clearGeofence')
-                      : t('mapContextMenu.useAsGeofence')}
-                  </MenuItem>
-                );
-
-                const featureSuitableForExclusionZone = [
-                  FeatureType.POLYGON,
-                ].includes(selectedFeatures[0].type);
-                const isExclusionZone =
-                  selectedFeatures[0].attributes?.isExclusionZone;
-                result.push(
-                  <MenuItem
-                    key='exclusionZone'
-                    dense
-                    disabled={mapLocked || !featureSuitableForExclusionZone}
-                    onClick={
-                      isExclusionZone
-                        ? this._unsetSelectedFeatureAsExclusionZone
-                        : this._setSelectedFeatureAsExclusionZone
-                    }
-                  >
-                    <ListItemIcon>
-                      <Block color={isExclusionZone ? 'disabled' : 'action'} />
-                    </ListItemIcon>
-                    {isExclusionZone
-                      ? t('mapContextMenu.clearExclusionZone')
-                      : t('mapContextMenu.useAsExclusionZone')}
-                  </MenuItem>
-                );
-              }
-
-              if (
-                hasSelectedFeatures &&
-                selectedFeatures.length === 2 &&
-                selectedFeatures.every((t) => t.type === FeatureType.POLYGON)
-              ) {
-                result.push(
-                  <MenuItem
-                    key='cut'
-                    dense
-                    disabled={mapLocked}
-                    onClick={this._cutSelectedFeatures}
-                  >
-                    <ListItemIcon>
-                      <ContentCut />
-                    </ListItemIcon>
-                    {t('mapContextMenu.subtractPolygon', {
-                      minuend:
-                        selectedFeatures[1].label ??
-                        t('mapContextMenu.unnamedPolygon'),
-                      subtrahend:
-                        selectedFeatures[0].label ??
-                        t('mapContextMenu.unnamedPolygon'),
-                    })}
-                  </MenuItem>
-                );
-              }
-
-              if (hasSelectedFeatures) {
-                result.push(
-                  <Divider key='div6' />,
-                  <MenuItem
-                    key='setProperties'
-                    dense
-                    disabled={!hasSingleSelectedFeature}
-                    onClick={this._editSelectedFeature}
-                  >
-                    <ListItemIcon>
-                      <Edit />
-                    </ListItemIcon>
-                    {t('mapContextMenu.properties')}
-                  </MenuItem>,
-                  <MenuItem
-                    key='remove'
-                    dense
-                    disabled={mapLocked || !hasSelectedFeatures}
-                    onClick={this._removeSelectedFeatures}
-                  >
-                    <ListItemIcon>
-                      <ActionDelete />
-                    </ListItemIcon>
-                    {t('general.action.remove')}
                   </MenuItem>
                 );
               }
@@ -384,24 +224,6 @@ class MapContextMenu extends React.Component {
     this.props.showFlyToTargetDialog({ coords, uavIds: selectedUAVIds });
   };
 
-  _cutSelectedFeatures = (_event, context) => {
-    const { cutFeature } = this.props;
-    const { selectedFeatures } = context;
-
-    if (cutFeature) {
-      cutFeature(selectedFeatures[1].id, selectedFeatures[0].id);
-    }
-  };
-
-  _editSelectedFeature = (_event, context) => {
-    const { editFeature } = this.props;
-    const { selectedFeatures } = context;
-
-    if (editFeature) {
-      editFeature(selectedFeatures[0].id);
-    }
-  };
-
   _takeoffSelectedUAVs = (_event, context) => {
     const { selectedUAVIds } = context;
     messaging.takeoffUAVs(selectedUAVIds);
@@ -417,69 +239,12 @@ class MapContextMenu extends React.Component {
     messaging.positionHoldUAVs(selectedUAVIds);
   };
 
-  _unsetSelectedFeatureAsGeofence = (_event, _context) => {
-    const { clearGeofencePolygonId } = this.props;
-    if (clearGeofencePolygonId) {
-      clearGeofencePolygonId();
-    }
-  };
-
-  _setSelectedFeatureAsGeofence = (_event, context) => {
-    const { setGeofencePolygonId } = this.props;
-    const { selectedFeatures } = context;
-
-    if (setGeofencePolygonId) {
-      if (selectedFeatures[0].attributes?.isExclusionZone) {
-        this._unsetSelectedFeatureAsExclusionZone(_event, context);
-      }
-
-      setGeofencePolygonId(selectedFeatures[0].id);
-    }
-  };
-
-  _unsetSelectedFeatureAsExclusionZone = (_event, context) => {
-    const { updateFeatureAttributes } = this.props;
-    const { selectedFeatures } = context;
-
-    if (updateFeatureAttributes) {
-      updateFeatureAttributes({
-        id: selectedFeatures[0].id,
-        attributes: { isExclusionZone: false },
-      });
-    }
-  };
-
-  _setSelectedFeatureAsExclusionZone = (_event, context) => {
-    const { updateFeatureAttributes } = this.props;
-    const { geofencePolygonId, selectedFeatures } = context;
-
-    if (updateFeatureAttributes) {
-      if (selectedFeatures[0].id === geofencePolygonId) {
-        this._unsetSelectedFeatureAsGeofence(_event, context);
-      }
-
-      updateFeatureAttributes({
-        id: selectedFeatures[0].id,
-        attributes: { isExclusionZone: true },
-      });
-    }
-  };
-
   _openDetailsDialogForSelectedUAVs = (_event, context) => {
     const { selectedUAVIds } = context;
     const { openUAVDetailsDialog } = this.props;
 
     if (openUAVDetailsDialog && selectedUAVIds.length > 0) {
       openUAVDetailsDialog(selectedUAVIds[0]);
-    }
-  };
-
-  _removeSelectedFeatures = (_event, context) => {
-    const { selectedFeatures } = context;
-    const { removeFeaturesByIds } = this.props;
-
-    if (removeFeaturesByIds) {
-      removeFeaturesByIds(selectedFeatures.map((feature) => feature.id));
     }
   };
 
@@ -493,13 +258,6 @@ class MapContextMenu extends React.Component {
     messaging.returnToHomeUAVs(selectedUAVIds);
   };
 
-  _setMapCoordinateSystemOrigin = (_event, context) => {
-    const { coords } = context;
-    if (coords) {
-      this.props.setMapCoordinateSystemOrigin(coords);
-    }
-  };
-
   _setShowCoordinateSystemOrigin = (_event, context) => {
     const { coords } = context;
     if (coords) {
@@ -507,19 +265,9 @@ class MapContextMenu extends React.Component {
     }
   };
 
-  _sleepSelectedUAVs = (_event, context) => {
-    const { selectedUAVIds } = context;
-    messaging.sleepUAVs(selectedUAVIds);
-  };
-
   _shutdownSelectedUAVs = (_event, context) => {
     const { selectedUAVIds } = context;
     messaging.shutdownUAVs(selectedUAVIds);
-  };
-
-  _wakeUpSelectedUAVs = (_event, context) => {
-    const { selectedUAVIds } = context;
-    messaging.wakeUpUAVs(selectedUAVIds);
   };
 }
 

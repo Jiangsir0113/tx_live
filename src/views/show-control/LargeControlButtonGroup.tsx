@@ -24,12 +24,11 @@ import {
   getUAVIdsParticipatingInMission,
 } from '~/features/mission/selectors';
 import { setCommandsAreBroadcast } from '~/features/mission/slice';
+import { areExperimentalFeaturesEnabled } from '~/features/settings/selectors';
 import { getSelectedUAVIds } from '~/features/uavs/selectors';
 import type { AppDispatch, RootState } from '~/store/reducers';
 import { createUAVOperationThunks } from '~/utils/messaging';
 
-import { areExperimentalFeaturesEnabled } from '~/features/settings/selectors';
-import ProControlButtonGroup from './ProControlButtonGroup';
 import ShowControlScheduleStatusLight from './ShowControlScheduleStatusLight';
 import StartMethodExplanation from './StartMethodExplanation';
 
@@ -102,7 +101,6 @@ const LargeControlButtonGroup = ({
         {experimentalFeaturesEnabled && (
           <>
             <Box className={classes.secondaryBox}>
-              <ProControlButtonGroup />
               <ShowControlScheduleStatusLight />
             </Box>
             <Divider className={classes.divider} />

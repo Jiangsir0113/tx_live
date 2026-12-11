@@ -1,6 +1,10 @@
 import { createNextState } from '@reduxjs/toolkit';
+import config from 'config';
 import { createMigrate } from 'redux-persist';
 
+import { EnvironmentType } from '@skybrush/show-format';
+
+import { Tool } from '~/components/map/tools';
 import { BatteryThresholdType } from '~/features/safety/model';
 import {
   DEFAULT_BATTERY_CELL_COUNT,
@@ -8,7 +12,7 @@ import {
   LIPO_FULL_CHARGE_VOLTAGE,
   LIPO_LOW_VOLTAGE_THRESHOLD,
 } from '~/model/constants';
-import { LayerType } from '~/model/layers';
+import { createNewLayer, LayerType } from '~/model/layers';
 import { AltitudeSummaryType } from '~/model/settings';
 import { Source } from '~/model/sources';
 import { deleteItemById, deleteItemsByIds } from '~/utils/collections';
@@ -98,6 +102,43 @@ const migrations = {
       ) {
         display.altitudeSummaryType = AltitudeSummaryType.AHL;
       }
+    }
+  }),
+  6: createNextState((state) => {
+    delete state.preflight;
+
+    const tools = state.map?.tools;
+    if (tools) {
+      tools.selectedTool = Tool.SELECT;
+    }
+
+    const layers = state.map?.layers;
+    if (layers) {
+      const defaults = config.map.layers;
+      const defaultIds = new Set(defaults.map(({ id }) => id));
+      for (const layer of Object.values(layers.byId)) {
+        layer.visible = defaultIds.has(layer.id);
+      }
+      for (const { id, type, label, parameters } of defaults) {
+        layers.byId[id] ??= createNewLayer(id, type, label, parameters);
+      }
+      layers.order = [
+        ...defaultIds,
+        ...layers.order.filter((id) => !defaultIds.has(id)),
+      ];
+
+      const base = layers.byId.base;
+      if (
+        base?.type === LayerType.BASE &&
+        base.parameters?.source !== Source.OFFLINE
+      ) {
+        base.parameters = { ...base.parameters, source: Source.AMAP_SATELLITE };
+      }
+    }
+
+    const environment = state.show?.environment;
+    if (environment?.type === EnvironmentType.INDOOR) {
+      environment.type = EnvironmentType.OUTDOOR;
     }
   }),
 };

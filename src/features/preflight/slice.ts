@@ -1,6 +1,5 @@
 /**
- * @file Slice of the state object that stores the list of manual preflight checks
- * defined by the user and whether they have been ticked off or not.
+ * @file State for the manual preflight checklist and its completion status.
  */
 
 import { createSlice, type PayloadAction } from '@reduxjs/toolkit';
@@ -20,104 +19,30 @@ type PreflightSliceState = {
   checked: Identifier[];
 };
 
-const defaultGroups: PreflightCheckGroup[] = [
-  {
-    id: 'weather',
-    label: 'Weather',
-  },
-  {
-    id: 'permissions',
-    label: 'Permissions',
-  },
-  {
-    id: 'equipment',
-    label: 'Equipment',
-  },
-  {
-    id: 'environment',
-    label: 'Environment',
-  },
-];
-
 const defaultItems: PreflightCheckItem[] = [
   {
-    id: 'weather-wind-speed',
-    label: 'Wind speed is within an acceptable range',
-    groupId: 'weather',
+    id: 'outdoor-weather',
+    label: 'Wind speed and weather are suitable for outdoor flight',
   },
   {
-    id: 'weather-visibility',
-    label: 'Visibility sufficient for flight',
-    groupId: 'weather',
+    id: 'outdoor-flight-area',
+    label:
+      'The takeoff and landing area is cordoned off, and there are no people or obstacles below the flight path',
   },
   {
-    id: 'weather-precipitation',
-    label: 'Precipitation within acceptable range',
-    groupId: 'weather',
+    id: 'outdoor-equipment',
+    label:
+      'The drones and propellers show no visible damage, and the remote controllers and drones have sufficient battery charge',
   },
   {
-    id: 'planetary-k-index',
-    label: 'No geomagnetic storms indicated by Kp-index',
-    groupId: 'weather',
-  },
-  {
-    id: 'permissions-drone-pilot-license',
-    label: 'Drone pilot license is valid',
-    groupId: 'permissions',
-  },
-  {
-    id: 'permissions-airspace-authorization',
-    label: 'Airspace authorization has been obtained',
-    groupId: 'permissions',
-  },
-  {
-    id: 'equipment-rc-charged',
-    label: 'Remote controller batteries are charged',
-    groupId: 'equipment',
-  },
-  {
-    id: 'equipment-propellers-mounted',
-    label: 'Drone propellers are securely mounted',
-    groupId: 'equipment',
-  },
-  {
-    id: 'equipment-no-visible-damage',
-    label: 'No visible damage on drone components',
-    groupId: 'equipment',
-  },
-  {
-    id: 'environment-no-obstructions',
-    label: 'No obstructions in takeoff area',
-    groupId: 'environment',
-  },
-  {
-    id: 'environment-cordoned-off',
-    label: 'Takeoff and landing area cordoned off',
-    groupId: 'environment',
-  },
-  {
-    id: 'environment-flight-path-clear',
-    label: 'No people below flight paths',
-    groupId: 'environment',
+    id: 'outdoor-permissions',
+    label: 'Airspace authorization and site safety clearance are confirmed',
   },
 ];
 
 const initialState: PreflightSliceState = {
-  // Here's how an example group should look like:
-  // {
-  //   id: 'weather',
-  //   label: 'Weather'
-  // }
-  groups: createCollectionFromArray(defaultGroups),
-
-  // Here's how an example item should look like:
-  // {
-  //   id: 'some-id-to-refer-to-the-preflight-check',
-  //   label: 'Check whether the propellers are mounted',
-  //   groupId: 'some-group'
-  // }
+  groups: createCollectionFromArray([]),
   items: createCollectionFromArray(defaultItems),
-
   checked: [],
 };
 

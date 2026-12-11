@@ -10,11 +10,12 @@ import { toRadians } from '@skybrush/math';
 import {
   EnvironmentType,
   loadShowSpecificationAndZip as processFile,
-  type ShowSpecification,
 } from '@skybrush/show-format';
+import type { Location, ShowSpecification } from '@skybrush/show-format';
 
 import { getFeaturesInOrder } from '~/features/map-features/selectors';
 import { removeFeaturesByIds } from '~/features/map-features/slice';
+import { updateFlatEarthCoordinateSystem } from '~/features/map/origin';
 import { resetPreflightCheckStatuses } from '~/features/preflight/slice';
 import {
   ensureMissionType,
@@ -43,6 +44,7 @@ import type { AppDispatch, AppThunk, RootState } from '~/store/reducers';
 import {
   lonLatFromMapViewCoordinate,
   mapViewCoordinateFromLonLat,
+  toLonLatFromScaledJSON,
   translateLonLatWithMapViewDelta,
   type EasNor,
   type LonLat,
@@ -56,13 +58,13 @@ import {
   type AltitudeReference,
   type TakeoffHeadingSpecification,
 } from './constants';
-import { StartMethod } from './enums';
 import {
   getAbsolutePathOfShowFile,
   getCommonTakeoffHeading,
   getFirstPointsOfTrajectoriesInWorldCoordinates,
   getLastPointsOfTrajectoriesInWorldCoordinates,
   getOutdoorShowAltitudeReference,
+  getOutdoorShowCoordinateSystem,
   getOutdoorShowOrientation,
   getOutdoorShowOrigin,
   getRoomCorners,
@@ -85,7 +87,6 @@ import {
   setRoomCorners,
   setShowAuthorization,
   setShowControlSchedule,
-  setStartMethod,
   setStartTime,
   signOffOnManualPreflightChecksAt,
   signOffOnOnboardPreflightChecksAt,
@@ -191,38 +192,24 @@ export const moveOutdoorShowOriginByMapCoordinateDelta =
   };
 
 /**
- * Rotates the show origin by the given angle in degrees, snapping to one
- * decimal digit.
- */
-export const rotateOutdoorShowOrientationByAngle =
-  (delta: number): AppThunk =>
-  (dispatch, getState) => {
-    const orientation = getOutdoorShowOrientation(getState());
-    const newOrientation = orientation + delta;
-
-    if (Number.isFinite(newOrientation)) {
-      dispatch(
-        updateOutdoorShowSettings({
-          orientation: newOrientation.toFixed(1),
-          setupMission: true,
-        })
-      );
-    }
-  };
-
-/**
  * Rotates the show origin by the given angle in degrees around a given point,
  * snapping the angle to one decimal digit.
  */
 export const rotateOutdoorShowOrientationByAngleAroundPoint =
   (angle: number, rotationOriginInMapCoordinates: EasNor): AppThunk =>
   (dispatch, getState) => {
-    const origin = getOutdoorShowOrigin(getState());
+    const state = getState();
+    const origin = getOutdoorShowOrigin(state);
     if (!origin) {
       console.warn(
         'Cannot rotate outdoor show orientation around point because ' +
           'the origin is not set.'
       );
+      return;
+    }
+
+    const orientation = getOutdoorShowOrientation(state) + angle;
+    if (!Number.isFinite(orientation)) {
       return;
     }
 
@@ -233,8 +220,13 @@ export const rotateOutdoorShowOrientationByAngleAroundPoint =
       showOriginPoint.getCoordinates() as EasNor
     );
 
-    dispatch(setOutdoorShowOrigin(newOrigin));
-    dispatch(rotateOutdoorShowOrientationByAngle(angle));
+    dispatch(
+      updateOutdoorShowSettings({
+        origin: newOrigin,
+        orientation: orientation.toFixed(1),
+        setupMission: true,
+      })
+    );
   };
 
 type OutdoorShowSettings = Partial<{
@@ -246,32 +238,54 @@ type OutdoorShowSettings = Partial<{
 
 export const updateOutdoorShowSettings =
   (payload: OutdoorShowSettings): AppThunk =>
-  (dispatch) => {
+  (dispatch, getState) => {
     const { origin, orientation, takeoffHeading, setupMission } = payload;
-    let changed = false;
 
     if (origin) {
       dispatch(setOutdoorShowOrigin(origin));
-      changed = true;
     }
 
-    if (orientation) {
+    if (orientation !== undefined) {
       dispatch(setOutdoorShowOrientation(orientation));
-      changed = true;
+    }
+
+    const coordinatesChanged =
+      origin !== undefined || orientation !== undefined;
+    if (coordinatesChanged) {
+      const {
+        origin: position,
+        orientation: angle,
+        type,
+      } = getOutdoorShowCoordinateSystem(getState());
+      if (position) {
+        dispatch(updateFlatEarthCoordinateSystem({ position, angle, type }));
+      }
     }
 
     if (takeoffHeading) {
       dispatch(setOutdoorShowTakeoffHeadingSpecification(takeoffHeading));
-      changed = true;
     }
 
-    if (changed) {
+    if (coordinatesChanged || takeoffHeading) {
       dispatch(clearShowUploadResult());
 
       if (setupMission) {
         dispatch(setupMissionFromShow());
       }
     }
+  };
+
+export const setOutdoorShowLocation =
+  ({
+    origin: [latitude, longitude],
+    orientation,
+  }: Location): AppThunk<LonLat> =>
+  (dispatch) => {
+    const origin = toLonLatFromScaledJSON([latitude, longitude]);
+    dispatch(
+      updateOutdoorShowSettings({ origin, orientation, setupMission: true })
+    );
+    return origin;
   };
 
 /**
@@ -298,6 +312,8 @@ type ShowLoaderDataSource<T> = (
     onProgress: (progress: number) => void;
   }
 ) => Promise<ShowLoadResult>;
+
+class UnsupportedIndoorShowError extends Error {}
 
 /**
  * Internal factory function that creates Redux action factories for loading a show from
@@ -331,7 +347,15 @@ const createShowLoaderThunkFactory = <T>(
    */
   const actionFactory = createAsyncAction(
     'show/loading',
-    dataSourceToShowSpecification,
+    async (arg: T, context: Parameters<ShowLoaderDataSource<T>>[1]) => {
+      const result = await dataSourceToShowSpecification(arg, context);
+      if (result.spec.environment?.type === EnvironmentType.INDOOR) {
+        throw new UnsupportedIndoorShowError();
+      }
+
+      context.dispatch(clearShowUploadResult());
+      return result;
+    },
     { minDelay: 500 }
   );
 
@@ -342,7 +366,6 @@ const createShowLoaderThunkFactory = <T>(
       }, 200);
 
       dispatch(setLastLoadingAttemptFailed(false));
-      dispatch(clearShowUploadResult());
 
       try {
         const result = await (dispatch(
@@ -350,9 +373,15 @@ const createShowLoaderThunkFactory = <T>(
         ) as unknown as Promise<{ value: ShowLoadResult }>);
         processShowInJSONFormatAndDispatchActions(result.value.spec, dispatch);
       } catch (error) {
-        showError(i18n.t(errorMessageKey), { permanent: true });
+        if (error instanceof UnsupportedIndoorShowError) {
+          showError(i18n.t('localizedWorkflow.onlyOutdoorShowFilesSupported'), {
+            permanent: true,
+          });
+        } else {
+          showError(i18n.t(errorMessageKey), { permanent: true });
+          console.error(error);
+        }
         dispatch(setLastLoadingAttemptFailed(true));
-        console.error(error);
       }
     };
 };
@@ -462,21 +491,16 @@ function processShowInJSONFormatAndDispatchActions(
     dispatch(setEnvironmentType(environment.type));
   }
 
-  if (environment?.type === EnvironmentType.INDOOR) {
-    dispatch(setOutdoorShowOrigin(null));
-  }
-
   // Update the takeoff and landing positions and the takeoff headings in the
   // mission from the loaded show settings
-  dispatch(setupMissionFromShow());
+  if (environment?.location) {
+    dispatch(setOutdoorShowLocation(environment.location));
+  } else {
+    dispatch(setupMissionFromShow());
+  }
 
   // Revoke the approval of the takeoff area in case it was approved
   dispatch(revokeTakeoffAreaApproval());
-
-  // For indoor shows we use automatic start by default, not using an RC
-  if (environment?.type === EnvironmentType.INDOOR) {
-    dispatch(setStartMethod(StartMethod.AUTO));
-  }
 }
 
 /**

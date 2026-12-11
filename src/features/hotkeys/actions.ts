@@ -24,6 +24,7 @@ import { setSelectedUAVIds } from '~/features/uavs/actions';
 import { getUAVById } from '~/features/uavs/selectors';
 import i18n from '~/i18n';
 import type { AppDispatch, AppThunk, RootState } from '~/store/reducers';
+import { hasFeature } from '~/utils/configuration';
 import { scrollUAVListItemIntoView } from '~/utils/navigation';
 
 import type { Nullable } from '~/utils/types';
@@ -372,12 +373,19 @@ export const copyCoordinates = (): AppThunk<void> => async () => {
 export function removeSelectedFeaturesAndMissionItemsUnlessLocked(): AppThunk<void> {
   return (dispatch, getState) => {
     const state = getState();
+    const hasMapFeatures = hasFeature('mapFeatures');
+    const hasMissionEditor = hasFeature('missionEditor');
     if (!isMapLocked(state)) {
-      dispatch(removeSelectedFeatures());
-      dispatch(removeSelectedMissionItems());
+      if (hasMapFeatures) {
+        dispatch(removeSelectedFeatures());
+      }
+
+      if (hasMissionEditor) {
+        dispatch(removeSelectedMissionItems());
+      }
     } else if (
-      getSelectedFeatureIds(state).length > 0 ||
-      getSelectedMissionItemIds(state).length > 0
+      (hasMapFeatures && getSelectedFeatureIds(state).length > 0) ||
+      (hasMissionEditor && getSelectedMissionItemIds(state).length > 0)
     ) {
       showWarning(i18n.t('map.lockedRemovalWarning'), {
         topic: 'map-locked-removal',

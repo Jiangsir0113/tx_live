@@ -172,7 +172,7 @@ const App = ({ onFirstRender }) => (
       <dialogs.AppSettingsDialog />
       <dialogs.AuthenticationDialog />
       <dialogs.DeauthenticationDialog />
-      <dialogs.FeatureEditorDialog />
+      {hasFeature('mapFeatures') && <dialogs.FeatureEditorDialog />}
       <dialogs.FlyToTargetDialog />
       <dialogs.GlobalErrorDialog />
       <dialogs.LayerSettingsDialog />

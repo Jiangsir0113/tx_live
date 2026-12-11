@@ -20,6 +20,8 @@ import {
   getMaximumHorizontalDistanceFromTakeoffPositionInTrajectories,
   getOutdoorShowToWorldCoordinateSystemTransformationObject,
 } from '~/features/show/selectors';
+import { isShowAuthorizedToStartLocally } from '~/features/show/selectors/core';
+import { isUploadInProgress } from '~/features/upload/selectors';
 import { MissionType } from '~/model/missions';
 import { type AppSelector } from '~/store/reducers';
 import { rejectNullish } from '~/utils/arrays';
@@ -44,6 +46,9 @@ import {
  */
 export const isSafetyDialogOpen: AppSelector<boolean> = (state) =>
   state.safety.dialog.open;
+
+export const areGeofenceChangesBlocked: AppSelector<boolean> = (state) =>
+  isUploadInProgress(state) || isShowAuthorizedToStartLocally(state);
 
 /**
  * Selector that determines the selected tab of the safety dialog.

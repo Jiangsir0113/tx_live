@@ -65,6 +65,12 @@
  * t("gpsFixType.7")
  * t("gpsFixType.8")
  *
+ * Manual outdoor preflight checks
+ * t("localizedWorkflow.preflight-outdoor-equipment")
+ * t("localizedWorkflow.preflight-outdoor-flight-area")
+ * t("localizedWorkflow.preflight-outdoor-permissions")
+ * t("localizedWorkflow.preflight-outdoor-weather")
+ *
  * Preflight check results (short)
  * t("preflightCheckResult.short.off")
  * t("preflightCheckResult.short.pass")

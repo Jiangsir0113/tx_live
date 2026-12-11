@@ -10,6 +10,7 @@ import InputLabel from '@mui/material/InputLabel';
 import MenuItem from '@mui/material/MenuItem';
 import type { SelectChangeEvent } from '@mui/material/Select';
 import Select from '@mui/material/Select';
+import Stack from '@mui/material/Stack';
 import Typography from '@mui/material/Typography';
 import type React from 'react';
 import { Trans, useTranslation } from 'react-i18next';
@@ -20,18 +21,18 @@ import {
   SmallProgressIndicator,
   Tooltip,
 } from '@skybrush/mui-components';
-import type { Environment } from '@skybrush/show-format';
 
 import { Colors } from '~/components/colors';
-import CoordinateSystemFields from '~/components/CoordinateSystemFields';
+import CoordinateField from '~/components/CoordinateField';
 import { SimpleDistanceField } from '~/components/forms/fields';
+import RotationField from '~/components/RotationField';
 import { estimateShowCoordinateSystemFromActiveUAVs } from '~/features/auto-fit/actions';
 import { canEstimateShowCoordinateSystemFromActiveUAVs } from '~/features/auto-fit/selectors';
-import { updateFlatEarthCoordinateSystem } from '~/features/map/origin';
 import {
   setOutdoorShowAltitudeReferenceToAverageAMSL,
   setOutdoorShowAltitudeReferenceType,
   setOutdoorShowAltitudeReferenceValue,
+  setOutdoorShowLocation,
   updateOutdoorShowSettings,
 } from '~/features/show/actions';
 import {
@@ -56,33 +57,28 @@ import {
 import i18n from '~/i18n';
 import AutoFix from '~/icons/AutoFix';
 import { scrollToMapLocation } from '~/signals';
-import type { AppDispatch, AppThunk, RootState } from '~/store/reducers';
+import type { AppThunk, RootState } from '~/store/reducers';
 import { formatAltitude, formatDistance } from '~/utils/formatting';
-import {
-  normalizeAngle,
-  toLonLatFromScaledJSON,
-  type LonLat,
-} from '~/utils/geography';
+import { normalizeAngle } from '~/utils/geography';
+import type { LonLat } from '~/utils/geography';
 
 import { TakeoffHeadingSpecEditor } from './TakeoffHeadingSpecEditor';
 
 type Props = {
   altitudeReference?: AltitudeReferenceSpecification;
   canEstimateShowCoordinateSystem: boolean;
-  environmentFromLoadedShowData?: Environment;
   estimatingCoordinateSystem: boolean;
+  hasFileLocation: boolean;
   preTakeoffAltitudeWarning?: PreTakeoffAltitudeWarningProps;
   onAltitudeReferenceTypeChanged: (event: SelectChangeEvent) => void;
   onAltitudeReferenceValueChanged: (
     event: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>
   ) => void;
-  onCopyCoordinateSystemToMap: () => void;
   onEstimateShowCoordinateSystem: () => void;
   onOriginChanged: (value: LonLat) => void;
   onOrientationChanged: (value: string) => void;
   onSetAltitudeReferenceToAverageAMSL: () => void;
   onSetCoordinateSystemFromFile: () => void;
-  onSetCoordinateSystemFromMap: () => void;
   onSetTakeoffHeading: (value: TakeoffHeadingSpecification) => void;
   onSetTakeoffHeadingToAverageActiveUAVHeading: () => void;
   showCoordinateSystem: OutdoorCoordinateSystem;
@@ -96,18 +92,16 @@ type Props = {
 const OutdoorEnvironmentEditor = ({
   altitudeReference,
   canEstimateShowCoordinateSystem,
-  environmentFromLoadedShowData,
   estimatingCoordinateSystem,
+  hasFileLocation,
   preTakeoffAltitudeWarning,
   onAltitudeReferenceTypeChanged,
   onAltitudeReferenceValueChanged,
-  onCopyCoordinateSystemToMap,
   onEstimateShowCoordinateSystem,
   onOriginChanged,
   onOrientationChanged,
   onSetAltitudeReferenceToAverageAMSL,
   onSetCoordinateSystemFromFile,
-  onSetCoordinateSystemFromMap,
   onSetTakeoffHeading,
   onSetTakeoffHeadingToAverageActiveUAVHeading,
   showCoordinateSystem,
@@ -121,70 +115,56 @@ const OutdoorEnvironmentEditor = ({
     <>
       <FormHeader>{t('outdoorEnvironmentEditor.coordinateSystem')}</FormHeader>
 
-      <Box sx={{ display: 'flex', flexDirection: 'row' }}>
-        <Box>
-          <CoordinateSystemFields
-            {...showCoordinateSystem}
-            origin={showCoordinateSystem.origin}
-            orientationLabel={t('outdoorEnvironmentEditor.showOrientation')}
-            originLabel={t('outdoorEnvironmentEditor.showOrigin')}
-            onOriginChanged={onOriginChanged}
-            onOrientationChanged={onOrientationChanged}
-            onTypeChanged={undefined}
-          />
+      <Stack direction='row' spacing={2}>
+        <CoordinateField
+          fullWidth
+          label={t('outdoorEnvironmentEditor.showOrigin')}
+          value={showCoordinateSystem.origin}
+          variant='filled'
+          onChange={onOriginChanged}
+        />
+        <RotationField
+          style={{ minWidth: 160 }}
+          label={t('outdoorEnvironmentEditor.showOrientation')}
+          value={showCoordinateSystem.orientation}
+          variant='filled'
+          onChange={onOrientationChanged}
+        />
+      </Stack>
 
-          <Box
-            sx={{
-              display: 'flex',
-              justifyContent: 'space-evenly',
-              alignItems: 'center',
-              py: 1,
-            }}
-          >
-            <Typography variant='button' color='textSecondary'>
-              {t('localizedWorkflow.copyCoordinateSystem')}
-            </Typography>
-            <Tooltip
-              disabled={Boolean(environmentFromLoadedShowData?.location)}
-              content={t('outdoorEnvironmentEditor.fileToShowTooltip')}
-            >
-              {/* NOTE: Wrapper required to show tooltip on disabled button. */}
-              <span>
-                <Button
-                  disabled={!environmentFromLoadedShowData?.location}
-                  onClick={onSetCoordinateSystemFromFile}
-                >
-                  {t('outdoorEnvironmentEditor.fileToShow')}
-                </Button>
-              </span>
-            </Tooltip>
-            <Button onClick={onSetCoordinateSystemFromMap}>
-              {t('outdoorEnvironmentEditor.mapToShow')}
-            </Button>
-            <Button onClick={onCopyCoordinateSystemToMap}>
-              {t('outdoorEnvironmentEditor.showToMap')}
-            </Button>
-          </Box>
-        </Box>
-        <Box sx={{ alignSelf: 'bottom', pt: 1 }}>
-          <Tooltip
-            content={t(
-              'outdoorEnvironmentEditor.fitCoordinateSysToCurrentDrone'
-            )}
-          >
-            <IconButton
+      <Stack direction='row' spacing={1} sx={{ alignItems: 'center', my: 1 }}>
+        <Tooltip
+          content={t('outdoorEnvironmentEditor.fitCoordinateSysToCurrentDrone')}
+        >
+          {/* A wrapper preserves the tooltip when the button is disabled. */}
+          <span>
+            <Button
               disabled={
                 !canEstimateShowCoordinateSystem || estimatingCoordinateSystem
               }
-              edge='end'
               size='large'
+              startIcon={<AutoFix />}
+              variant='contained'
               onClick={onEstimateShowCoordinateSystem}
             >
-              <AutoFix />
-            </IconButton>
-          </Tooltip>
-        </Box>
-      </Box>
+              {t('outdoorEnvironmentEditor.autoFit')}
+            </Button>
+          </span>
+        </Tooltip>
+        <Tooltip
+          disabled={hasFileLocation}
+          content={t('outdoorEnvironmentEditor.fileToShowTooltip')}
+        >
+          <span>
+            <Button
+              disabled={!hasFileLocation}
+              onClick={onSetCoordinateSystemFromFile}
+            >
+              {t('outdoorEnvironmentEditor.fileToShow')}
+            </Button>
+          </span>
+        </Tooltip>
+      </Stack>
 
       <TakeoffHeadingSpecEditor
         takeoffHeading={takeoffHeading}
@@ -311,24 +291,28 @@ const setTakeoffHeadingToAverageActiveUAVHeading =
     );
   };
 
-/**
- * Shows a notification with a button that navigates to the given location on
- * the map when clicked.
- */
-const showNotificationWithNavigationOption =
-  (message: string, location: LonLat) => (_dispatch: AppDispatch) => {
-    showSuccess(message, {
+const setCoordinateSystemFromFile = (): AppThunk => (dispatch, getState) => {
+  const location = getEnvironmentFromLoadedShowData(getState())?.location;
+  if (!location) {
+    return;
+  }
+
+  const origin = dispatch(setOutdoorShowLocation(location));
+  showSuccess(
+    i18n.t('outdoorEnvironmentEditor.showCoordinateSystemUpdatedFromFile'),
+    {
       buttons: [
         {
           label: i18n.t('general.action.navigate'),
           endIcon: <Navigation />,
-          action: () => scrollToMapLocation(location),
+          action: () => scrollToMapLocation(origin),
         },
       ],
       timeout: 10000,
       topic: 'coordinate-system-updated',
-    });
-  };
+    }
+  );
+};
 
 export default connect(
   // mapStateToProps
@@ -336,13 +320,12 @@ export default connect(
     altitudeReference: state.show.environment.outdoor.altitudeReference,
     canEstimateShowCoordinateSystem:
       canEstimateShowCoordinateSystemFromActiveUAVs(state),
-    environmentFromLoadedShowData: getEnvironmentFromLoadedShowData(state),
     estimatingCoordinateSystem: Boolean(
       state.show.environment.estimatingCoordinateSystem
     ),
+    hasFileLocation: Boolean(getEnvironmentFromLoadedShowData(state)?.location),
     preTakeoffAltitudeWarning: selectPreTakeoffAltitudeWarningProps(state),
     showCoordinateSystem: state.show.environment.outdoor.coordinateSystem,
-    mapCoordinateSystem: state.map.origin,
     takeoffHeading: getOutdoorShowTakeoffHeadingSpecification(state),
   }),
 
@@ -371,6 +354,7 @@ export default connect(
 
     onSetAltitudeReferenceToAverageAMSL:
       setOutdoorShowAltitudeReferenceToAverageAMSL,
+    onSetCoordinateSystemFromFile: setCoordinateSystemFromFile,
 
     onSetTakeoffHeading: (value: TakeoffHeadingSpecification) =>
       updateOutdoorShowSettings({
@@ -380,75 +364,5 @@ export default connect(
 
     onSetTakeoffHeadingToAverageActiveUAVHeading:
       setTakeoffHeadingToAverageActiveUAVHeading,
-
-    showNotificationWithNavigationOption,
-
-    updateFlatEarthCoordinateSystem,
-    updateOutdoorShowSettings,
-  },
-
-  // mergeProps
-  (
-    {
-      environmentFromLoadedShowData,
-      mapCoordinateSystem,
-      showCoordinateSystem,
-      ...stateProps
-    },
-    {
-      showNotificationWithNavigationOption,
-      updateFlatEarthCoordinateSystem,
-      updateOutdoorShowSettings,
-      ...dispatchProps
-    },
-    ownProps
-  ) => ({
-    ...ownProps,
-    ...stateProps,
-    ...dispatchProps,
-
-    environmentFromLoadedShowData,
-    showCoordinateSystem,
-
-    onCopyCoordinateSystemToMap: () => {
-      // NOTE: Bang justified as the origin is expected to be set for outdoor
-      // shows when this button is reachable.
-      updateFlatEarthCoordinateSystem({
-        position: showCoordinateSystem.origin!,
-        angle: showCoordinateSystem.orientation,
-      });
-      showNotificationWithNavigationOption(
-        i18n.t('outdoorEnvironmentEditor.showCoordinateSystemAppliedToMap'),
-        showCoordinateSystem.origin!
-      );
-    },
-
-    onSetCoordinateSystemFromMap: () => {
-      updateOutdoorShowSettings({
-        origin: mapCoordinateSystem.position,
-        orientation: mapCoordinateSystem.angle,
-        setupMission: true,
-      });
-
-      showNotificationWithNavigationOption(
-        i18n.t('outdoorEnvironmentEditor.showCoordinateSystemUpdatedFromMap'),
-        mapCoordinateSystem.position
-      );
-    },
-
-    onSetCoordinateSystemFromFile: () => {
-      // NOTE: Bang justified as this button is only enabled when the show
-      // data contains a location.
-      const { origin: scaledOrigin, orientation } =
-        environmentFromLoadedShowData!.location!;
-      const origin = toLonLatFromScaledJSON([scaledOrigin[0], scaledOrigin[1]]);
-
-      updateOutdoorShowSettings({ origin, orientation, setupMission: true });
-
-      showNotificationWithNavigationOption(
-        i18n.t('outdoorEnvironmentEditor.showCoordinateSystemUpdatedFromFile'),
-        origin
-      );
-    },
-  })
+  }
 )(OutdoorEnvironmentEditor);

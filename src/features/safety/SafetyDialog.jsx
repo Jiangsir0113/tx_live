@@ -42,6 +42,7 @@ const tabs = [
 const SafetyDialog = ({ onClose, onTabSelected, open, selectedTab }) => {
   const { t } = useTranslation();
   const SelectedTabComponent =
+    (tabs.length === 1 ? tabs[0].component : undefined) ??
     tabs.find((tab) => tab.id === selectedTab)?.component ??
     (() => (
       <DialogContent>
@@ -57,20 +58,21 @@ const SafetyDialog = ({ onClose, onTabSelected, open, selectedTab }) => {
       open={open}
       maxWidth='xs'
       title={t('safetyDialog.title')}
-      toolbarComponent={(dragHandleId) => (
-        <DialogTabs
-          // TODO: Alignment doesn't currently work with `dragHandle`
-          //       (DraggableDialog should use a class instead of an id.)
-          // alignment='center'
-          dragHandle={dragHandleId}
-          value={selectedTab}
-          onChange={onTabSelected}
-        >
-          {tabs.map(({ id, name }) => (
-            <Tab key={id} label={name(t)} value={id} />
-          ))}
-        </DialogTabs>
-      )}
+      toolbarComponent={
+        tabs.length > 1
+          ? (dragHandleId) => (
+              <DialogTabs
+                dragHandle={dragHandleId}
+                value={selectedTab}
+                onChange={onTabSelected}
+              >
+                {tabs.map(({ id, name }) => (
+                  <Tab key={id} label={name(t)} value={id} />
+                ))}
+              </DialogTabs>
+            )
+          : undefined
+      }
       onClose={onClose}
     >
       <SelectedTabComponent onClose={onClose} />
@@ -82,7 +84,7 @@ SafetyDialog.propTypes = {
   onClose: PropTypes.func,
   onTabSelected: PropTypes.func,
   open: PropTypes.bool.isRequired,
-  selectedTab: PropTypes.oneOf(tabs.map((t) => t.id)),
+  selectedTab: PropTypes.string,
 };
 
 export default connect(

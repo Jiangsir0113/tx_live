@@ -1,4 +1,4 @@
-import { type Identifier } from '~/utils/collections';
+import type { Identifier } from '~/utils/collections';
 
 export type PreflightCheckGroup = {
   id: Identifier;
@@ -8,7 +8,7 @@ export type PreflightCheckGroup = {
 export type PreflightCheckItem = {
   id: Identifier;
   label: string;
-  groupId: string;
+  groupId?: string;
 };
 
 export type PreflightCheckHeaderOrItem = {
