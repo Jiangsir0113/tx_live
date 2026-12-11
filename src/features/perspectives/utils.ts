@@ -19,7 +19,9 @@ import type { Perspective } from './types';
 const preventClosing = (item: ItemConfigType): ItemConfigType => ({
   ...item,
   isClosable: false,
-  ...(item.content && { content: item.content.map(preventClosing) }),
+  ...(Array.isArray(item.content) && {
+    content: item.content.map(preventClosing),
+  }),
 });
 
 export const getWorkbenchStateForRestore = (
@@ -32,7 +34,9 @@ export const getWorkbenchStateForRestore = (
   return {
     ...state,
     // GoldenLayout reads tab closability from the item configuration.
-    content: state.content.map(preventClosing),
+    ...(Array.isArray(state.content) && {
+      content: state.content.map(preventClosing),
+    }),
     settings: {
       ...state.settings,
       hasHeaders: true,

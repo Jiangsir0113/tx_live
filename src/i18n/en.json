@@ -2454,7 +2454,8 @@
       "multipleTargets": "Execute “{{command}}” on {{count}} UAVs?",
       "noTarget": "Execute “{{command}}”?",
       "singleTarget": "Execute “{{command}}” on UAV {{uavId}}?",
-      "targetIds": "Execute “{{command}}” on UAVs {{ids}}?"
+      "targetIds": "Execute “{{command}}” on UAVs {{ids}}?",
+      "targetIdsTruncated": "Execute “{{command}}” on {{count}} UAVs ({{ids}}, …)?"
     },
     "commandResult": {
       "failure": "“{{commandName}}” failed",

@@ -340,9 +340,14 @@ class MapViewPresentation extends React.Component {
 
     mapViewManager.initialize();
     this._disableDefaultContextMenu();
+    this._ensureEditToolAllowed();
   }
 
   componentDidUpdate() {
+    this._ensureEditToolAllowed();
+  }
+
+  _ensureEditToolAllowed() {
     const {
       dispatch,
       geofenceChangesBlocked,

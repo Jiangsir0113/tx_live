@@ -123,11 +123,13 @@ const propertiesForLayerTypes: Record<
     label: 'Beacons',
     icon: Antenna,
     parameters: {},
+    hidden: true,
   },
   [LayerType.DOCKS]: {
     label: 'Docking stations',
     icon: Gamepad,
     parameters: {},
+    hidden: true,
   },
   [LayerType.FEATURES]: {
     label: 'Features',
@@ -144,6 +146,7 @@ const propertiesForLayerTypes: Record<
       fillColor: { r: 170, g: 170, b: 225, alpha: 0.5 },
     },
     multiple: true,
+    hidden: true,
   },
   [LayerType.GRATICULE]: {
     label: 'Graticule',
@@ -152,6 +155,7 @@ const propertiesForLayerTypes: Record<
       strokeColor: { r: 0, g: 0, b: 0, alpha: 0.2 },
       strokeWidth: 1,
     },
+    hidden: true,
   },
   [LayerType.HEATMAP]: {
     label: 'Heatmap',
@@ -188,22 +192,25 @@ const propertiesForLayerTypes: Record<
       },
     },
     multiple: true,
+    hidden: true,
   },
   [LayerType.HEXGRID]: {
     label: 'Hex grid layer',
     icon: Grid,
     parameters: {
-      center: [19.061951, 47.47334],
+      center: [108.9402, 34.3416],
       size: 8,
       radius: 0.0005,
     },
+    hidden: true,
   },
   [LayerType.MISSION_INFO]: {
     label: 'Mission info',
     icon: Info,
     parameters: {
       showConvexHull: true,
-      showOrigin: true,
+      showOrigin: false,
+      showMissionOrigin: true,
       showHomePositions: true,
       showLandingPositions: false,
       showTrajectoriesOfSelection: true,
@@ -217,6 +224,7 @@ const propertiesForLayerTypes: Record<
       showAccuracy: true,
       showOrientation: true,
     },
+    hidden: true,
   },
   [LayerType.TILE_SERVER]: {
     label: 'Tile server',
@@ -227,6 +235,7 @@ const propertiesForLayerTypes: Record<
       layers: 'TOPO-OSM-WMS',
     },
     multiple: true,
+    hidden: true,
   },
   [LayerType.UAVS]: {
     label: 'UAVs',
@@ -241,6 +250,7 @@ const propertiesForLayerTypes: Record<
       trailWidth: 2,
       trailColor: { r: 0, g: 0, b: 0, a: 1 },
     },
+    hidden: true,
   },
   [LayerType.UNAVAILABLE]: {
     label: 'Unavailable layer',

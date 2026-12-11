@@ -215,6 +215,7 @@ const { actions, reducer } = createSlice({
 
       state.sourceUrl = undefined;
       state.changedSinceLoaded = false;
+      state.lastLoadAttemptFailed = false;
 
       state.preflight.manualChecksSignedOffAt = undefined;
       state.preflight.onboardChecksSignedOffAt = undefined;
@@ -290,10 +291,6 @@ const { actions, reducer } = createSlice({
     loadingPromisePending(state) {
       state.loading = true;
       state.progress = undefined;
-
-      // This line ensures that the "show changed" warning goes away as soon as
-      // the user starts to reload the show
-      state.changedSinceLoaded = false;
     },
 
     loadingPromiseFulfilled(
@@ -323,8 +320,6 @@ const { actions, reducer } = createSlice({
     loadingPromiseRejected(state) {
       state.loading = false;
       state.progress = undefined;
-
-      state.changedSinceLoaded = false;
     },
 
     coordinateSystemEstimationPromisePending(state) {

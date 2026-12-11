@@ -46,9 +46,11 @@ const AppSettingsDialogPresentation = ({
   selectedTab = AppSettingsDialogTab.DISPLAY,
 }: Props) => {
   const { t } = useTranslation();
+  const isElectron = Boolean(window.bridge?.isElectron);
   const activeTab =
     selectedTab === AppSettingsDialogTab.PREFLIGHT ||
-    selectedTab === AppSettingsDialogTab.API_KEYS
+    selectedTab === AppSettingsDialogTab.API_KEYS ||
+    (selectedTab === AppSettingsDialogTab.SERVER && !isElectron)
       ? AppSettingsDialogTab.DISPLAY
       : selectedTab;
 
@@ -58,7 +60,7 @@ const AppSettingsDialogPresentation = ({
         <Tab value='display' label={t('settings.tabs.display')} />
         <Tab value='threeD' label={t('settings.tabs.threeDView')} />
         <Tab value='uavs' label={t('settings.tabs.uavs')} />
-        {window.bridge && window.bridge.isElectron ? (
+        {isElectron ? (
           <Tab value='server' label={t('settings.tabs.server')} />
         ) : null}
       </DialogTabs>

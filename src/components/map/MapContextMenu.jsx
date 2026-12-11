@@ -42,6 +42,7 @@ class MapContextMenu extends React.Component {
   static propTypes = {
     addPointToMission: PropTypes.func,
     contextProvider: PropTypes.func,
+    geofenceChangesBlocked: PropTypes.bool,
     mapLocked: PropTypes.bool,
     openUAVDetailsDialog: PropTypes.func,
     requestTakeoff: PropTypes.func,
@@ -73,7 +74,12 @@ class MapContextMenu extends React.Component {
   };
 
   render() {
-    const { mapLocked, takeoffTarget, takeoffUnavailableReason } = this.props;
+    const {
+      geofenceChangesBlocked,
+      mapLocked,
+      takeoffTarget,
+      takeoffUnavailableReason,
+    } = this.props;
 
     return (
       <Translation>
@@ -213,6 +219,7 @@ class MapContextMenu extends React.Component {
                   <MenuItem
                     key='setShowCoordinateSystemOrigin'
                     dense
+                    disabled={mapLocked || geofenceChangesBlocked}
                     onClick={this._setShowCoordinateSystemOrigin}
                   >
                     <ListItemIcon>

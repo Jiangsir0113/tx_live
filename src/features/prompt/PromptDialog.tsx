@@ -49,7 +49,7 @@ const PromptDialogForm: React.FunctionComponent<PromptDialogFormProps> = ({
   return (
     <DialogContent>
       {message && (
-        <Box sx={{ py: 1 }}>
+        <Box sx={{ py: 1, maxHeight: '40vh', overflowY: 'auto' }}>
           <DialogContentText>{message}</DialogContentText>
         </Box>
       )}

@@ -465,6 +465,12 @@ class VirtualUAV(UAVBase):
             # Mission ended, stop playing the light program and stop the motors
             self._light_controller.stop_light_program()
             self.stop_motors()
+            if old_state is not None:
+                self.update_status(
+                    mode="mission"
+                    if (self.has_trajectory or self.has_mission_items)
+                    else "stab"
+                )
 
     @property
     def target(self) -> GPSCoordinate | None:
@@ -620,19 +626,26 @@ class VirtualUAV(UAVBase):
             return
 
         self.stop_trajectory()
+        self.ensure_error(FlockwaveErrorCode.RETURN_TO_HOME, present=False)
 
         self._target_xyz = self._position_xyz.copy()
         self.state = VirtualUAVState.AIRBORNE
+        self.update_status(mode="loiter")
 
     def land(self) -> None:
         """Starts a simulated landing with the virtual UAV."""
-        if self.state != VirtualUAVState.AIRBORNE:
+        if self.state is VirtualUAVState.LANDING:
+            self.update_status(mode="land")
+            return
+        if self.state not in (VirtualUAVState.AIRBORNE, VirtualUAVState.TAKEOFF):
             return
 
+        self.stop_trajectory()
         if self._target_xyz is None:
             self._target_xyz = self._position_xyz.copy()
         self._target_xyz.z = 0
         self.state = VirtualUAVState.LANDING
+        self.update_status(mode="land")
 
     def set_led_color(self, color: Color | None) -> None:
         """Overrides the current color of the simulated light on the drone."""
@@ -808,7 +821,10 @@ class VirtualUAV(UAVBase):
             elif state is VirtualUAVState.AIRBORNE:
                 # If we have reached the target, we can clear it
                 if dist_xy < eps and dist_z < eps:
+                    was_rth = self.status.mode == "rth"
                     self.target = None
+                    if was_rth:
+                        self.update_status(mode="loiter")
 
         # Calculate our coordinates in flat Earth
         self._position_flat.x = self._position_xyz.x
@@ -1126,7 +1142,11 @@ class VirtualUAVDriver(UAVDriver[VirtualUAV]):
             raise NotSupportedError(
                 f"Simulation does not support this flight mode: {mode}"
             )
-        if uav.state is not VirtualUAVState.AIRBORNE:
+        if uav.state not in (
+            VirtualUAVState.AIRBORNE,
+            VirtualUAVState.TAKEOFF,
+            VirtualUAVState.LANDING,
+        ):
             raise CommandInvocationError("The simulated UAV is not airborne")
 
         if mode == "rtl":
@@ -1356,14 +1376,20 @@ class VirtualUAVDriver(UAVDriver[VirtualUAV]):
     def _send_return_to_home_signal_single(
         self, uav: VirtualUAV, *, transport=None
     ) -> None:
-        if uav.state == VirtualUAVState.AIRBORNE:
+        if uav.state in (
+            VirtualUAVState.AIRBORNE,
+            VirtualUAVState.TAKEOFF,
+            VirtualUAVState.LANDING,
+        ):
             target = uav.home.copy()
             target.ahl = uav.status.position.ahl
 
             uav.stop_trajectory()
+            uav.state = VirtualUAVState.AIRBORNE
             uav.target = target
 
             uav.ensure_error(FlockwaveErrorCode.RETURN_TO_HOME)
+            uav.update_status(mode="rth")
         else:
             raise RuntimeError("UAV is not airborne, cannot start RTH")
 

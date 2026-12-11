@@ -47,7 +47,9 @@ const createAppMenu = () => {
         },
     { role: 'editMenu', label: t('edit') },
     { role: 'windowMenu', label: t('window') },
-    { role: 'help', label: t('help'), submenu: helpSubmenu },
+    ...(helpSubmenu.length > 0
+      ? [{ role: 'help', label: t('help'), submenu: helpSubmenu }]
+      : []),
   ];
 
   if (!app.isPackaged) {

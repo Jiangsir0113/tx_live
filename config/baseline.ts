@@ -132,7 +132,7 @@ const baseline: Config = {
   toastPlacement: 'top-center',
 
   urls: {
-    help: 'https://doc.collmot.com/public/skybrush-live-doc/latest',
+    help: null,
     exit: null,
   },
 };

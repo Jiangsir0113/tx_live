@@ -37,7 +37,8 @@ import {
 import type { AggregatedTaskState } from '~/features/tasks';
 import { getSingleUAVControlUnavailableLabel } from '~/features/uav-control/labels';
 import {
-  getSingleUAVCommandAvailability,
+  createSingleUAVCommandAvailabilitySelector,
+  type getSingleUAVCommandAvailability,
   requestSingleUAVTakeoff,
 } from '~/features/uav-control/single-uav-commands';
 import SingleUAVFlightModeMenu from '~/features/uav-control/SingleUAVFlightModeMenu';
@@ -129,7 +130,7 @@ const ActionButton = ({
     </IconButton>
   );
 
-  if (wrapInSpan || (showLabel && disabled)) {
+  if (wrapInSpan || disabled) {
     return (
       <Tooltip content={tooltip}>
         <span
@@ -289,14 +290,19 @@ const UAVOperationsButtonGroup = ({
                   width: '100%',
                 }
               : {
+                  alignItems: 'center',
+                  alignSelf: 'stretch',
                   bgcolor: (theme) =>
                     theme.palette.mode === 'dark'
                       ? '#424242'
                       : 'background.paper',
+                  display: 'flex',
                   left: 0,
                   maxWidth: '30%',
+                  ml: -0.5,
+                  pl: 1,
                   position: 'sticky',
-                  px: 0.75,
+                  pr: 0.75,
                   zIndex: 1,
                 }
           }
@@ -496,10 +502,12 @@ export default connect(
     const getCompassCalibrationStatus = createAggregatedTaskStateSelector(
       TASK_SPECS.compassCalibration
     );
+    const getSingleCommandAvailability =
+      createSingleUAVCommandAvailabilitySelector();
 
     return (state: RootState, ownProps: OwnProps) => {
       current = ownProps;
-      const singleCommandAvailability = getSingleUAVCommandAvailability(
+      const singleCommandAvailability = getSingleCommandAvailability(
         state,
         ownProps.commandSource ?? 'selection'
       );

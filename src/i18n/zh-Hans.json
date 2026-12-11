@@ -2473,7 +2473,8 @@
       "multipleTargets": "确定对 {{count}} 架无人机执行“{{command}}”指令吗？",
       "noTarget": "确定执行“{{command}}”指令吗？",
       "singleTarget": "确定对无人机 {{uavId}} 执行“{{command}}”指令吗？",
-      "targetIds": "确定对无人机 {{ids}} 执行“{{command}}”指令吗？"
+      "targetIds": "确定对无人机 {{ids}} 执行“{{command}}”指令吗？",
+      "targetIdsTruncated": "确定对无人机 {{ids}} 等共 {{count}} 架无人机执行“{{command}}”指令吗？"
     },
     "commandResult": {
       "failure": "“{{commandName}}”指令发送失败",

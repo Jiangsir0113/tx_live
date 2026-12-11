@@ -61,26 +61,30 @@ const getTargetId = (state: RootState, source: SingleUAVCommandSource) => {
   return ids.length === 1 ? ids[0] : undefined;
 };
 
-export const getSingleUAVCommandAvailability = createSelector(
-  getTargetId,
-  (state: RootState, source: SingleUAVCommandSource) => {
-    const id = getTargetId(state, source);
-    return id !== undefined && getUAVById(state, id)?.age === UAVAge.ACTIVE;
-  },
-  (state: RootState) => Boolean(getCurrentServerConnection(state)),
-  (uavId, online, connected): Availability => {
-    if (uavId === undefined) {
-      return { eligible: false, reason: 'selection' };
+export const createSingleUAVCommandAvailabilitySelector = () =>
+  createSelector(
+    getTargetId,
+    (state: RootState, source: SingleUAVCommandSource) => {
+      const id = getTargetId(state, source);
+      return id !== undefined && getUAVById(state, id)?.age === UAVAge.ACTIVE;
+    },
+    (state: RootState) => Boolean(getCurrentServerConnection(state)),
+    (uavId, online, connected): Availability => {
+      if (uavId === undefined) {
+        return { eligible: false, reason: 'selection' };
+      }
+      if (!connected) {
+        return { eligible: false, reason: 'connection' };
+      }
+      if (!online) {
+        return { eligible: false, reason: 'offline' };
+      }
+      return { eligible: true, uavId };
     }
-    if (!connected) {
-      return { eligible: false, reason: 'connection' };
-    }
-    if (!online) {
-      return { eligible: false, reason: 'offline' };
-    }
-    return { eligible: true, uavId };
-  }
-);
+  );
+
+export const getSingleUAVCommandAvailability =
+  createSingleUAVCommandAvailabilitySelector();
 
 export const getPendingSingleUAVCommand = (state: RootState) =>
   state.uavControl.singleUAVCommand;
@@ -292,6 +296,9 @@ export const confirmSingleUAVCommand =
         });
       }
     } catch (error) {
+      if (getCurrentServerConnection(getState())?.id !== connection.id) {
+        return;
+      }
       const reason = errorToString(error);
       if (/simulation does not support this flight mode/i.test(reason)) {
         showError(i18n.t('singleUAVControl.virtualModeUnsupported'));

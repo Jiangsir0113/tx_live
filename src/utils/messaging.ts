@@ -118,6 +118,15 @@ const createConfirmationMessage = (
   }
 
   if (force) {
+    const MAX_DISPLAYED_IDS = 10;
+    if (uavs.length > MAX_DISPLAYED_IDS) {
+      return i18n.t('localizedCore.commandConfirmation.targetIdsTruncated', {
+        command,
+        ids: uavs.slice(0, MAX_DISPLAYED_IDS).join(', '),
+        count: uavs.length,
+      });
+    }
+
     return i18n.t('localizedCore.commandConfirmation.targetIds', {
       command,
       ids: uavs.join(', '),

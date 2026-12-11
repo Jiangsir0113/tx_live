@@ -13,6 +13,7 @@ import {
   LIPO_FULL_CHARGE_VOLTAGE,
   LIPO_LOW_VOLTAGE_THRESHOLD,
 } from '~/model/constants';
+import { UAVFilter } from '~/model/filtering';
 import { createNewLayer, LayerType } from '~/model/layers';
 import { AltitudeSummaryType } from '~/model/settings';
 import { Source } from '~/model/sources';
@@ -164,6 +165,24 @@ const migrations = {
       base.parameters?.source !== Source.AMAP_ROAD
     ) {
       base.parameters = { ...base.parameters, source: Source.ARCGIS_SATELLITE };
+    }
+  }),
+  9: createNextState((state) => {
+    const threeD = state.settings?.threeD;
+    if (threeD) {
+      threeD.showStatistics = false;
+    }
+
+    const display = state.settings?.display;
+    if (display) {
+      display.experimentalFeaturesEnabled = false;
+      display.hideInactiveSegmentsOnDarkLCD = false;
+      display.optimizeForSingleUAV = false;
+      if (Array.isArray(display.uavListFilters)) {
+        display.uavListFilters = display.uavListFilters.filter(
+          (filter) => filter !== UAVFilter.SLEEPING
+        );
+      }
     }
   }),
 };

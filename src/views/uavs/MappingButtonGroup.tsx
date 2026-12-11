@@ -52,12 +52,15 @@ const MappingButtonGroup = ({
   return (
     <>
       <Tooltip content={t('mappingButtonGroup.editMapping')}>
-        <IconButton
-          disabled={mappingEditable}
-          onClick={startMappingEditorSession}
-        >
-          <Edit />
-        </IconButton>
+        <span tabIndex={mappingEditable ? 0 : undefined}>
+          <IconButton
+            disabled={mappingEditable}
+            size='small'
+            onClick={startMappingEditorSession}
+          >
+            <Edit fontSize='small' />
+          </IconButton>
+        </span>
       </Tooltip>
 
       <MappingToolsMenu />

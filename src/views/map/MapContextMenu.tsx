@@ -8,6 +8,7 @@ import { connect } from 'react-redux';
 import { MapContextMenu } from '~/components/map';
 import { isMapLocked } from '~/features/map/tools';
 import { addNewWaypointMissionItem } from '~/features/mission/actions';
+import { areGeofenceChangesBlocked } from '~/features/safety/selectors';
 import { updateOutdoorShowSettings } from '~/features/show/actions';
 import { openFlyToTargetDialogWithCoordinate } from '~/features/uav-control/actions';
 import {
@@ -38,6 +39,7 @@ const MapContextMenuContainer = connect(
     const takeoff = getSingleUAVCommandAvailability(state, 'selection');
     return {
       contextProvider: getContextAtOpening,
+      geofenceChangesBlocked: areGeofenceChangesBlocked(state),
       mapLocked: isMapLocked(state),
       takeoffTarget: takeoff.eligible ? takeoff.uavId : undefined,
       takeoffUnavailableReason: takeoff.eligible ? undefined : takeoff.reason,

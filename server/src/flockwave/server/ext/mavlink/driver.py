@@ -433,9 +433,36 @@ class MAVLinkDriver(UAVDriver["MAVLinkUAV"]):
         if not isinstance(uav._autopilot, ArduCopter):
             raise NotSupportedError("Takeoff altitude is only supported by ArduCopter")
 
-        await self._send_motor_start_stop_signal_single(uav, start=True)
-        await sleep(0.1)
-        await uav.takeoff_to_relative_altitude(height)
+        heartbeat = uav.get_last_message(MAVMessageType.HEARTBEAT)
+        is_armed = bool(
+            heartbeat is not None
+            and (heartbeat.base_mode & MAVModeFlag.SAFETY_ARMED.value)
+        )
+        is_active = bool(
+            heartbeat is not None and heartbeat.system_status > MAVState.STANDBY.value
+        )
+        current_ahl = getattr(getattr(uav.status, "position", None), "ahl", None)
+        if is_active or (current_ahl is not None and current_ahl > 0.5):
+            raise CommandInvocationError("UAV is already airborne")
+
+        await uav.set_mode("guided")
+
+        armed_by_us = False
+        if not is_armed:
+            await self._send_motor_start_stop_signal_single(uav, start=True)
+            armed_by_us = True
+            await sleep(0.1)
+
+        try:
+            await uav.takeoff_to_relative_altitude(height)
+        except Exception:
+            if armed_by_us:
+                try:
+                    await self._send_motor_start_stop_signal_single(uav, start=False)
+                except Exception:
+                    pass
+            raise
+
         return f"Takeoff to {height:g} m requested"
 
     async def handle_command___file_upload(

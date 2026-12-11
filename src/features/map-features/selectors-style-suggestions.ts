@@ -30,8 +30,10 @@ export const shouldShowPointsOfFeature: AppSelector<boolean, [Identifier]> =
   createSelector(
     getFeatureById,
     getSelectedTool,
-    (feature, selectedTool) =>
-      feature?.showPoints ?? selectedTool === Tool.EDIT_FEATURE
+    getGeofencePolygonId,
+    (feature, selectedTool, geofencePolygonId) =>
+      feature?.showPoints ??
+      (selectedTool === Tool.EDIT_FEATURE && feature?.id === geofencePolygonId)
   );
 
 /**

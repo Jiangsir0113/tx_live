@@ -69,6 +69,7 @@ import {
   getOutdoorShowOrigin,
   getRoomCorners,
   getShowClockReference,
+  hasLoadedShowFile,
   hasScheduledStartTime,
   selectIsCollectiveRTHTriggered,
 } from './selectors';
@@ -377,11 +378,14 @@ const createShowLoaderThunkFactory = <T>(
           showError(i18n.t('localizedWorkflow.onlyOutdoorShowFilesSupported'), {
             permanent: true,
           });
+          if (!hasLoadedShowFile(getState())) {
+            dispatch(setLastLoadingAttemptFailed(true));
+          }
         } else {
           showError(i18n.t(errorMessageKey), { permanent: true });
           console.error(error);
+          dispatch(setLastLoadingAttemptFailed(true));
         }
-        dispatch(setLastLoadingAttemptFailed(true));
       }
     };
 };

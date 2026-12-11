@@ -36,7 +36,6 @@ export const UAVFilters: readonly UAVFilter[] = [
   UAVFilter.WITH_WARNINGS,
   UAVFilter.WITH_ERRORS,
   UAVFilter.INACTIVE_ONLY,
-  UAVFilter.SLEEPING,
 ] as const;
 
 /**

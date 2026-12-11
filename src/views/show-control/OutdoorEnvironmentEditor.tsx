@@ -221,14 +221,16 @@ const OutdoorEnvironmentEditor = ({
         />
         <Box sx={{ alignSelf: 'bottom', pt: 1 }}>
           <Tooltip content={t('outdoorEnvironmentEditor.setToAverageAMSL')}>
-            <IconButton
-              disabled={!usingAMSLReference}
-              edge='end'
-              size='large'
-              onClick={onSetAltitudeReferenceToAverageAMSL}
-            >
-              <VerticalAlignCenter />
-            </IconButton>
+            <span tabIndex={!usingAMSLReference ? 0 : undefined}>
+              <IconButton
+                disabled={!usingAMSLReference}
+                edge='end'
+                size='large'
+                onClick={onSetAltitudeReferenceToAverageAMSL}
+              >
+                <VerticalAlignCenter />
+              </IconButton>
+            </span>
           </Tooltip>
         </Box>
       </Box>
