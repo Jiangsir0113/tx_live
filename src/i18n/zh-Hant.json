@@ -484,7 +484,9 @@
   },
   "map": {
     "resetRotation": "重設旋轉",
-    "sourceAmapSatellite": "高德衛星地圖"
+    "sourceAmapRoad": "高德電子地圖",
+    "sourceAmapSatellite": "高德衛星地圖",
+    "sourceArcgisSatellite": "ArcGIS 衛星地圖"
   },
   "mapCachingDialog": {
     "offlineMaps": "離線地圖"

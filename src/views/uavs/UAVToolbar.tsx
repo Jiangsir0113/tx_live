@@ -28,8 +28,10 @@ const UAVToolbar = ({
     variant='dense'
     sx={{
       height: '100%',
+      minHeight: 48,
       overflowX: 'auto',
       overflowY: 'hidden',
+      px: 0.5,
       scrollbarWidth: 'thin',
       '& > *': { flexShrink: 0 },
     }}

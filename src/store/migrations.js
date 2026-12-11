@@ -156,6 +156,16 @@ const migrations = {
       threeDSettings.scenery = 'outdoor';
     }
   }),
+  8: createNextState((state) => {
+    const base = state.map?.layers?.byId?.base;
+    if (
+      base?.type === LayerType.BASE &&
+      base.parameters?.source !== Source.OFFLINE &&
+      base.parameters?.source !== Source.AMAP_ROAD
+    ) {
+      base.parameters = { ...base.parameters, source: Source.ARCGIS_SATELLITE };
+    }
+  }),
 };
 
 export default createMigrate(migrations);

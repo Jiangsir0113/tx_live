@@ -16,6 +16,8 @@ import APIKeys from '~/APIKeys';
  */
 // eslint-disable-next-line @typescript-eslint/no-namespace
 export namespace Source {
+  export const ARCGIS_SATELLITE = 'arcgis.satellite';
+  export const AMAP_ROAD = 'amap.road';
   export const AMAP_SATELLITE = 'amap.satellite';
 
   export enum BING {
@@ -57,7 +59,9 @@ export namespace Source {
     | GOOGLE
     | MAPBOX
     | MAPTILER
+    | typeof AMAP_ROAD
     | typeof AMAP_SATELLITE
+    | typeof ARCGIS_SATELLITE
     | typeof NEXTZEN
     | typeof OFFLINE
     | typeof OSM
@@ -68,6 +72,8 @@ export namespace Source {
  * Constant containing all the sources in the order preferred on the UI.
  */
 export const Sources: Source.Source[] = [
+  Source.ARCGIS_SATELLITE,
+  Source.AMAP_ROAD,
   Source.AMAP_SATELLITE,
   Source.OSM,
   Source.STAMEN.TERRAIN,
@@ -139,6 +145,15 @@ const visualRepresentationsForSources: Record<
   Source.Source,
   { label: string; attributions?: string | string[] }
 > = {
+  [Source.ARCGIS_SATELLITE]: {
+    label: 'map.sourceArcgisSatellite',
+    attributions: '© <a href="https://www.esri.com/">Esri</a> — World Imagery',
+  },
+  [Source.AMAP_ROAD]: {
+    label: 'map.sourceAmapRoad',
+    attributions:
+      '© <a href="https://a.amap.com/pc/static/page/info.html">AutoNavi</a> · GS(2025)1807',
+  },
   [Source.AMAP_SATELLITE]: {
     label: 'map.sourceAmapSatellite',
     attributions:

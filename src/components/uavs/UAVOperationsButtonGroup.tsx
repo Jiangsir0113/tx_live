@@ -10,9 +10,12 @@ import PlayArrow from '@mui/icons-material/PlayArrow';
 import PowerSettingsNew from '@mui/icons-material/PowerSettingsNew';
 import Refresh from '@mui/icons-material/Refresh';
 import WbSunny from '@mui/icons-material/WbSunny';
+import Box from '@mui/material/Box';
+import Button from '@mui/material/Button';
 import IconButton from '@mui/material/IconButton';
 import Typography from '@mui/material/Typography';
 import { bindActionCreators } from '@reduxjs/toolkit';
+import type React from 'react';
 import { useCallback, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { connect } from 'react-redux';
@@ -54,7 +57,92 @@ type OwnProps = {
   hideDetails?: boolean;
   hideSeparators?: boolean;
   selectedUAVIds: string[];
+  showLabels?: boolean;
   size?: 'small' | 'medium';
+};
+
+type ActionButtonProps = {
+  ariaLabel?: string;
+  color?: 'error' | 'info' | 'inherit' | 'primary' | 'success';
+  disabled?: boolean;
+  icon: React.ReactNode;
+  loading?: boolean;
+  onClick: (event: React.MouseEvent<HTMLElement>) => void;
+  shortLabel: string;
+  showLabel: boolean;
+  size?: 'small' | 'medium';
+  tooltip: string;
+  wrapInSpan?: boolean;
+};
+
+const labeledButtonSx = {
+  display: 'flex',
+  flexDirection: 'column',
+  fontSize: '0.72rem',
+  gap: 0.25,
+  lineHeight: 1.2,
+  minWidth: 0,
+  px: 0.5,
+  py: 0.5,
+  textTransform: 'none',
+  width: '100%',
+} as const;
+
+const ActionButton = ({
+  ariaLabel,
+  color,
+  disabled,
+  icon,
+  loading,
+  onClick,
+  shortLabel,
+  showLabel,
+  size,
+  tooltip,
+  wrapInSpan = false,
+}: ActionButtonProps) => {
+  const button = showLabel ? (
+    <Button
+      aria-label={ariaLabel ?? tooltip}
+      color={color ?? 'inherit'}
+      disabled={disabled}
+      loading={loading}
+      size='small'
+      sx={labeledButtonSx}
+      onClick={onClick}
+    >
+      {icon}
+      <Box component='span' sx={{ whiteSpace: 'nowrap' }}>
+        {shortLabel}
+      </Box>
+    </Button>
+  ) : (
+    <IconButton
+      aria-label={ariaLabel ?? tooltip}
+      color={color === 'inherit' ? undefined : color}
+      disabled={disabled}
+      loading={loading}
+      size={size}
+      onClick={onClick}
+    >
+      {icon}
+    </IconButton>
+  );
+
+  if (wrapInSpan || (showLabel && disabled)) {
+    return (
+      <Tooltip content={tooltip}>
+        <span
+          style={showLabel ? { display: 'flex', width: '100%' } : undefined}
+          tabIndex={disabled ? 0 : undefined}
+        >
+          {button}
+        </span>
+      </Tooltip>
+    );
+  }
+
+  return <Tooltip content={tooltip}>{button}</Tooltip>;
 };
 
 type Props = OwnProps & {
@@ -86,6 +174,7 @@ const UAVOperationsButtonGroup = ({
   requestRemovalOfUAVsByIds,
   requestRemovalOfUAVsMarkedAsGone,
   selectedUAVIds,
+  showLabels = false,
   singleCommandAvailability,
   size,
 }: Props) => {
@@ -173,6 +262,18 @@ const UAVOperationsButtonGroup = ({
 
   const fontSize = size === 'small' ? 'small' : 'medium';
   const iconSize = size;
+  const compassCalibrationColor =
+    compassCalibrationStatus.numItems === 0
+      ? undefined // No UAVs targeted
+      : compassCalibrationStatus.numError > 0
+        ? 'error' // At least one task failed
+        : compassCalibrationStatus.numSuccess ===
+            compassCalibrationStatus.numItems
+          ? 'success' // All tasks succeeded
+          : compassCalibrationStatus.numSuccess === 0
+            ? undefined // No tasks were run
+            : 'info'; // Partial result
+
   return (
     <>
       <Tooltip content={scope}>
@@ -182,14 +283,21 @@ const UAVOperationsButtonGroup = ({
           variant='caption'
           sx={
             hideSeparators
-              ? { width: '100%', textAlign: 'center' }
+              ? {
+                  gridColumn: showLabels ? '1 / -1' : undefined,
+                  textAlign: 'center',
+                  width: '100%',
+                }
               : {
-                  position: 'sticky',
+                  bgcolor: (theme) =>
+                    theme.palette.mode === 'dark'
+                      ? '#424242'
+                      : 'background.paper',
                   left: 0,
-                  zIndex: 1,
                   maxWidth: '30%',
-                  bgcolor: 'background.paper',
+                  position: 'sticky',
                   px: 0.75,
+                  zIndex: 1,
                 }
           }
         >
@@ -197,62 +305,60 @@ const UAVOperationsButtonGroup = ({
         </Typography>
       </Tooltip>
 
-      <Tooltip content={takeoffUnavailable ?? takeoffLabel}>
-        <span tabIndex={takeoffUnavailable ? 0 : undefined}>
-          <IconButton
-            aria-label={takeoffLabel}
-            disabled={!singleCommandAvailability.eligible}
-            size={iconSize}
-            onClick={() => {
-              if (singleCommandId !== undefined) {
-                dispatch(
-                  requestSingleUAVTakeoff(commandSource, singleCommandId)
-                );
-              }
-            }}
-          >
-            <FlightTakeoff fontSize={fontSize} />
-          </IconButton>
-        </span>
-      </Tooltip>
+      <ActionButton
+        ariaLabel={takeoffLabel}
+        disabled={!singleCommandAvailability.eligible}
+        icon={<FlightTakeoff fontSize={fontSize} />}
+        shortLabel={t('UAVOpButtonGrp.shortLabels.takeoff')}
+        showLabel={showLabels}
+        size={iconSize}
+        tooltip={takeoffUnavailable ?? takeoffLabel}
+        wrapInSpan={Boolean(takeoffUnavailable)}
+        onClick={() => {
+          if (singleCommandId !== undefined) {
+            dispatch(requestSingleUAVTakeoff(commandSource, singleCommandId));
+          }
+        }}
+      />
 
-      <Tooltip content={holdLabel}>
-        <IconButton
-          aria-label={holdLabel}
-          disabled={isSelectionEmpty}
-          size={iconSize}
-          onClick={holdPosition}
-        >
-          <PositionHold fontSize={fontSize} />
-        </IconButton>
-      </Tooltip>
+      <ActionButton
+        ariaLabel={holdLabel}
+        disabled={isSelectionEmpty}
+        icon={<PositionHold fontSize={fontSize} />}
+        shortLabel={t('UAVOpButtonGrp.shortLabels.hold')}
+        showLabel={showLabels}
+        size={iconSize}
+        tooltip={holdLabel}
+        onClick={holdPosition}
+      />
 
-      <Tooltip content={returnLabel}>
-        <IconButton
-          aria-label={returnLabel}
-          disabled={isSelectionEmpty}
-          size={iconSize}
-          onClick={returnToHome}
-        >
-          <Home fontSize={fontSize} />
-        </IconButton>
-      </Tooltip>
+      <ActionButton
+        ariaLabel={returnLabel}
+        disabled={isSelectionEmpty}
+        icon={<Home fontSize={fontSize} />}
+        shortLabel={t('UAVOpButtonGrp.shortLabels.returnToHome')}
+        showLabel={showLabels}
+        size={iconSize}
+        tooltip={returnLabel}
+        onClick={returnToHome}
+      />
 
-      <Tooltip content={landLabel}>
-        <IconButton
-          aria-label={landLabel}
-          disabled={isSelectionEmpty}
-          size={iconSize}
-          onClick={land}
-        >
-          <FlightLand fontSize={fontSize} />
-        </IconButton>
-      </Tooltip>
+      <ActionButton
+        ariaLabel={landLabel}
+        disabled={isSelectionEmpty}
+        icon={<FlightLand fontSize={fontSize} />}
+        shortLabel={t('UAVOpButtonGrp.shortLabels.land')}
+        showLabel={showLabels}
+        size={iconSize}
+        tooltip={landLabel}
+        onClick={land}
+      />
 
       <SingleUAVFlightModeMenu
         key={JSON.stringify([connectionId, singleCommandId])}
         availability={singleCommandAvailability}
         currentMode={currentMode}
+        showLabel={showLabels}
         size={size}
         source={commandSource}
       />
@@ -260,119 +366,122 @@ const UAVOperationsButtonGroup = ({
       {!hideSeparators && <ToolbarDivider orientation='vertical' />}
 
       {!hideDetails && (
-        <Tooltip content={t('UAVOpButtonGrp.details')}>
-          <IconButton
-            disabled={!isSelectionSingle}
-            size={iconSize}
-            onClick={() => openUAVDetailsDialog(selectedUAVIds[0])}
-          >
-            <Assignment fontSize={fontSize} />
-          </IconButton>
-        </Tooltip>
+        <ActionButton
+          disabled={!isSelectionSingle}
+          icon={<Assignment fontSize={fontSize} />}
+          shortLabel={t('UAVOpButtonGrp.shortLabels.details')}
+          showLabel={showLabels}
+          size={iconSize}
+          tooltip={t('UAVOpButtonGrp.details')}
+          onClick={() => openUAVDetailsDialog(selectedUAVIds[0])}
+        />
       )}
 
-      <Tooltip content={t('UAVOpButtonGrp.flashLights')}>
-        <IconButton
-          disabled={isSelectionEmpty}
-          size={iconSize}
-          onClick={flashLightsButtonOnClick}
-        >
+      <ActionButton
+        disabled={isSelectionEmpty}
+        icon={
           <WbSunny
             fontSize={fontSize}
             color={keepFlashing ? 'primary' : undefined}
           />
-        </IconButton>
-      </Tooltip>
+        }
+        shortLabel={t('UAVOpButtonGrp.shortLabels.flashLights')}
+        showLabel={showLabels}
+        size={iconSize}
+        tooltip={t('UAVOpButtonGrp.flashLights')}
+        onClick={flashLightsButtonOnClick}
+      />
 
-      <Tooltip content={t('general.commands.calibrateCompass')}>
-        <IconButton
-          size={iconSize}
-          disabled={!hasSelection}
-          onClick={() => calibrateCompass()}
-          loading={compassCalibrationStatus.loading}
-          color={
-            compassCalibrationStatus.numItems === 0
-              ? undefined // No UAVs targeted
-              : compassCalibrationStatus.numError > 0
-                ? 'error' // At least one task failed
-                : compassCalibrationStatus.numSuccess ===
-                    compassCalibrationStatus.numItems
-                  ? 'success' // All tasks succeeded
-                  : compassCalibrationStatus.numSuccess === 0
-                    ? undefined // No tasks were run
-                    : 'info' // Partial result
-          }
-        >
-          <Explore fontSize={fontSize} />
-        </IconButton>
-      </Tooltip>
+      <ActionButton
+        color={compassCalibrationColor}
+        disabled={!hasSelection}
+        icon={<Explore fontSize={fontSize} />}
+        loading={compassCalibrationStatus.loading}
+        shortLabel={t('UAVOpButtonGrp.shortLabels.calibrateCompass')}
+        showLabel={showLabels}
+        size={iconSize}
+        tooltip={t('general.commands.calibrateCompass')}
+        onClick={() => calibrateCompass()}
+      />
 
       {!hideSeparators && <ToolbarDivider orientation='vertical' />}
 
-      <Tooltip content={t('UAVOpButtonGrp.armMotors')}>
-        <IconButton
-          disabled={isSelectionEmpty}
-          size={iconSize}
-          onClick={turnMotorsOn}
-        >
+      <ActionButton
+        disabled={isSelectionEmpty}
+        icon={
           <PlayArrow
             fontSize={fontSize}
             htmlColor={isSelectionEmpty ? undefined : Colors.warning}
           />
-        </IconButton>
-      </Tooltip>
+        }
+        shortLabel={t('UAVOpButtonGrp.shortLabels.armMotors')}
+        showLabel={showLabels}
+        size={iconSize}
+        tooltip={t('UAVOpButtonGrp.armMotors')}
+        onClick={turnMotorsOn}
+      />
 
-      <Tooltip content={t('UAVOpButtonGrp.disarmMotors')}>
-        <IconButton
-          disabled={isSelectionEmpty}
-          size={iconSize}
-          onClick={turnMotorsOff}
-        >
+      <ActionButton
+        disabled={isSelectionEmpty}
+        icon={
           <Clear
             fontSize={fontSize}
             htmlColor={isSelectionEmpty ? undefined : Colors.warning}
           />
-        </IconButton>
-      </Tooltip>
+        }
+        shortLabel={t('UAVOpButtonGrp.shortLabels.disarmMotors')}
+        showLabel={showLabels}
+        size={iconSize}
+        tooltip={t('UAVOpButtonGrp.disarmMotors')}
+        onClick={turnMotorsOff}
+      />
 
       {!hideSeparators && <ToolbarDivider orientation='vertical' />}
 
-      <Tooltip content={t('general.commands.reboot')}>
-        <IconButton disabled={isSelectionEmpty} size={iconSize} onClick={reset}>
+      <ActionButton
+        disabled={isSelectionEmpty}
+        icon={
           <Refresh
             htmlColor={isSelectionEmpty ? undefined : Colors.error}
             fontSize={fontSize}
           />
-        </IconButton>
-      </Tooltip>
+        }
+        shortLabel={t('UAVOpButtonGrp.shortLabels.reboot')}
+        showLabel={showLabels}
+        size={iconSize}
+        tooltip={t('general.commands.reboot')}
+        onClick={reset}
+      />
 
-      <Tooltip content={t('general.commands.powerOff')}>
-        <IconButton
-          disabled={isSelectionEmpty}
-          size={iconSize}
-          onClick={shutdown}
-        >
+      <ActionButton
+        disabled={isSelectionEmpty}
+        icon={
           <PowerSettingsNew
             htmlColor={isSelectionEmpty ? undefined : Colors.error}
             fontSize={fontSize}
           />
-        </IconButton>
-      </Tooltip>
+        }
+        shortLabel={t('UAVOpButtonGrp.shortLabels.powerOff')}
+        showLabel={showLabels}
+        size={iconSize}
+        tooltip={t('general.commands.powerOff')}
+        onClick={shutdown}
+      />
 
       {!hideSeparators && <ToolbarDivider orientation='vertical' />}
-      <Tooltip content={removalLabel}>
-        <IconButton
-          aria-label={removalLabel}
-          size={iconSize}
-          onClick={() =>
-            hasSelection
-              ? requestRemovalOfUAVsByIds(selectedUAVIds)
-              : requestRemovalOfUAVsMarkedAsGone()
-          }
-        >
-          <Delete fontSize={fontSize} />
-        </IconButton>
-      </Tooltip>
+      <ActionButton
+        ariaLabel={removalLabel}
+        icon={<Delete fontSize={fontSize} />}
+        shortLabel={t('UAVOpButtonGrp.shortLabels.remove')}
+        showLabel={showLabels}
+        size={iconSize}
+        tooltip={removalLabel}
+        onClick={() =>
+          hasSelection
+            ? requestRemovalOfUAVsByIds(selectedUAVIds)
+            : requestRemovalOfUAVsMarkedAsGone()
+        }
+      />
     </>
   );
 };

@@ -117,7 +117,22 @@
     "removeSelectedItems": "Remove selected items",
     "scopeBroadcast": "All UAVs (broadcast)",
     "scopeNone": "No UAV selected",
-    "scopeSelection": "Target UAVs: {{ids}}"
+    "scopeSelection": "Target UAVs: {{ids}}",
+    "shortLabels": {
+      "armMotors": "Arm",
+      "calibrateCompass": "Calib",
+      "details": "Details",
+      "disarmMotors": "Disarm",
+      "flashLights": "Flash",
+      "hold": "Hold",
+      "land": "Land",
+      "mode": "Mode",
+      "powerOff": "Shut down",
+      "reboot": "Reboot",
+      "remove": "Remove",
+      "returnToHome": "RTH",
+      "takeoff": "Take off"
+    }
   },
   "UAVSelector": {
     "noMatchingUAVs": "No matches found for: \"{{filter}}\""
@@ -506,7 +521,9 @@
     "resetRotation": "Reset rotation",
     "showLandingPositions": "Show landing positions",
     "showSelectedTrajectories": "Show selected trajectories",
+    "sourceAmapRoad": "AMap road",
     "sourceAmapSatellite": "AMap satellite",
+    "sourceArcgisSatellite": "ArcGIS satellite",
     "unlock": "Unlock the map"
   },
   "mapCachingDialog": {

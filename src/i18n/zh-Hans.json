@@ -118,7 +118,22 @@
     "removeSelectedItems": "删除选中的条目",
     "scopeBroadcast": "所有无人机（广播）",
     "scopeNone": "未选择无人机",
-    "scopeSelection": "目标机号 {{ids}}"
+    "scopeSelection": "目标机号 {{ids}}",
+    "shortLabels": {
+      "armMotors": "解锁",
+      "calibrateCompass": "校准",
+      "details": "详情",
+      "disarmMotors": "锁定",
+      "flashLights": "闪灯",
+      "hold": "悬停",
+      "land": "降落",
+      "mode": "模式",
+      "powerOff": "关机",
+      "reboot": "重启",
+      "remove": "移除",
+      "returnToHome": "返航",
+      "takeoff": "起飞"
+    }
   },
   "UAVSelector": {
     "noMatchingUAVs": "未找到与“{{filter}}”匹配的结果"
@@ -505,7 +520,9 @@
     "resetRotation": "重置旋转",
     "showLandingPositions": "显示降落点",
     "showSelectedTrajectories": "显示选中轨迹",
+    "sourceAmapRoad": "高德电子地图",
     "sourceAmapSatellite": "高德卫星地图",
+    "sourceArcgisSatellite": "ArcGIS 卫星地图",
     "unlock": "解锁地图"
   },
   "mapCachingDialog": {

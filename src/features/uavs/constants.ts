@@ -1,7 +1,7 @@
 /**
  * Width of the UAV details dialog's sidebar.
  */
-export const UAV_DETAILS_DIALOG_SIDEBAR_WIDTH = 185;
+export const UAV_DETAILS_DIALOG_SIDEBAR_WIDTH = 224;
 
 /**
  * Height of the UAV details dialog's header.

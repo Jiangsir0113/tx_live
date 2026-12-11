@@ -18,22 +18,22 @@ import StatusSummaryMiniTable from './StatusSummaryMiniTable';
 
 const useStyles = makeStyles((theme) => ({
   root: {
-    padding: theme.spacing(2),
+    boxSizing: 'border-box',
+    padding: theme.spacing(1.5),
+    width: WIDTH,
     minWidth: WIDTH,
+    maxHeight: '100%',
+    overflowY: 'auto',
   },
   toolbar: {
     justifyContent: 'center',
     padding: theme.spacing(1, 0),
   },
   toolbarInner: {
-    display: 'flex',
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    justifyContent: 'center',
-    maxWidth: 144 /* 20px for the icon, 8px for the padding around the icons, four icons per row */,
-    '& > button, & > span > button': {
-      padding: 8,
-    },
+    display: 'grid',
+    gridTemplateColumns: 'repeat(3, minmax(0, 1fr))',
+    gap: theme.spacing(0.5),
+    width: '100%',
   },
 }));
 
@@ -69,6 +69,7 @@ const UAVDetailsDialogSidebar = ({
             commandSource='details'
             hideDetails
             hideSeparators
+            showLabels
             broadcast={false}
             selectedUAVIds={uavId ? [uavId] : []}
             size='small'

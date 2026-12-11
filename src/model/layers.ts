@@ -116,7 +116,7 @@ const propertiesForLayerTypes: Record<
     label: 'Base layer',
     icon: Map,
     parameters: {
-      source: 'amap.satellite',
+      source: 'arcgis.satellite',
     },
   },
   [LayerType.BEACONS]: {

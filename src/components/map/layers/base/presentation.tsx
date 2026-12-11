@@ -71,6 +71,8 @@ type LayerTypeProps = {
 
 export const LayerType = ({ children, type, zIndex }: LayerTypeProps) => {
   switch (type) {
+    case Source.ARCGIS_SATELLITE:
+    case Source.AMAP_ROAD:
     case Source.AMAP_SATELLITE:
       return <olLayer.Tile zIndex={zIndex}>{children}</olLayer.Tile>;
 
@@ -118,6 +120,31 @@ export const LayerSource = ({
   const attributions = attributionsForSource(type);
 
   switch (type) {
+    case Source.ARCGIS_SATELLITE:
+      return (
+        <source.XYZ
+          attributions={attributions}
+          attributionsCollapsible={false}
+          crossOrigin='anonymous'
+          maxZoom={18}
+          tileLoadFunction={tileLoadFunction}
+          url='https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}'
+        />
+      );
+
+    case Source.AMAP_ROAD:
+      return (
+        <source.XYZ
+          attributions={attributions}
+          attributionsCollapsible={false}
+          crossOrigin='anonymous'
+          maxZoom={18}
+          projection={amapTileProjection}
+          reprojectionErrorThreshold={0.25}
+          url='https://webrd02.is.autonavi.com/appmaptile?lang=zh_cn&size=1&scale=1&style=8&x={x}&y={y}&z={z}'
+        />
+      );
+
     case Source.AMAP_SATELLITE:
       return (
         <source.XYZ

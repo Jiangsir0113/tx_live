@@ -54,6 +54,8 @@ const MapDisplayMenu = () => {
     ? homeLayer.parameters
     : {};
   const sources = [
+    { value: Source.ARCGIS_SATELLITE, label: t('map.sourceArcgisSatellite') },
+    { value: Source.AMAP_ROAD, label: t('map.sourceAmapRoad') },
     { value: Source.AMAP_SATELLITE, label: t('map.sourceAmapSatellite') },
     { value: Source.OFFLINE, label: t('mapCachingDialog.offlineMaps') },
   ] as const;

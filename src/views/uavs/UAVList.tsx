@@ -77,13 +77,18 @@ const useListStyles = makeStyles((theme: Theme) => ({
     backgroundColor: isThemeDark(theme)
       ? '#424242'
       : theme.palette.background.paper,
+    flexShrink: 0,
     height: 48,
+    overflow: 'hidden',
+    position: 'relative',
+    zIndex: 1,
   },
 
   toolbar: {
-    position: 'absolute',
     gap: theme.spacing(0.75),
+    height: '100%',
     left: 0,
+    position: 'absolute',
     right: 0,
     top: 0,
   },
